@@ -22,6 +22,13 @@ function wrap(ctx, text, maxW) {
     return cur ? [...out, cur] : out;
   });
 }
+// 줄 수를 넘으면 마지막 줄 끝을 …로
+function clip(ctx, lines, n, maxW) {
+  if (lines.length <= n) return lines;
+  let l = lines[n - 1];
+  while (l && ctx.measureText(l + '…').width > maxW) l = l.slice(0, -1);
+  return [...lines.slice(0, n - 1), l.trimEnd() + '…'];
+}
 const loadImg = src => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src; });
 
 // d: { brand, title, where, dish, sub, why, score, scoreLabel, lucky: [[label, value]], el, seal, eff, img, url }
@@ -67,10 +74,10 @@ export async function makeCard(d) {
   ctx.fillStyle = MUTED; ctx.font = `400 32px ${SERIF}`; ctx.fillText(`${d.brand} · ${d.where}`, L, y);
   y += 56; ctx.fillText(d.title, L, y);
   ctx.fillStyle = INK; ctx.font = `400 116px ${SERIF}`;
-  for (const l of wrap(ctx, d.dish, R2 - L).slice(0, 2)) { y += 124; ctx.fillText(l, L, y); }
+  for (const l of clip(ctx, wrap(ctx, d.dish, R2 - L), 2, R2 - L)) { y += 124; ctx.fillText(l, L, y); }
   if (d.sub) { y += 56; ctx.fillStyle = MUTED; ctx.font = `400 34px ${SERIF}`; ctx.fillText(d.sub, L, y); }
   y += 72; ctx.fillStyle = INK; ctx.font = `400 38px ${SERIF}`;
-  for (const l of wrap(ctx, d.why, R2 - L).slice(0, 2)) { ctx.fillText(l, L, y); y += 54; }
+  for (const l of clip(ctx, wrap(ctx, d.why, R2 - L), 2, R2 - L)) { ctx.fillText(l, L, y); y += 54; }
   // 양쪽 끝 줄: 저녁 운 점수, 그 아래 행운 항목(자리가 모자라면 한 줄로)
   const row = (k, v, h, size, color) => {
     y += h;

@@ -4,12 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Dinner wheel by fortune: what to eat tonight near you | Fortune Bowl</title>
-<meta name="description" content="Today's five-element fortune finds the element you're missing, then draws a dinner dish people eat where you are. Free, in six languages.">
+<meta name="description" content="Today’s five-element fortune finds the element you’re missing, then draws a dinner dish people eat where you are. Free, in six languages.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Dinner wheel by fortune: what to eat tonight near you | Fortune Bowl">
-<meta property="og:description" content="Today's five-element fortune finds the element you're missing, then draws a dinner dish people eat where you are. Free, in six languages.">
+<meta property="og:description" content="Today’s five-element fortune finds the element you’re missing, then draws a dinner dish people eat where you are. Free, in six languages.">
 <meta property="og:image" content="https://geniedevice.github.io/fortune-bowl/og.png">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#a6b3bc">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-10 -10 20 20'%3E%3Ccircle r='10' fill='%231c1c1c'/%3E%3Ccircle r='7.5' fill='%23b51f2e'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -22,7 +23,7 @@
 :root {
   --bg: #a6b3bc; --surface: #b7c2ca; --surface-2: #c5cfd5; --ink: #1c1c1c; --muted: #38424a;
   --accent: #b51f2e; --accent-ink: #f4f3f0; --accent-press: #981a27;
-  --paper: #e8e6e1; --night: #1f2529; --night-ink: #e8e6e1; --night-soft: #aab3b9;
+  --paper: #e8e6e1; --card: #f7f6f3; --night: #1f2529; --night-ink: #e8e6e1; --night-soft: #aab3b9;
   --wood: #93b79f; --fire: #e39f8a; --earth: #e7c873; --metal: #e8e6e1; --water: #1f2529;
   --today: var(--wood); --obj: var(--ink);
   --serif: "EB Garamond", "Gowun Batang", serif;
@@ -30,6 +31,7 @@
   --step-body: clamp(1.125rem, 1.05rem + 0.3vw, 1.3125rem);
   --step-lead: clamp(1.25rem, 1.1rem + 0.7vw, 1.625rem);
   --step-head: clamp(2rem, 1.4rem + 1.8vw, 2.875rem);
+  --step-dish: clamp(2.75rem, 1.2rem + 4.2vw, 5.5rem);
   --step-display: clamp(4.5rem, 1rem + 8.4vw, 10rem);
   --m: clamp(16px, 1.6vw, 24px);
   --pad: clamp(20px, 4.4vw, 72px);
@@ -41,14 +43,17 @@
 html[lang="ja"] { --serif: "EB Garamond", "Yu Mincho", "YuMincho", "Hiragino Mincho ProN", serif; }
 html.dark-today { --obj: var(--paper); }
 * { box-sizing: border-box; }
-html { color-scheme: light; scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+html { color-scheme: light; scroll-behavior: smooth; -webkit-text-size-adjust: 100%; -webkit-tap-highlight-color: rgb(28 28 28 / .12); }
+a, button, summary, select, input { touch-action: manipulation; }
 body { margin: 0; background: var(--bg); color: var(--ink); font: 400 var(--step-body)/1.55 var(--serif); -webkit-font-smoothing: antialiased; font-synthesis: none; }
 :lang(ko) { word-break: keep-all; overflow-wrap: anywhere; }
 h1, h2, h3 { font-weight: 400; letter-spacing: -0.01em; line-height: 1.12; margin: 0; text-wrap: balance; }
 p { margin: 0; }
 a { color: inherit; text-underline-offset: 0.2em; text-decoration-thickness: 1px; }
+a:hover { text-decoration-thickness: 2px; }
 img { display: block; max-width: 100%; height: auto; }
 :focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+[tabindex="-1"]:focus:not(:focus-visible) { outline: none; }
 ::selection { background: var(--ink); color: var(--bg); }
 [hidden] { display: none !important; }
 strong, b { font-weight: 600; }
@@ -78,15 +83,16 @@ strong, b { font-weight: 600; }
 .bowl text { font: 500 11px var(--serif); text-anchor: middle; dominant-baseline: central; fill: var(--paper); stroke: var(--ink); stroke-width: 3px; paint-order: stroke; }
 .bowl text.hi { font-size: 13px; }
 .ephoto, .dphoto { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 600ms var(--ease-out); }
-.dname { position: absolute; left: var(--pad); right: var(--pad); bottom: var(--pad); font-size: var(--step-head); line-height: 1.1; color: var(--obj); opacity: 0; transition: opacity 400ms var(--ease-out); }
+.dname { position: absolute; left: var(--pad); right: var(--pad); bottom: var(--pad); font-size: var(--step-dish); line-height: 1; letter-spacing: -0.02em; text-wrap: balance; color: var(--obj); opacity: 0; transition: opacity 400ms var(--ease-out); }
 .seal { position: absolute; left: clamp(16px, 2.4vw, 32px); top: clamp(16px, 2.4vw, 32px); min-width: 88px; height: 88px; padding: 0 14px; display: grid; place-items: center;
   background: var(--accent); color: var(--accent-ink); font-size: var(--step-lead); rotate: -6deg; opacity: 0; transition: opacity 300ms; }
 .stage.result.photo .bowl, .stage.show .bowl { opacity: 0; transform: scale(.94); }
-.stage.result:not(.photo) .bowl { transform: translateY(-6%) scale(.92); }
+.stage.result:not(.photo) .bowl { transform: translateY(-15%) scale(.78); }
 .stage.result.photo .dphoto { opacity: 1; }
 .stage.result:not(.photo) .dname { opacity: 1; }
 .stage.result .seal { opacity: 1; }
-.stage.show .dphoto, .stage.show .dname, .stage.show .seal { opacity: 0; }
+/* 메뉴판을 지나는 동안(show)은 뽑은 음식·이름·도장을 치움: 위 result 규칙보다 구체적이어야 이김 */
+.stage.result.show .dphoto, .stage.result.show .dname, .stage.result.show .seal { opacity: 0; }
 .stage.show .ephoto.on { opacity: 1; }
 
 .read { min-width: 0; padding: 0 var(--pad) 0; }
@@ -103,7 +109,7 @@ strong, b { font-weight: 600; }
 #draw { margin-top: 36px; }
 .drawing { min-height: 1.6em; margin-top: 12px; font-size: var(--step-small); color: var(--muted); }
 .personal { margin-top: 12px; max-width: 34em; }
-.personal summary { cursor: pointer; width: fit-content; text-decoration: underline; text-underline-offset: 0.2em; text-decoration-thickness: 1px; }
+.personal summary { cursor: pointer; width: fit-content; padding: 10px 0; text-decoration: underline; text-underline-offset: 0.2em; text-decoration-thickness: 1px; }
 .personal summary:hover { color: var(--accent); }
 .form { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; margin-top: 18px; }
 .form label { display: grid; gap: 6px; }
@@ -111,21 +117,23 @@ strong, b { font-weight: 600; }
 .form .btn { grid-column: 1 / -1; }
 
 /* 결과 */
-.result { padding-top: var(--gap); }
+#result { padding-top: var(--gap); }   /* #: 그릇 자리(.stage)도 뽑은 뒤 result 클래스를 받아서, .result로 쓰면 그쪽 위 여백까지 바뀜 */
+.where, .thumb { scroll-margin-top: clamp(24px, 6vh, 64px); }
 .thumb { display: none; }
 .where { font-size: var(--step-small); color: var(--muted); }
-#dish { font-size: var(--step-head); margin-top: 12px; }
+#dish { font-size: var(--step-dish); line-height: 1; letter-spacing: -0.02em; margin-top: 14px; }
 .dish-en { margin-top: 6px; color: var(--muted); }
 .why { font-size: var(--step-lead); line-height: 1.42; max-width: 24em; margin-top: 28px; }
 .lucky { margin: 40px 0 0; max-width: 560px; }
 .lucky div { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 10px 0; }
 .lucky dt { color: var(--muted); }
-.lucky dd { margin: 0; font-size: var(--step-lead); display: flex; align-items: center; gap: 10px; text-align: right; }
+.lucky dd { margin: 0; font-size: var(--step-lead); display: flex; align-items: center; gap: 10px; text-align: right; font-variant-numeric: lining-nums tabular-nums; }
 .lucky .score dd { font-size: var(--step-head); line-height: 1; }
 .swatch { width: 18px; height: 18px; border-radius: 50%; flex: none; }
 .aff { margin-top: 24px; display: grid; gap: 4px; }
 .aff small { font-size: var(--step-small); color: var(--muted); }
 .row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 36px; }
+.row .btn:not(.primary) { font-size: var(--step-small); padding: 14px 18px; }
 .status { min-height: 1.6em; margin-top: 12px; font-size: var(--step-small); }
 .week { margin-top: 72px; }
 .week h3, .chart caption { font-size: var(--step-lead); text-align: left; }
@@ -165,7 +173,7 @@ strong, b { font-weight: 600; }
 .how-l .how-lead { max-width: 30em; }
 .clause { margin-top: auto; font-size: var(--step-head); line-height: 1.12; max-width: 14em; min-height: 2.3em; }
 .how-r { background: var(--today); display: grid; place-items: center; padding: var(--pad) var(--pad) 168px; transition: background-color 600ms var(--ease-out); }
-.frag { width: min(440px, 100%); background: var(--paper); color: var(--ink); padding: 28px; font-size: var(--step-body); }
+.frag { width: min(480px, 100%); background: var(--card); color: var(--ink); padding: 28px; font-size: var(--step-body); }
 .panel { display: none; }
 .frag[data-step="0"] [data-p="0"], .frag[data-step="1"] [data-p="1"], .frag[data-step="2"] [data-p="2"], .frag[data-step="3"] [data-p="3"] { display: block; }
 .f-k { font-size: var(--step-small); color: var(--muted); }
@@ -175,7 +183,7 @@ strong, b { font-weight: 600; }
 .bars { list-style: none; padding: 0; margin: 14px 0 0; display: grid; gap: 8px; }
 .bars li { display: grid; grid-template-columns: 4.5em minmax(0, 1fr) 1.5em; align-items: center; gap: 12px; }
 .bars i { display: block; height: 18px; width: calc(var(--w) * 100%); min-width: 4px; }
-.bars b { text-align: right; font-weight: 400; }
+.bars b, .f-line b { text-align: right; font-weight: 400; font-variant-numeric: lining-nums tabular-nums; }
 .bars li.lo span, .bars li.lo b { font-weight: 600; color: var(--accent); }
 .f-line { margin-top: 16px; display: flex; justify-content: space-between; gap: 12px; }
 .f-list { list-style: none; padding: 0; margin: 12px 0 0; display: grid; gap: 4px; }
@@ -187,7 +195,7 @@ strong, b { font-weight: 600; }
 .how-bar input::-webkit-slider-thumb { -webkit-appearance: none; width: 32px; height: 32px; margin-top: -12px; background: var(--accent); border: 0; border-radius: 0; }
 .how-bar input::-moz-range-thumb { width: 32px; height: 32px; background: var(--accent); border: 0; border-radius: 0; }
 .stops { list-style: none; padding: 0; margin: 10px 0 0; display: flex; justify-content: space-between; gap: 8px; }
-.stops button { font: 400 var(--step-small)/1.3 var(--serif); color: var(--muted); background: none; border: 0; padding: 6px 0; cursor: pointer; }
+.stops button { font: 400 var(--step-small)/1.3 var(--serif); color: var(--muted); background: none; border: 0; min-height: 44px; padding: 6px 0; cursor: pointer; }
 .stops li:nth-child(2) button, .stops li:nth-child(3) button { text-align: center; }
 .stops button[aria-current="step"] { color: var(--ink); text-decoration: underline; text-underline-offset: 0.25em; }
 .stops button:hover { color: var(--ink); }
@@ -209,7 +217,7 @@ strong, b { font-weight: 600; }
 .fmenu ul:hover a { color: var(--night-soft); }
 .fmenu ul a:hover, .fmenu ul a:focus-visible { color: var(--night-ink); transform: translateX(12px); }
 .fblocks { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 32px; font-size: var(--step-small); }
-.clock { font-size: var(--step-head); line-height: 1.1; font-variant-numeric: tabular-nums; margin-top: 4px; }
+.clock { font-size: var(--step-head); line-height: 1.1; font-variant-numeric: lining-nums tabular-nums; margin-top: 4px; }
 .legal { margin-top: auto; font-size: var(--step-small); color: var(--night-soft); }
 .credits { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 56px; padding: 28px var(--pad) 36px; font-size: var(--step-small); line-height: 1.6; color: var(--night-soft); }
 .credits p { max-width: 40em; }
@@ -237,6 +245,9 @@ html.js .rise.in { opacity: 1; transform: none; }
   .stage { position: relative; height: 56svh; min-height: 340px; padding: var(--m) var(--m) 0; order: 1; }
   .read { order: 2; padding: 0 20px; }
   .ephoto { display: none; }
+  .bowl { width: min(80%, 46svh); }
+  .stage.result:not(.photo) .bowl { transform: translateY(-9%) scale(.7); }
+  .seal { min-width: 64px; height: 64px; padding: 0 10px; font-size: var(--step-body); }
   .top { position: absolute; top: calc(var(--m) + 8px); right: calc(var(--m) + 8px); left: calc(var(--m) + 8px); min-height: 0; padding: 0; gap: 8px 16px; z-index: 2; }
   .top a { display: none; }
   .hero { min-height: 0; display: block; }
@@ -245,7 +256,7 @@ html.js .rise.in { opacity: 1; transform: none; }
   .sub { margin-top: 28px; font-size: var(--step-lead); }
   #draw { width: 100%; margin-top: 28px; }
   .form { grid-template-columns: minmax(0, 1fr); }
-  .result { padding-top: 96px; }
+  #result { padding-top: 96px; }
   .thumb { display: block; width: 100%; aspect-ratio: 3 / 2; margin-bottom: 24px; overflow: clip; display: grid; place-items: center; font-size: var(--step-head); }
   .thumb img { width: 100%; height: 100%; object-fit: cover; }
   .row .btn { flex: 1 1 calc(50% - 4px); }
@@ -267,7 +278,7 @@ html.js .rise.in { opacity: 1; transform: none; }
   .stops { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 12px; }
   .stops li:nth-child(n) button { text-align: left; }
   .faq { display: block; padding: 112px 20px 0; }
-  .answers { columns: 1; margin-top: 28px; }
+  .answers { column-gap: 32px; margin-top: 28px; }
   .close { grid-template-columns: minmax(0, 1fr); margin-top: 112px; }
   .fphoto { min-height: 50svh; }
   .fmenu { padding: 48px 20px 20px; gap: 40px; }
@@ -275,6 +286,7 @@ html.js .rise.in { opacity: 1; transform: none; }
   .fblocks { grid-template-columns: minmax(0, 1fr); }
   .credits { grid-template-columns: minmax(0, 1fr); padding: 24px 20px 32px; }
 }
+@media (max-width: 600px) { .answers { columns: 1; } }
 </style>
 <link rel="canonical" href="https://geniedevice.github.io/fortune-bowl/">
 <meta property="og:url" content="https://geniedevice.github.io/fortune-bowl/">
@@ -321,17 +333,17 @@ html.js .rise.in { opacity: 1; transform: none; }
         <select id="lang" aria-label="Language"><option value="en">English</option></select>
       </nav>
       <div class="hero-body">
-        <h1 class="name rise" data-i18n="brand">Fortune Bowl</h1>
-        <p class="sub rise" style="--d:.08s" data-i18n="sub">Tonight's dinner, drawn from today's fortune: it finds the element you're missing and picks a dish people eat right where you are.</p>
+        <h1 class="name rise" translate="no" data-i18n="brand">Fortune Bowl</h1>
+        <p class="sub rise" style="--d:.08s" data-i18n="sub">Tonight’s dinner, drawn from today’s fortune: it finds the element you’re missing and picks a dish people eat right where you are.</p>
         <p class="teaser rise" style="--d:.14s" id="teaser"></p>
         <p class="friend" id="friend" hidden></p>
-        <button class="btn primary big rise" style="--d:.2s" type="button" id="draw" data-i18n="draw">Draw tonight's dinner</button>
+        <button class="btn primary big rise" style="--d:.2s" type="button" id="draw" data-i18n="draw">Draw tonight’s dinner</button>
         <p class="drawing" id="drawing" role="status"></p>
         <details class="personal" id="personal">
           <summary data-i18n="personal_sum">Make it personal: add your birthday</summary>
           <form class="form" id="form">
-            <label><span data-i18n="birth">Birthday</span> <input type="date" id="birth" required min="1900-01-01"></label>
-            <label><span data-i18n="hour">Birth time</span> <select id="hour"></select></label>
+            <label><span data-i18n="birth">Birthday</span> <input type="date" id="birth" name="birth" autocomplete="bday" required min="1900-01-01"></label>
+            <label><span data-i18n="hour">Birth time</span> <select id="hour" name="hour"></select></label>
             <button class="btn" type="submit" data-i18n="personal_btn">Draw with my birthday</button>
           </form>
         </details>
@@ -339,10 +351,10 @@ html.js .rise.in { opacity: 1; transform: none; }
       </div>
     </header>
 
-    <section class="result" id="result" hidden aria-live="polite" aria-labelledby="dish">
+    <section class="result" id="result" hidden aria-labelledby="dish">
       <div class="thumb" id="thumb"></div>
       <p class="where" id="where"></p>
-      <h2 id="dish"></h2>
+      <h2 id="dish" tabindex="-1"></h2>
       <p class="dish-en" id="dish-en"></p>
       <p class="why" id="why"></p>
       <dl class="lucky" id="lucky"></dl>
@@ -355,7 +367,7 @@ html.js .rise.in { opacity: 1; transform: none; }
         <button class="btn" type="button" id="save" data-i18n="save">Save image</button>
       </div>
       <p class="status" id="status" role="status"></p>
-      <div class="week"><h3 data-i18n="week">This week's dinner fortune</h3><ol id="week"></ol></div>
+      <div class="week"><h3 data-i18n="week">This week’s dinner fortune</h3><ol id="week"></ol></div>
       <table class="chart" id="chart" hidden>
         <caption data-i18n="chart_cap">Your eight characters (right to left: year, month, day, hour)</caption>
         <tr id="chart-head"><th>Hour</th><th>Day</th><th>Month</th><th>Year</th></tr>
@@ -366,13 +378,13 @@ html.js .rise.in { opacity: 1; transform: none; }
 
     <section class="menu" id="menu" aria-labelledby="menu-h">
       <h2 id="menu-h" class="rise" data-i18n="menu_h">The five-element menu board</h2>
-      <p class="lead rise" style="--d:.08s" data-i18n="menu_lead">In five-element tradition each element has its own color and taste. Tonight's draw comes from the row of the element you're missing, using dishes from where you are.</p>
+      <p class="lead rise" style="--d:.08s" data-i18n="menu_lead">In five-element tradition each element has its own color and taste. Tonight’s draw comes from the row of the element you’re missing, using dishes from where you are.</p>
       <div class="group rise" data-e="0" style="--c:var(--wood)"><img class="gphoto" src="assets/sanchae-bibimbap-in-homemade-style.jpg" alt="A bowl of rice topped with mountain greens and red pepper paste" width="1500" height="1000" loading="lazy"><div class="mgroup" data-m="0" data-m-lang="en"><h3><span class="word">Wood</span><span class="taste">Green and sour</span></h3><ul class="rows"><li><span>Mountain-greens bibimbap</span><small>South Korea</small></li><li><span>Pesto pasta</span><small>Italy</small></li><li><span>Enchiladas verdes</span><small>Mexico</small></li><li><span>Hiyashi chuka</span><small>Japan</small></li><li><span>Sayur asem</span><small>Indonesia</small></li></ul></div></div>
       <div class="group rise" data-e="1" style="--c:var(--fire)"><img class="gphoto" src="assets/korean-stew-kimchi-jjigae-01.jpg" alt="Red kimchi stew with tofu in a stone pot" width="1500" height="844" loading="lazy"><div class="mgroup" data-m="1" data-m-lang="en"><h3><span class="word">Fire</span><span class="taste">Red and bitter</span></h3><ul class="rows"><li><span>Kimchi stew</span><small>South Korea</small></li><li><span>Tacos al pastor</span><small>Mexico</small></li><li><span>Mapo tofu</span><small>China</small></li><li><span>Pepperoni pizza</span><small>United States</small></li><li><span>Ayam balado</span><small>Indonesia</small></li></ul></div></div>
       <div class="group rise" data-e="2" style="--c:var(--earth)"><img class="gphoto" src="assets/korean-pumpkin-porridge-hobakjuk.jpg" alt="Yellow pumpkin porridge in a white bowl" width="1500" height="999" loading="lazy" style="object-position:30% 50%"><div class="mgroup" data-m="2" data-m-lang="en"><h3><span class="word">Earth</span><span class="taste">Yellow and sweet</span></h3><ul class="rows"><li><span>Pumpkin porridge</span><small>South Korea</small></li><li><span>Curry rice</span><small>Japan</small></li><li><span>Paella</span><small>Spain</small></li><li><span>Tamales</span><small>Mexico</small></li><li><span>Nasi kuning</span><small>Indonesia</small></li></ul></div></div>
       <div class="group rise" data-e="3" style="--c:var(--metal)"><img class="gphoto" src="assets/ox-bone-soup-seolleongtang.jpg" alt="Milky ox bone soup with noodles in a stone pot" width="1500" height="1000" loading="lazy"><div class="mgroup" data-m="3" data-m-lang="en"><h3><span class="word">Metal</span><span class="taste">White and pungent</span></h3><ul class="rows"><li><span>Ox bone soup</span><small>South Korea</small></li><li><span>Udon</span><small>Japan</small></li><li><span>Gambas al ajillo</span><small>Spain</small></li><li><span>Clam chowder</span><small>United States</small></li><li><span>Bakso</span><small>Indonesia</small></li></ul></div></div>
       <div class="group rise" data-e="4" style="--c:var(--water)"><img class="gphoto" src="assets/korean-black-bean-noodle-dish-jaengban-jajangmyeon.jpg" alt="Noodles in black bean sauce on a wide plate" width="1500" height="998" loading="lazy"><div class="mgroup" data-m="4" data-m-lang="en"><h3><span class="word">Water</span><span class="taste">Dark and salty</span></h3><ul class="rows"><li><span>Jajangmyeon</span><small>South Korea</small></li><li><span>Sushi</span><small>Japan</small></li><li><span>Mole negro</span><small>Mexico</small></li><li><span>Feijoada</span><small>Brazil</small></li><li><span>Rawon</span><small>Indonesia</small></li></ul></div></div>
-      <p class="note rise" data-i18n="menu_note">The five-element &quot;pungent&quot; taste is closer to garlic, onion and radish than to chili heat, so Metal collects white, sharp-tasting dishes.</p>
+      <p class="note rise" data-i18n="menu_note">The five-element “pungent” taste is closer to garlic, onion and radish than to chili heat, so Metal collects white, sharp-tasting dishes.</p>
     </section>
   </div>
 </div>
@@ -382,8 +394,8 @@ html.js .rise.in { opacity: 1; transform: none; }
 <section class="how" id="how" aria-labelledby="how-h">
   <div class="how-l">
     <h2 id="how-h" class="rise" data-i18n="how_h">Two characters a day</h2>
-    <p class="how-lead rise" style="--d:.08s" data-i18n="how_lead">In the East Asian calendar every day has a two-character name that comes round every 60 days, and each character carries one of five elements: wood, fire, earth, metal and water. Fortune Bowl reads today's two characters (and your eight, if you add a birthday), finds the element that runs lowest, and draws a dish of that element from the food eaten where you are.</p>
-    <p class="clause" id="clause" aria-live="polite">Read today's two characters</p>
+    <p class="how-lead rise" style="--d:.08s" data-i18n="how_lead">In the East Asian calendar every day has a two-character name that comes round every 60 days, and each character carries one of five elements: wood, fire, earth, metal and water. Fortune Bowl reads today’s two characters (and your eight, if you add a birthday), finds the element that runs lowest, and draws a dish of that element from the food eaten where you are.</p>
+    <p class="clause" id="clause" aria-live="polite">Read today’s two characters</p>
   </div>
   <div class="how-r">
     <div class="frag rise" style="--d:.16s" id="frag" data-step="0" data-ui>
@@ -407,10 +419,10 @@ html.js .rise.in { opacity: 1; transform: none; }
 <section class="faq" id="faq" aria-labelledby="faq-h">
   <h2 id="faq-h" class="rise" data-i18n="faq_h">Questions</h2>
   <div class="answers">
-    <p class="rise"><strong data-i18n="f1q">Is this real saju?</strong> <span data-i18n="f1a">It uses the same day count as the Korean almanac: every day has a two-character name in a 60-day cycle, and each character carries one of the five elements. Month changes are set to a fixed date each year, so if you were born on one of those days a character may be off. It's for fun, not a reading.</span></p>
-    <p class="rise" style="--d:.06s"><strong data-i18n="f2q">Why eat the missing element?</strong> <span data-i18n="f2a">Five-element thinking balances what's lacking. Fortune Bowl borrows that idea for dinner. It doesn't mean food changes your luck or your health.</span></p>
-    <p class="rise" style="--d:.12s"><strong data-i18n="f3q">What happens to my location?</strong> <span data-i18n="f3a">Your browser shares it only if you allow it. The coordinates go once to BigDataCloud to find your country and city, and into the map link when you tap it. They aren't stored or put in share links. If you say no, dishes come from the region of your language.</span></p>
-    <p class="rise" style="--d:.18s"><strong data-i18n="f4q">Will I get the same dish tomorrow?</strong> <span data-i18n="f4a">No. The element follows the day's two characters, so it changes daily, and the dish is drawn at random from that element. Draw again as often as you like.</span></p>
+    <p class="rise"><strong data-i18n="f1q">Is this real saju?</strong> <span data-i18n="f1a">It uses the same day count as the Korean almanac: every day has a two-character name in a 60-day cycle, and each character carries one of the five elements. Month changes are set to a fixed date each year, so if you were born on one of those days a character may be off. It’s for fun, not a reading.</span></p>
+    <p class="rise" style="--d:.06s"><strong data-i18n="f2q">Why eat the missing element?</strong> <span data-i18n="f2a">Five-element thinking balances what’s lacking. Fortune Bowl borrows that idea for dinner. It doesn’t mean food changes your luck or your health.</span></p>
+    <p class="rise" style="--d:.12s"><strong data-i18n="f3q">What happens to my location?</strong> <span data-i18n="f3a">Your browser shares it only if you allow it. The coordinates go once to BigDataCloud to find your country and city, and into the map link when you tap it. They aren’t stored or put in share links. If you say no, dishes come from the region of your language.</span></p>
+    <p class="rise" style="--d:.18s"><strong data-i18n="f4q">Will I get the same dish tomorrow?</strong> <span data-i18n="f4a">No. The element follows the day’s two characters, so it changes daily, and the dish is drawn at random from that element. Draw again as often as you like.</span></p>
     <p class="rise" style="--d:.24s"><strong data-i18n="f5q">Can friends eat together?</strong> <span data-i18n="f5a">If you added your birthday, Share makes a link with your five element counts, never your birthday. When a friend draws from it, your charts are added together, so you get a dish that suits you both.</span></p>
     <p class="rise" style="--d:.3s"><strong data-i18n="f6q">Do I need my birthday?</strong> <span data-i18n="f6a">No. Without it the fortune comes from today alone. With it, your eight characters join in, and only the five counts are kept on this device.</span></p>
   </div>
@@ -420,7 +432,7 @@ html.js .rise.in { opacity: 1; transform: none; }
 <footer class="close">
   <figure class="fphoto"><img src="assets/korean-food-bibim-ssambap-ingredient-01.jpg" alt="Lettuce, perilla leaves and other greens laid out for wrapping rice" width="1500" height="1000" loading="lazy"></figure>
   <div class="fmenu">
-    <p class="fmark" data-i18n="brand">Fortune Bowl</p>
+    <p class="fmark" translate="no" data-i18n="brand">Fortune Bowl</p>
     <nav aria-label="Footer"><ul>
       <li><a href="#top" data-i18n="foot_draw">Draw dinner</a></li>
       <li><a href="#menu" data-i18n="foot_menu">Menu board</a></li>
@@ -429,10 +441,10 @@ html.js .rise.in { opacity: 1; transform: none; }
       <li><a href="privacy.html" data-i18n="foot_privacy">Privacy</a></li>
     </ul></nav>
     <div class="fblocks">
-      <p class="about" data-i18n-html="about">Fortune Bowl draws tonight's dinner from today's five-element fortune and the food of where you are. It's for fun, not health or fortune advice. Contact: <a href="mailto:startblack7@naver.com">startblack7@naver.com</a></p>
-      <div><p id="clock-place" data-i18n="where">Tonight's dinner</p><p class="clock" id="clock">--:--</p></div>
+      <p class="about" data-i18n-html="about">Fortune Bowl draws tonight’s dinner from today’s five-element fortune and the food of where you are. It’s for fun, not health or fortune advice. Contact: <a href="mailto:startblack7@naver.com">startblack7@naver.com</a></p>
+      <div><p id="clock-place" data-i18n="where">Tonight’s dinner</p><p class="clock" id="clock">--:--</p></div>
     </div>
-    <p class="legal">© 2026 Fortune Bowl · 밥사주</p>
+    <p class="legal" translate="no">© 2026 Fortune Bowl · 밥사주</p>
   </div>
   <div class="credits"><p>Food pictures: <a href="https://commons.wikimedia.org/w/index.php?curid=3413269">“Korean stew-Kimchi jjigae-01”</a> by miyagawa, <a href="https://creativecommons.org/licenses/by-sa/2.0">CC BY-SA 2.0</a>; <a href="https://commons.wikimedia.org/w/index.php?curid=8091872">“Korean pumpkin porridge-Hobakjuk”</a> by Junho Jung, <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>; <a href="https://commons.wikimedia.org/w/index.php?curid=60532711">“Ox Bone Soup(Seolleongtang)”</a> by Shene81, <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>; <a href="https://commons.wikimedia.org/w/index.php?curid=8535168">“Korean black bean noodle dish-Jaengban Jajangmyeon-01”</a> by 아침꿀물, <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>; <a href="https://commons.wikimedia.org/w/index.php?curid=7760617">“Korean food-Bibim ssambap ingredient-01”</a> by Jinho Jung, <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>; <a href="https://commons.wikimedia.org/w/index.php?curid=151031255">“Sanchae Bibimbap in homemade style”</a> by Real rism, <a href="https://creativecommons.org/publicdomain/zero/1.0/deed.en/">CC0</a>; <a href="https://commons.wikimedia.org/w/index.php?curid=53862671">“Buchujeon(garlic chive pancake)”</a> by akdrhWkd, <a href="https://creativecommons.org/publicdomain/zero/1.0/deed.en">CC0</a>; <a href="https://commons.wikimedia.org/w/index.php?curid=3404093">“Korean.snacks-Tteokbokki-06”</a> by Sung Sook, <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a>; <a href="https://commons.wikimedia.org/w/index.php?curid=61585696">“Jeyuk-bokkeum 2”</a> by 국립국어원, <a href="https://creativecommons.org/licenses/by-sa/2.0/kr/deed.en/">CC BY-SA 2.0 KR</a>; <a href="https://commons.wikimedia.org/w/index.php?curid=34431780">“Korean seafood soup ( Jjamppong)”</a> by ProjectManhattan, <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>;</p><p><a href="https://commons.wikimedia.org/w/index.php?curid=54917063">“Korean curry rice”</a> by 국립국어원, <a href="https://creativecommons.org/licenses/by-sa/2.0/kr/deed.en/">CC BY-SA 2.0 KR</a>; <a href="https://commons.wikimedia.org/w/index.php?curid=117728507">“Omurice by Taimeiken”</a> by Kanesue, <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a>; <a href="https://commons.wikimedia.org/w/index.php?curid=90976072">“Dalgi Yaksutang Baeksuk”</a> by Trainholic, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>; <a href="https://commons.wikimedia.org/w/index.php?curid=2770799">“Korean.noodle-Kalguksu-01”</a> by jslander, <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a>; <a href="https://commons.wikimedia.org/w/index.php?curid=1675563">“Korean.food-Bossam-02”</a> by ayustety, <a href="https://creativecommons.org/licenses/by-sa/2.0/">CC BY-SA 2.0</a>; <a href="https://commons.wikimedia.org/w/index.php?curid=53812220">“Vegetable gimbap”</a> by cutekirin, <a href="https://creativecommons.org/publicdomain/zero/1.0/deed.en/">CC0</a>; <a href="https://www.flickr.com/photos/30760976@N04/7774205324">“Gyeran Mari ―Korean Rolled Omelette”</a> by anokarina, <a href="https://creativecommons.org/licenses/by-sa/2.0/">CC BY-SA 2.0</a> (Flickr); <a href="https://commons.wikimedia.org/w/index.php?curid=4233085">“Korean soup-Miyeokguk-01”</a> by karendotcom127, <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a>; <a href="https://commons.wikimedia.org/w/index.php?curid=47768646">“Unadon in Hong Kong”</a> by Ceeseven, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. Wikimedia Commons unless noted; resized only.</p></div>
 </footer>
@@ -472,7 +484,8 @@ const off = lang === 'ko' ? 30 : 0;
 const hhmm = m => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`; // taste-skill-ignore: 시각 표기
 $('hour').innerHTML = `<option value="">${t('hour_unknown')}</option>` +
   Array.from({ length: 12 }, (_, i) => { const s = (i * 120 - 60 + off + 1440) % 1440; return `<option value="${i}">${hhmm(s)}–${hhmm((s + 119) % 1440)}</option>`; }).join('');
-$('birth').max = new Date().toISOString().slice(0, 10);
+const ymd = d => d.toLocaleDateString('sv');   // 현지 날짜 YYYY-MM-DD (toISOString은 UTC라 아침엔 어제가 됨)
+$('birth').max = ymd(new Date());
 
 const KEY = 'bapsaju';
 const load = () => { try { return parseCode(localStorage.getItem(KEY)); } catch { return null; } };
@@ -537,6 +550,7 @@ function step(i) {
   frag.dataset.step = i;
   $('clause').textContent = t('how_s')[i];
   stops.forEach((b, k) => b.setAttribute('aria-current', k === i ? 'step' : 'false'));
+  range.setAttribute('aria-valuetext', stops[i].textContent);
   if (!reduce) frag.querySelector(`[data-p="${i}"]`).animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 220, easing: 'ease-out' });
 }
 range.addEventListener('input', () => step(+range.value));
@@ -562,22 +576,24 @@ async function draw() {
   busy(true);
   stage.classList.remove('result');                         // 다시 뽑기: 사진을 치우고 그릇으로
   if (narrow()) stage.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
-  if (!loc) { $('drawing').textContent = t('locating'); loc = await locate(); }
-  $('drawing').textContent = '';
-  const f = fortune(base());
-  const pool = poolFor(loc.cc), dishes = pool.dishes.filter(d => d[1] === f.el);
-  let d; do { d = dishes[Math.floor(Math.random() * dishes.length)]; } while (dishes.length > 1 && d === last);
-  last = d;
+  const f = fortune(base());                                 // 기운은 위치와 상관없어서 그릇은 바로 돌고, 위치는 그동안 찾음
   paint(f.el);
   drawBowl(f.eff, f.el);
   spinTo(f.el);
-  await sleep(reduce ? 0 : 2400);
+  const spun = sleep(reduce ? 0 : 2400);
+  if (!loc) { $('drawing').textContent = t('locating'); loc = await locate(); }
+  await spun;
+  $('drawing').textContent = '';
+  const pool = poolFor(loc.cc), dishes = pool.dishes.filter(d => d[1] === f.el);
+  let d; do { d = dishes[Math.floor(Math.random() * dishes.length)]; } while (dishes.length > 1 && d === last);
+  last = d;
   render(f, d, pool);
   stage.classList.add('result');
   $('result').hidden = false;
   reveal(f);
   if (narrow() && !reduce) await sleep(900);                  // 폰: 그릇 자리에 사진이 뜨는 걸 보고 나서 결과로
-  $('result').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+  (narrow() && !$('thumb').hidden ? $('thumb') : $('where')).scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+  $('dish').focus({ preventScroll: true });                   // 키보드·화면 읽기: 결과 제목으로
   busy(false);
 }
 
@@ -674,7 +690,7 @@ $('save').addEventListener('click', async () => {
     lucky: [[t('l_color'), t('color')[el]], [t('l_num'), e.num.join(' · ')], [t('l_dir'), t('dir')[el]]],
     el, seal: EL(el), eff: f.eff, img, url: (location.host + location.pathname.replace(/\/(ko|ja|es|pt|id)\/.*$/, '/')).replace(/\/$/, '') || 'fortune bowl',
   });
-  const file = new File([blob], `fortune-bowl-${new Date().toISOString().slice(0, 10)}.png`, { type: 'image/png' });
+  const file = new File([blob], `fortune-bowl-${ymd(new Date())}.png`, { type: 'image/png' });
   const download = () => { const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download: file.name }); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); };
   try {
     if (matchMedia('(pointer: coarse)').matches && navigator.canShare?.({ files: [file] })) await navigator.share({ files: [file], title: t('brand'), text: t('share_text', { dish: name }) + ' ' + shareUrl() });
