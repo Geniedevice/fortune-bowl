@@ -6,11 +6,11 @@ export const BRANCH_EL = [4, 2, 0, 0, 2, 1, 1, 2, 3, 3, 2, 4];
 
 // 오행 짝(전통 배속): 색, 하도 수, 방위(0동 1남 2중앙 3서 4북)
 export const ELEMENTS = [
-  { han: '木', color: '#4fb07f', num: [3, 8] },
-  { han: '火', color: '#F05A5A', num: [2, 7] },
-  { han: '土', color: '#f2b632', num: [5, 10] },
-  { han: '金', color: '#d9d3c4', num: [4, 9] },
-  { han: '水', color: '#05070f', num: [1, 6] },
+  { han: '木', color: '#93b79f', num: [3, 8] },
+  { han: '火', color: '#e39f8a', num: [2, 7] },
+  { han: '土', color: '#e7c873', num: [5, 10] },
+  { han: '金', color: '#e8e6e1', num: [4, 9] },
+  { han: '水', color: '#1f2529', num: [1, 6] },
 ];
 
 // ponytail: 절기 드는 날을 해마다 같은 날로 근사(±1일). 절기 당일·전날 태생은 월주가 틀릴 수 있음 → 정확히 하려면 연도별 절입 시각표

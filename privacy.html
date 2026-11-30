@@ -6,17 +6,19 @@
 <title>Privacy — Fortune Bowl</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=Noto+Sans+KR:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=Gowun+Batang:wght@400;700&display=swap" rel="stylesheet">
 <style>
-:root { --bg: #141a30; --ink: #ecebe6; --muted: #c4c3bd; --accent: #f2b632; }
-html { color-scheme: dark; }
-body { margin: 0; background: var(--bg); color: var(--ink); font: 400 17px/1.7 "Noto Sans KR", sans-serif; }
-main { max-width: 720px; padding: 40px clamp(16px, 2.8vw, 40px) 120px; }
-a { color: inherit; }
+:root { --bg: #a6b3bc; --ink: #1c1c1c; --muted: #38424a; --accent: #b51f2e; --serif: "EB Garamond", "Gowun Batang", serif; }
+html { color-scheme: light; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 400 19px/1.65 var(--serif); font-synthesis: none; }
+:lang(ko) { word-break: keep-all; }
+main { max-width: 720px; padding: 40px clamp(16px, 4.4vw, 72px) 120px; }
+a { color: inherit; text-underline-offset: 0.2em; text-decoration-thickness: 1px; }
 a:hover { color: var(--accent); }
-.home { font: 400 24px/1 "Do Hyeon", sans-serif; text-decoration: none; }
-h1 { font: 400 clamp(36px, 6vw, 64px)/1.05 "Do Hyeon", sans-serif; margin: 96px 0 16px; }
-h2 { font: 400 26px/1.2 "Do Hyeon", sans-serif; margin: 56px 0 12px; }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+.home { font-size: 24px; font-style: italic; text-decoration: none; }
+h1 { font-weight: 400; font-size: clamp(40px, 6vw, 72px); line-height: 1.05; letter-spacing: -0.03em; margin: 96px 0 16px; }
+h2 { font-weight: 400; font-size: 28px; line-height: 1.2; margin: 56px 0 12px; }
 .date { color: var(--muted); margin: 0; }
 </style>
 </head>
