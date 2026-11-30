@@ -23,8 +23,8 @@
 :root {
   --bg: #a6b3bc; --surface: #b7c2ca; --surface-2: #c5cfd5; --ink: #1c1c1c; --muted: #38424a;
   --accent: #b51f2e; --accent-ink: #f4f3f0; --accent-press: #981a27;
-  --paper: #e8e6e1; --card: #f7f6f3; --night: #1f2529; --night-ink: #e8e6e1; --night-soft: #aab3b9;
-  --wood: #93b79f; --fire: #e39f8a; --earth: #e7c873; --metal: #e8e6e1; --water: #1f2529;
+  --paper: #e8e6e1; --card: #f6f6f4; --night: #1f2529; --night-ink: #e8e6e1; --night-soft: #aab3b9;
+  --wood: #93b79f; --fire: #e5928c; --earth: #e7c873; --metal: #e8e6e1; --water: #1f2529;
   --today: var(--wood); --obj: var(--ink);
   --serif: "EB Garamond", "Gowun Batang", serif;
   --step-small: clamp(0.875rem, 0.85rem + 0.1vw, 0.9375rem);
@@ -59,9 +59,9 @@ img { display: block; max-width: 100%; height: auto; }
 strong, b { font-weight: 600; }
 
 .btn { font: 500 var(--step-body)/1.1 var(--serif); border: 0; border-radius: 0; min-height: 52px; padding: 14px 24px; cursor: pointer;
-  background: var(--surface); color: var(--ink); text-decoration: none; display: inline-flex; align-items: center; justify-content: center; text-align: center;
+  background: var(--paper); color: var(--ink); text-decoration: none; display: inline-flex; align-items: center; justify-content: center; text-align: center;
   transition: transform 220ms var(--ease-out), background-color 160ms ease; }
-.btn:hover { background: var(--surface-2); }
+.btn:hover { background: var(--card); }
 .btn:active { transform: scale(.97); transition-duration: 120ms; }
 .btn:disabled { opacity: .6; cursor: progress; transform: none; }
 .btn.primary { background: var(--accent); color: var(--accent-ink); }
@@ -82,6 +82,7 @@ strong, b { font-weight: 600; }
 .bowl .wedge { transform-origin: 0 0; transition: transform 1s var(--ease-out); }
 .bowl text { font: 500 11px var(--serif); text-anchor: middle; dominant-baseline: central; fill: var(--paper); stroke: var(--ink); stroke-width: 3px; paint-order: stroke; }
 .bowl text.hi { font-size: 13px; }
+@media (max-width: 1024px) { .bowl text { font-size: 15px; } .bowl text.hi { font-size: 17px; } }
 .ephoto, .dphoto { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 600ms var(--ease-out); }
 .dname { position: absolute; left: var(--pad); right: var(--pad); bottom: var(--pad); font-size: var(--step-dish); line-height: 1; letter-spacing: -0.02em; text-wrap: balance; color: var(--obj); opacity: 0; transition: opacity 400ms var(--ease-out); }
 .seal { position: absolute; left: clamp(16px, 2.4vw, 32px); top: clamp(16px, 2.4vw, 32px); min-width: 88px; height: 88px; padding: 0 14px; display: grid; place-items: center;
@@ -99,7 +100,7 @@ strong, b { font-weight: 600; }
 .top { display: flex; justify-content: flex-end; align-items: center; flex-wrap: wrap; gap: 8px 28px; min-height: 72px; padding-top: var(--m); font-size: var(--step-small); }
 .top a { text-decoration: none; padding: 6px 0; }
 .top a:hover { text-decoration: underline; }
-.top select, .form input, .form select { font: 400 var(--step-small)/1 var(--serif); color: var(--ink); background: var(--surface); border: 0; border-radius: 0; padding: 10px 12px; }
+.top select, .form input, .form select { font: 400 var(--step-small)/1 var(--serif); color: var(--ink); background: var(--paper); border: 0; border-radius: 0; padding: 10px 12px; }
 .hero { min-height: 100svh; display: grid; grid-template-rows: auto 1fr; }
 .hero-body { align-self: center; padding: 6svh 0 10svh; }
 .name { font-size: var(--step-display); line-height: .9; letter-spacing: -0.035em; font-style: italic; text-transform: lowercase; transform-origin: 0 100%; }
@@ -167,28 +168,29 @@ strong, b { font-weight: 600; }
 .note { margin-top: 48px; max-width: 30em; font-size: var(--step-small); }
 .ad-board { margin: 0 var(--m) var(--gap); }
 
-/* 어떻게 뽑나: 두 면 + 단계 슬라이더 */
-.how { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); min-height: 88svh; margin: 0 var(--m); }
-.how-l { background: var(--paper); padding: var(--pad) var(--pad) 168px; display: flex; flex-direction: column; gap: 28px; }
+/* 어떻게 뽑나: 두 면 + 단계 슬라이더. 넓은 화면은 오른쪽(오늘 실제 계산)이 더 넓고, 작은 화면이 그 면을 거의 채움 */
+.how { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); grid-template-rows: minmax(0, 1fr) auto; min-height: 88svh; margin: 0 var(--m); }
+.how-l { background: var(--paper); padding: var(--pad); display: flex; flex-direction: column; gap: 28px; }
 .how-l .how-lead { max-width: 30em; }
 .clause { margin-top: auto; font-size: var(--step-head); line-height: 1.12; max-width: 14em; min-height: 2.3em; }
-.how-r { background: var(--today); display: grid; place-items: center; padding: var(--pad) var(--pad) 168px; transition: background-color 600ms var(--ease-out); }
-.frag { width: min(480px, 100%); background: var(--card); color: var(--ink); padding: 28px; font-size: var(--step-body); }
-.panel { display: none; }
-.frag[data-step="0"] [data-p="0"], .frag[data-step="1"] [data-p="1"], .frag[data-step="2"] [data-p="2"], .frag[data-step="3"] [data-p="3"] { display: block; }
-.f-k { font-size: var(--step-small); color: var(--muted); }
-.f-big { font-size: var(--step-head); line-height: 1.1; margin-top: 6px; }
-.chips { display: flex; gap: 8px; margin-top: 18px; }
-.chips span { padding: 8px 14px; font-size: var(--step-body); }
-.bars { list-style: none; padding: 0; margin: 14px 0 0; display: grid; gap: 8px; }
-.bars li { display: grid; grid-template-columns: 4.5em minmax(0, 1fr) 1.5em; align-items: center; gap: 12px; }
-.bars i { display: block; height: 18px; width: calc(var(--w) * 100%); min-width: 4px; }
+.how-r { background: var(--today); display: grid; place-items: center; padding: var(--pad); transition: background-color 600ms var(--ease-out); }
+.frag { width: min(680px, 100%); min-height: 31rem; display: flex; flex-direction: column; background: var(--card); color: var(--ink); padding: clamp(28px, 3.4vw, 52px); font-size: var(--step-lead); }
+.panel { display: none; flex: 1; flex-direction: column; }
+.frag[data-step="0"] [data-p="0"], .frag[data-step="1"] [data-p="1"], .frag[data-step="2"] [data-p="2"], .frag[data-step="3"] [data-p="3"] { display: flex; }
+.panel > :nth-child(3) { margin-top: auto; padding-top: 24px; }   /* 제목은 위, 계산 내용은 카드 아래쪽에 붙임 */
+.f-k { font-size: var(--step-body); color: var(--muted); }
+.f-big { font-size: clamp(2rem, 0.9rem + 3.9vw, 5.25rem); line-height: 1.05; letter-spacing: -0.02em; margin-top: 8px; text-wrap: balance; }
+.chips { display: flex; gap: 8px; }
+.chips span { flex: 1; min-height: 8rem; display: flex; align-items: flex-end; padding: 16px 22px; font-size: var(--step-head); line-height: 1; }
+.bars { list-style: none; padding: 0; margin: 20px 0 0; display: grid; gap: 10px; }
+.bars li { display: grid; grid-template-columns: 4.5em minmax(0, 1fr) 1.5em; align-items: center; gap: 16px; }
+.bars i { display: block; height: clamp(18px, 1.9vw, 30px); width: calc(var(--w) * 100%); min-width: 4px; }
 .bars b, .f-line b { text-align: right; font-weight: 400; font-variant-numeric: lining-nums tabular-nums; }
 .bars li.lo span, .bars li.lo b { font-weight: 600; color: var(--accent); }
 .f-line { margin-top: 16px; display: flex; justify-content: space-between; gap: 12px; }
 .f-list { list-style: none; padding: 0; margin: 12px 0 0; display: grid; gap: 4px; }
 .f-total { margin-top: 18px; padding: 14px 16px; background: var(--ink); color: var(--paper); display: flex; justify-content: space-between; gap: 12px; }
-.how-bar { position: absolute; left: 28px; right: 28px; bottom: 28px; }
+.how-bar { grid-column: 1 / -1; padding: 12px 28px 20px; background: var(--paper); }   /* 오늘 색이 물(검정)이어도 줄·단계 이름이 보이게 종이색 띠 위에 */
 .how-bar input { display: block; width: 100%; height: 40px; margin: 0; background: none; cursor: pointer; -webkit-appearance: none; appearance: none; }
 .how-bar input::-webkit-slider-runnable-track { height: 8px; background: var(--ink); }
 .how-bar input::-moz-range-track { height: 8px; background: var(--ink); }
@@ -209,7 +211,9 @@ strong, b { font-weight: 600; }
 /* 끝: 사진 반 · 메뉴 반 */
 .close { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); margin-top: var(--gap); background: var(--night); color: var(--night-ink); }
 .fphoto { position: relative; margin: 0; min-height: 100svh; overflow: clip; }
-.fphoto img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.fphoto img, .fphoto video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.vpause { position: absolute; left: var(--m); bottom: var(--m); min-height: 44px; padding: 10px 16px; border: 0; border-radius: 0; background: var(--night); color: var(--night-ink); font: 400 var(--step-small)/1 var(--serif); cursor: pointer; }
+.vpause:hover { background: var(--ink); }
 .fmenu { display: flex; flex-direction: column; gap: 56px; padding: 80px var(--pad) var(--m); }
 .fmark { font-size: var(--step-lead); font-style: italic; text-transform: lowercase; }
 .fmenu ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 18px; justify-items: start; }
@@ -219,7 +223,7 @@ strong, b { font-weight: 600; }
 .fblocks { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 32px; font-size: var(--step-small); }
 .clock { font-size: var(--step-head); line-height: 1.1; font-variant-numeric: lining-nums tabular-nums; margin-top: 4px; }
 .legal { margin-top: auto; font-size: var(--step-small); color: var(--night-soft); }
-.credits { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 56px; padding: 28px var(--pad) 36px; font-size: var(--step-small); line-height: 1.6; color: var(--night-soft); }
+.credits { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 56px; padding: 28px var(--pad) 36px; font-size: 1rem; line-height: 1.6; color: var(--night-soft); }   /* 출처 글이 길어서(사진 20장+영상) 본문 최소 16px에 맞춤 */
 .credits p { max-width: 40em; }
 .close :focus-visible { outline-color: var(--night-ink); }
 
@@ -237,10 +241,11 @@ html.js .rise.in { opacity: 1; transform: none; }
   html.js .rise { opacity: 1; transform: none; transition: none; }
   .ephoto.on, .stage.result .dphoto, .fphoto img, .name { animation: none; }
   .bowl .wheel, .bowl .wheel text, .bowl .wedge, .field, .how-r { transition: none; }
+  .vpause { display: none; }   /* 영상 대신 포스터만이라 단추도 필요 없음 */
 }
 
-/* ── 좁은 화면: 그릇이 위, 그 아래로 읽는 칸 ── */
-@media (max-width: 900px) {
+/* ── 좁은 화면(폰·태블릿 공통): 그릇이 고정되지 않음. 폰은 그릇이 위, 태블릿은 아래 블록에서 다시 짬 ── */
+@media (max-width: 1024px) {
   .split { grid-template-columns: minmax(0, 1fr); }
   .stage { position: relative; height: 56svh; min-height: 340px; padding: var(--m) var(--m) 0; order: 1; }
   .read { order: 2; padding: 0 20px; }
@@ -268,12 +273,15 @@ html.js .rise.in { opacity: 1; transform: none; }
   .gphoto { display: block; width: 100%; aspect-ratio: 3 / 2; object-fit: cover; margin-bottom: 18px; }
   .rows li { min-height: 44px; }
   .ad-board { margin: 0 20px 112px; }
-  .how { grid-template-columns: minmax(0, 1fr); margin: 0; min-height: 0; }
+  .how { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; margin: 0; min-height: 0; }
   .how-l { padding: 56px 20px 40px; }
   .clause { font-size: clamp(1.75rem, 8vw, 2.5rem); min-height: 2.4em; }
   .how-r { padding: 32px 20px; min-height: 46svh; }
-  .frag { padding: 22px; }
-  .how-bar { position: static; padding: 20px; background: var(--paper); }
+  .frag { padding: 22px; min-height: 0; font-size: var(--step-body); }
+  .f-k { font-size: var(--step-small); }
+  .chips { margin-top: 18px; }
+  .chips span { flex: none; min-height: 0; padding: 8px 14px; font-size: var(--step-body); }
+  .how-bar { padding: 20px; }
   .how-bar input::-webkit-slider-thumb { width: 40px; height: 40px; margin-top: -16px; }
   .stops { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 12px; }
   .stops li:nth-child(n) button { text-align: left; }
@@ -285,6 +293,53 @@ html.js .rise.in { opacity: 1; transform: none; }
   .fmenu ul a { font-size: clamp(1.75rem, 8vw, 2.5rem); }
   .fblocks { grid-template-columns: minmax(0, 1fr); }
   .credits { grid-template-columns: minmax(0, 1fr); padding: 24px 20px 32px; }
+}
+/* ── 태블릿(701~1024): 첫 줄은 그릇 | 이름·뽑기, 결과·메뉴판은 두 단, 어떻게 뽑나는 위아래로 크게, 끝은 영상 | 메뉴 ── */
+@media (min-width: 701px) and (max-width: 1024px) {
+  .split { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .read { display: contents; }   /* 이름·결과·메뉴판이 .split 격자에 바로 들어감 */
+  .stage { grid-column: 1; grid-row: 1; align-self: stretch; height: auto; min-height: min(80svh, 700px); padding: var(--m) 0 0 var(--m); }
+  .bowl { width: min(84%, 50svh); }
+  .stage.result:not(.photo) .bowl { transform: translateY(-14%) scale(.74); }
+  .hero { grid-column: 2; grid-row: 1; display: grid; grid-template-rows: auto 1fr; padding: 0 var(--pad) 32px; }
+  .top { position: static; justify-content: flex-end; min-height: 64px; padding-top: var(--m); gap: 0 20px; }
+  .top a { display: inline; padding: 12px 0; }
+  .hero-body { align-self: center; padding: 32px 0 0; }
+  .name { font-size: clamp(4rem, 10vw, 6.25rem); }
+  .sub { margin-top: 28px; }
+  #result { grid-column: 1 / -1; padding: 120px var(--pad) 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 32px; align-items: start;
+    grid-template-areas: "where where" "dish dish" "en en" "thumb why" "thumb lucky" "aff aff" "row row" "status status" "week week" "chart chart" "ad ad"; }
+  #result:has(#thumb[hidden]) { grid-template-areas: "where where" "dish dish" "en en" "why lucky" "aff aff" "row row" "status status" "week week" "chart chart" "ad ad"; }
+  .where { grid-area: where; } #dish { grid-area: dish; } .dish-en { grid-area: en; } .why { grid-area: why; } .lucky { grid-area: lucky; }
+  .aff { grid-area: aff; } .row { grid-area: row; } .status { grid-area: status; } .week { grid-area: week; } .chart { grid-area: chart; } #ad-result { grid-area: ad; }
+  .thumb { grid-area: thumb; aspect-ratio: 4 / 5; margin: 28px 0 0; }
+  .lucky { margin-top: 32px; max-width: none; }
+  .row .btn { flex: 1 1 auto; }
+  .row #find { flex: 2 1 auto; }
+  .chart { width: auto; }
+  .chart td { width: 76px; height: 76px; }
+  .menu { grid-column: 1 / -1; padding: 120px var(--pad); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 32px; align-items: start; }
+  .menu h2, .menu .lead { grid-column: 1 / -1; }
+  .group { max-width: none; margin-top: 56px; }
+  .note { margin-top: 56px; max-width: none; }   /* 다섯째(물) 옆 빈칸에 들어감 */
+  .ad-board { margin: 0 var(--pad) 120px; }
+  .how { margin: 0 var(--m); }
+  .how-l { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 32px; row-gap: 24px; padding: 56px var(--pad) 48px; }
+  .how-l h2 { grid-column: 1 / -1; }
+  .clause { margin-top: 0; align-self: end; font-size: var(--step-head); }
+  .how-r { padding: 48px var(--pad); min-height: 0; }
+  .frag { width: 100%; max-width: 600px; min-height: 25rem; padding: 32px; font-size: var(--step-lead); }
+  .f-k { font-size: var(--step-body); }
+  .chips span { flex: 1; min-height: 6rem; padding: 14px 18px; font-size: var(--step-head); }
+  .how-bar { padding: 20px var(--pad) 24px; }
+  .stops { display: flex; justify-content: space-between; }
+  .stops li:nth-child(n) button { text-align: left; }
+  .faq { padding: 120px var(--pad) 0; }
+  .close { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); margin-top: 120px; }
+  .fphoto { min-height: 0; }
+  .fmenu { padding: 56px var(--pad) var(--m); }
+  .fmenu ul a { font-size: clamp(1.75rem, 4.2vw, 2.5rem); }
+  .credits { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 32px; padding: 28px var(--pad) 36px; }
 }
 @media (max-width: 600px) { .answers { columns: 1; } }
 </style>
@@ -430,7 +485,13 @@ html.js .rise.in { opacity: 1; transform: none; }
 </main>
 
 <footer class="close">
-  <figure class="fphoto"><img src="../assets/korean-food-bibim-ssambap-ingredient-01.jpg" alt="Lettuce, perilla leaves and other greens laid out for wrapping rice" width="1500" height="1000" loading="lazy"></figure>
+  <figure class="fphoto">
+    <!-- 끓는 라면 5.6초 반복(소리 없음). '동작 줄이기'면 영상 대신 포스터 한 장만: source의 media가 안 맞으면 영상을 안 받음 -->
+    <video id="fvideo" autoplay muted loop playsinline preload="none" poster="../assets/ramyeon-boiling.jpg" width="864" height="1080" aria-hidden="true">
+      <source src="../assets/ramyeon-boiling.mp4" type="video/mp4" media="(prefers-reduced-motion: no-preference)">
+    </video>
+    <button class="vpause" id="vpause" type="button" data-i18n="v_pause">Jeda video</button>
+  </figure>
   <div class="fmenu">
     <p class="fmark" translate="no" data-i18n="brand">Fortune Bowl</p>
     <nav aria-label="Footer"><ul>
@@ -446,7 +507,7 @@ html.js .rise.in { opacity: 1; transform: none; }
     </div>
     <p class="legal" translate="no">© 2026 Fortune Bowl · 밥사주</p>
   </div>
-  <div class="credits"><p>Food pictures: <a href="https://commons.wikimedia.org/w/index.php?curid=3413269">“Korean stew-Kimchi jjigae-01”</a> by miyagawa, <a href="https://creativecommons.org/licenses/by-sa/2.0">CC BY-SA 2.0</a>; <a href="https://commons.wikimedia.org/w/index.php?curid=8091872">“Korean pumpkin porridge-Hobakjuk”</a> by Junho Jung, <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>; <a href="https://commons.wikimedia.org/w/index.php?curid=60532711">“Ox Bone Soup(Seolleongtang)”</a> by Shene81, <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>; <a href="https://commons.wikimedia.org/w/index.php?curid=8535168">“Korean black bean noodle dish-Jaengban Jajangmyeon-01”</a> by 아침꿀물, <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>; <a href="https://commons.wikimedia.org/w/index.php?curid=7760617">“Korean food-Bibim ssambap ingredient-01”</a> by Jinho Jung, <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>; <a href="https://commons.wikimedia.org/w/index.php?curid=151031255">“Sanchae Bibimbap in homemade style”</a> by Real rism, <a href="https://creativecommons.org/publicdomain/zero/1.0/deed.en/">CC0</a>; <a href="https://commons.wikimedia.org/w/index.php?curid=53862671">“Buchujeon(garlic chive pancake)”</a> by akdrhWkd, <a href="https://creativecommons.org/publicdomain/zero/1.0/deed.en">CC0</a>; <a href="https://commons.wikimedia.org/w/index.php?curid=3404093">“Korean.snacks-Tteokbokki-06”</a> by Sung Sook, <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a>; <a href="https://commons.wikimedia.org/w/index.php?curid=61585696">“Jeyuk-bokkeum 2”</a> by 국립국어원, <a href="https://creativecommons.org/licenses/by-sa/2.0/kr/deed.en/">CC BY-SA 2.0 KR</a>; <a href="https://commons.wikimedia.org/w/index.php?curid=34431780">“Korean seafood soup ( Jjamppong)”</a> by ProjectManhattan, <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>;</p><p><a href="https://commons.wikimedia.org/w/index.php?curid=54917063">“Korean curry rice”</a> by 국립국어원, <a href="https://creativecommons.org/licenses/by-sa/2.0/kr/deed.en/">CC BY-SA 2.0 KR</a>; <a href="https://commons.wikimedia.org/w/index.php?curid=117728507">“Omurice by Taimeiken”</a> by Kanesue, <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a>; <a href="https://commons.wikimedia.org/w/index.php?curid=90976072">“Dalgi Yaksutang Baeksuk”</a> by Trainholic, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>; <a href="https://commons.wikimedia.org/w/index.php?curid=2770799">“Korean.noodle-Kalguksu-01”</a> by jslander, <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a>; <a href="https://commons.wikimedia.org/w/index.php?curid=1675563">“Korean.food-Bossam-02”</a> by ayustety, <a href="https://creativecommons.org/licenses/by-sa/2.0/">CC BY-SA 2.0</a>; <a href="https://commons.wikimedia.org/w/index.php?curid=53812220">“Vegetable gimbap”</a> by cutekirin, <a href="https://creativecommons.org/publicdomain/zero/1.0/deed.en/">CC0</a>; <a href="https://www.flickr.com/photos/30760976@N04/7774205324">“Gyeran Mari ―Korean Rolled Omelette”</a> by anokarina, <a href="https://creativecommons.org/licenses/by-sa/2.0/">CC BY-SA 2.0</a> (Flickr); <a href="https://commons.wikimedia.org/w/index.php?curid=4233085">“Korean soup-Miyeokguk-01”</a> by karendotcom127, <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a>; <a href="https://commons.wikimedia.org/w/index.php?curid=47768646">“Unadon in Hong Kong”</a> by Ceeseven, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. Wikimedia Commons unless noted; resized only.</p></div>
+  <div class="credits"><p>Food pictures: <a href="https://commons.wikimedia.org/w/index.php?curid=3413269">“Korean stew-Kimchi jjigae-01”</a> by miyagawa, <a href="https://creativecommons.org/licenses/by-sa/2.0">CC BY-SA 2.0</a>; <a href="https://commons.wikimedia.org/w/index.php?curid=8091872">“Korean pumpkin porridge-Hobakjuk”</a> by Junho Jung, <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>; <a href="https://commons.wikimedia.org/w/index.php?curid=60532711">“Ox Bone Soup(Seolleongtang)”</a> by Shene81, <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>; <a href="https://commons.wikimedia.org/w/index.php?curid=8535168">“Korean black bean noodle dish-Jaengban Jajangmyeon-01”</a> by 아침꿀물, <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>; <a href="https://commons.wikimedia.org/w/index.php?curid=7760617">“Korean food-Bibim ssambap ingredient-01”</a> by Jinho Jung, <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>; <a href="https://commons.wikimedia.org/w/index.php?curid=151031255">“Sanchae Bibimbap in homemade style”</a> by Real rism, <a href="https://creativecommons.org/publicdomain/zero/1.0/deed.en/">CC0</a>; <a href="https://commons.wikimedia.org/w/index.php?curid=53862671">“Buchujeon(garlic chive pancake)”</a> by akdrhWkd, <a href="https://creativecommons.org/publicdomain/zero/1.0/deed.en">CC0</a>; <a href="https://commons.wikimedia.org/w/index.php?curid=3404093">“Korean.snacks-Tteokbokki-06”</a> by Sung Sook, <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a>; <a href="https://commons.wikimedia.org/w/index.php?curid=61585696">“Jeyuk-bokkeum 2”</a> by 국립국어원, <a href="https://creativecommons.org/licenses/by-sa/2.0/kr/deed.en/">CC BY-SA 2.0 KR</a>; <a href="https://commons.wikimedia.org/w/index.php?curid=34431780">“Korean seafood soup ( Jjamppong)”</a> by ProjectManhattan, <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>;</p><p><a href="https://commons.wikimedia.org/w/index.php?curid=54917063">“Korean curry rice”</a> by 국립국어원, <a href="https://creativecommons.org/licenses/by-sa/2.0/kr/deed.en/">CC BY-SA 2.0 KR</a>; <a href="https://commons.wikimedia.org/w/index.php?curid=117728507">“Omurice by Taimeiken”</a> by Kanesue, <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a>; <a href="https://commons.wikimedia.org/w/index.php?curid=90976072">“Dalgi Yaksutang Baeksuk”</a> by Trainholic, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>; <a href="https://commons.wikimedia.org/w/index.php?curid=2770799">“Korean.noodle-Kalguksu-01”</a> by jslander, <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a>; <a href="https://commons.wikimedia.org/w/index.php?curid=1675563">“Korean.food-Bossam-02”</a> by ayustety, <a href="https://creativecommons.org/licenses/by-sa/2.0/">CC BY-SA 2.0</a>; <a href="https://commons.wikimedia.org/w/index.php?curid=53812220">“Vegetable gimbap”</a> by cutekirin, <a href="https://creativecommons.org/publicdomain/zero/1.0/deed.en/">CC0</a>; <a href="https://www.flickr.com/photos/30760976@N04/7774205324">“Gyeran Mari ―Korean Rolled Omelette”</a> by anokarina, <a href="https://creativecommons.org/licenses/by-sa/2.0/">CC BY-SA 2.0</a> (Flickr); <a href="https://commons.wikimedia.org/w/index.php?curid=4233085">“Korean soup-Miyeokguk-01”</a> by karendotcom127, <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a>; <a href="https://commons.wikimedia.org/w/index.php?curid=47768646">“Unadon in Hong Kong”</a> by Ceeseven, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. Wikimedia Commons unless noted; resized only. Video: <a href="https://commons.wikimedia.org/wiki/File:Ramen_cooking_1_2020-05-18.webm">“Ramen cooking 1 2020-05-18”</a> by Fastily, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>, cut to 6 seconds, cropped and looped.</p></div>
 </footer>
 
 <script type="module">
@@ -461,7 +522,8 @@ const lang = pickLang(), t = makeT(lang);
 const EL = i => t('el')[i];
 const DAY = p => dayName(lang, t, p);
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const narrow = () => matchMedia('(max-width: 900px)').matches;
+const narrow = () => matchMedia('(max-width: 1024px)').matches;   // 그릇이 고정되지 않는 폭(폰·태블릿)
+const phone = () => matchMedia('(max-width: 700px)').matches;
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 applyStatic(t, lang);
 
@@ -592,7 +654,7 @@ async function draw() {
   $('result').hidden = false;
   reveal(f);
   if (narrow() && !reduce) await sleep(900);                  // 폰: 그릇 자리에 사진이 뜨는 걸 보고 나서 결과로
-  (narrow() && !$('thumb').hidden ? $('thumb') : $('where')).scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+  (phone() && !$('thumb').hidden ? $('thumb') : $('where')).scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
   $('dish').focus({ preventScroll: true });                   // 키보드·화면 읽기: 결과 제목으로
   busy(false);
 }
@@ -720,6 +782,11 @@ function tick() {
   $('clock').textContent = new Intl.DateTimeFormat(lang, { hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date());
 }
 tick(); setInterval(() => { if (!document.hidden) tick(); }, 30000);
+const fv = $('fvideo'), vp = $('vpause');
+if (reduce) { fv.autoplay = false; fv.pause(); }   // source media를 모르는 브라우저용: 포스터만
+vp.addEventListener('click', () => { if (fv.paused) fv.play(); else fv.pause(); });
+fv.addEventListener('play', () => { vp.textContent = t('v_pause'); });
+fv.addEventListener('pause', () => { vp.textContent = t('v_play'); });
 
 drawBowl(null, -1);
 intro();
