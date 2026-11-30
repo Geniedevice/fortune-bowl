@@ -787,6 +787,7 @@ if (reduce) { fv.autoplay = false; fv.pause(); }   // source media를 모르는 
 vp.addEventListener('click', () => { if (fv.paused) fv.play(); else fv.pause(); });
 fv.addEventListener('play', () => { vp.textContent = t('v_pause'); });
 fv.addEventListener('pause', () => { vp.textContent = t('v_play'); });
+if (fv.paused) vp.textContent = t('v_play');   // 자동 재생이 막힌 경우(iOS 저전력·reduce): play 이벤트가 오면 다시 「멈춤」
 
 drawBowl(null, -1);
 intro();
