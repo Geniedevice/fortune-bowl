@@ -4,6 +4,7 @@ const MAIL = '<a href="mailto:startblack7@naver.com">startblack7@naver.com</a>';
 
 const S = {
   en: {
+    go: 'Draw tonight’s dinner', r_h1: 'Reading the fortune', r_day: 'Today’s two characters', r_weak: 'Element running low', r_h2: 'Picking the dish', r_where: 'Where you are', r_where_wait: 'after the draw', r_pool: 'Dishes of that element here', r_spin: 'One spin of the bowl', r_spin_v: '2 seconds', r_h3: 'Going to eat', r_map: 'Places nearby on the map', r_tap: 'one tap', r_total: 'Tonight’s dinner, decided', r_time: 'about 5 seconds', bubble_idle: 'What’s for dinner… let me read today’s fortune.', bubble_busy: 'Reading the fortune, spinning the bowl…', bubble_done: 'Tonight it’s {dish}!', deck_count: '{i} of 5', nora: 'Nora, the stray developer who picks your dinner',
     title: 'Dinner wheel by fortune: what to eat tonight near you | Fortune Bowl', brand: 'Fortune Bowl', lang: 'Language',
     meta: 'Today\'s five-element fortune finds the element you\'re missing, then draws a dinner dish people eat where you are. Free, in six languages.',
     nav_how: 'How it works', nav_menu: 'Menu board', nav_faq: 'Questions',
@@ -53,6 +54,7 @@ const S = {
     noscript: 'Turn on JavaScript to draw. The menu board below works without it.',
   },
   ko: {
+    go: '오늘 저녁 뽑기', r_h1: '운세 읽기', r_day: '오늘의 두 글자', r_weak: '모자란 기운', r_h2: '메뉴 고르기', r_where: '지금 있는 곳', r_where_wait: '뽑으면 표시', r_pool: '그 기운의 메뉴', r_spin: '그릇 한 바퀴', r_spin_v: '2초', r_h3: '먹으러 가기', r_map: '근처 지도 열기', r_tap: '한 번 누르기', r_total: '오늘 저녁 메뉴 결정', r_time: '약 5초', bubble_idle: '오늘 저녁 뭐 먹지… 운세부터 볼게.', bubble_busy: '운세 계산 중… 그릇 돌리는 중…', bubble_done: '오늘은 {dish}다!', deck_count: '5개 중 {i}', nora: '저녁을 골라 주는 떠돌이 개발자 노라',
     title: '오늘 저녁 뭐 먹지? 운세 룰렛으로 뽑는 저녁 메뉴 | 밥사주', brand: '밥사주', lang: '언어',
     meta: '오늘의 오행 운세에서 모자란 기운을 찾아, 지금 있는 곳에서 먹는 저녁 메뉴를 룰렛으로 뽑아 드려요. 무료, 6개 언어.',
     nav_how: '어떻게 뽑나', nav_menu: '메뉴판', nav_faq: '묻고 답하기',
@@ -102,6 +104,7 @@ const S = {
     noscript: '자바스크립트를 켜면 뽑을 수 있어요. 아래 메뉴판은 그냥 볼 수 있어요.',
   },
   ja: {
+    go: '今夜の夕食を引く', r_h1: '運勢を読む', r_day: '今日の二文字', r_weak: '足りない気', r_h2: '料理を選ぶ', r_where: 'いま居る場所', r_where_wait: '引くと表示', r_pool: 'その気の料理', r_spin: 'お椀ひと回り', r_spin_v: '2秒', r_h3: '食べに行く', r_map: '近くの地図を開く', r_tap: 'ワンタップ', r_total: '今夜の夕食、決定', r_time: '約5秒', bubble_idle: '今夜なに食べよう…まず運勢を見るね。', bubble_busy: '運勢を計算中…お椀を回してる…', bubble_done: '今夜は{dish}だよ！', deck_count: '5つ中{i}つ目', nora: '夕食を選んでくれる野良エンジニア、ノラ',
     title: '今日の晩御飯ルーレット｜運勢で引くラッキーフード | Fortune Bowl',
     meta: '今日の五行の運勢で足りない気を見つけ、いま居る場所で食べられる夕食を一つ引きます。無料、6言語。',
     how_lead: '東アジアの暦では毎日に二文字の名前（日干支）がつき、60日ごとに巡ります。文字ごとに木・火・土・金・水のどれか一つの気が宿っています。Fortune Bowlは今日の二文字（誕生日を入れればあなたの八字も）から一番足りない気を見つけ、いま居る場所で食べられる料理の中からその気のメニューを引きます。',
@@ -146,6 +149,7 @@ const S = {
     noscript: 'JavaScriptをオンにすると引けます。',
   },
   es: {
+    go: 'Sortear la cena de hoy', r_h1: 'Leer la fortuna', r_day: 'Los dos caracteres de hoy', r_weak: 'El elemento que falta', r_h2: 'Elegir el plato', r_where: 'Dónde estás', r_where_wait: 'al sortear', r_pool: 'Platos de ese elemento', r_spin: 'Un giro del bol', r_spin_v: '2 segundos', r_h3: 'Ir a comer', r_map: 'Sitios cercanos en el mapa', r_tap: 'un toque', r_total: 'La cena de hoy, decidida', r_time: 'unos 5 segundos', bubble_idle: '¿Qué ceno hoy…? Primero leo la fortuna.', bubble_busy: 'Leyendo la fortuna y girando el bol…', bubble_done: '¡Hoy toca {dish}!', deck_count: '{i} de 5', nora: 'Nora, la programadora sin rumbo que elige tu cena',
     title: 'Ruleta de comida: qué cenar hoy cerca de mí | Fortune Bowl',
     meta: 'La fortuna de los cinco elementos de hoy encuentra lo que te falta y sortea una cena que se come donde estás. Gratis, en seis idiomas.',
     how_lead: 'En el calendario de Asia oriental cada día tiene un nombre de dos caracteres que se repite cada 60 días, y cada carácter lleva uno de los cinco elementos: madera, fuego, tierra, metal y agua. Fortune Bowl lee los dos caracteres de hoy (y tus ocho, si añades tu cumpleaños), encuentra el elemento que más falta y sortea un plato de ese elemento entre la comida de donde estás.',
@@ -190,6 +194,7 @@ const S = {
     noscript: 'Activa JavaScript para sortear.',
   },
   pt: {
+    go: 'Sortear o jantar de hoje', r_h1: 'Ler a sorte', r_day: 'Os dois caracteres de hoje', r_weak: 'O elemento que falta', r_h2: 'Escolher o prato', r_where: 'Onde você está', r_where_wait: 'ao sortear', r_pool: 'Pratos desse elemento', r_spin: 'Um giro da tigela', r_spin_v: '2 segundos', r_h3: 'Ir comer', r_map: 'Lugares perto no mapa', r_tap: 'um toque', r_total: 'Jantar de hoje decidido', r_time: 'uns 5 segundos', bubble_idle: 'O que eu janto hoje…? Primeiro, a sorte.', bubble_busy: 'Lendo a sorte e girando a tigela…', bubble_done: 'Hoje é {dish}!', deck_count: '{i} de 5', nora: 'Nora, a programadora andarilha que escolhe seu jantar',
     title: 'Roleta de comida: o que comer hoje no jantar | Fortune Bowl',
     meta: 'A sorte dos cinco elementos de hoje encontra o que te falta e sorteia um jantar que se come onde você está. Grátis, em seis idiomas.',
     how_lead: 'No calendário do Leste Asiático, cada dia tem um nome de dois caracteres que volta a cada 60 dias, e cada caractere carrega um dos cinco elementos: madeira, fogo, terra, metal e água. O Fortune Bowl lê os dois caracteres de hoje (e os seus oito, se você colocar o aniversário), encontra o elemento que mais falta e sorteia um prato desse elemento entre as comidas de onde você está.',
@@ -234,6 +239,7 @@ const S = {
     noscript: 'Ative o JavaScript para sortear.',
   },
   id: {
+    go: 'Undi makan malam', r_h1: 'Membaca hoki', r_day: 'Dua karakter hari ini', r_weak: 'Unsur yang kurang', r_h2: 'Memilih hidangan', r_where: 'Lokasimu', r_where_wait: 'setelah diundi', r_pool: 'Hidangan unsur itu', r_spin: 'Satu putaran mangkuk', r_spin_v: '2 detik', r_h3: 'Pergi makan', r_map: 'Tempat terdekat di peta', r_tap: 'sekali ketuk', r_total: 'Makan malam hari ini, beres', r_time: 'sekitar 5 detik', bubble_idle: 'Makan apa malam ini… lihat hoki dulu.', bubble_busy: 'Menghitung hoki… memutar mangkuk…', bubble_done: 'Malam ini {dish}!', deck_count: '{i} dari 5', nora: 'Nora, programmer pengembara yang memilihkan makan malammu',
     title: 'Makan apa hari ini? Undian makan malam terdekat | Fortune Bowl',
     meta: 'Hoki lima unsur hari ini mencari unsur yang kurang, lalu mengundi makan malam yang biasa dimakan di tempatmu. Gratis, enam bahasa.',
     how_lead: 'Dalam kalender Asia Timur, setiap hari punya nama dua karakter yang berulang tiap 60 hari, dan tiap karakter membawa satu dari lima unsur: kayu, api, tanah, logam, dan air. Fortune Bowl membaca dua karakter hari ini (dan delapan karaktermu jika kamu memasukkan tanggal lahir), mencari unsur yang paling kurang, lalu mengundi hidangan dari unsur itu di antara makanan di tempatmu.',

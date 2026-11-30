@@ -7,9 +7,9 @@ export const BRANCH_EL = [4, 2, 0, 0, 2, 1, 1, 2, 3, 3, 2, 4];
 // 오행 짝(전통 배속): 색, 하도 수, 방위(0동 1남 2중앙 3서 4북)
 export const ELEMENTS = [
   { han: '木', color: '#4fb07f', num: [3, 8] },
-  { han: '火', color: '#ef6a4f', num: [2, 7] },
+  { han: '火', color: '#F05A5A', num: [2, 7] },
   { han: '土', color: '#f2b632', num: [5, 10] },
-  { han: '金', color: '#ecebe6', num: [4, 9] },
+  { han: '金', color: '#d9d3c4', num: [4, 9] },
   { han: '水', color: '#05070f', num: [1, 6] },
 ];
 
