@@ -35,7 +35,7 @@ export const POOLS = {
     ['흑임자죽', 4, 'Black sesame porridge', P + 'heugimjajuk.jpg'],
   ] },
   JP: { lang: 'ja', dishes: [
-    ['冷やし中華', 0, 'Hiyashi chuka', P + 'hiyashi-chuka.jpg'], ['茶そば', 0, 'Green tea soba'], ['青椒肉絲', 0, 'Green pepper beef', P + 'chinjao-rosu.jpg'], ['野菜炒め定食', 0, 'Vegetable stir-fry set', P + 'yasai-itame.jpg'],
+    ['冷やし中華', 0, 'Hiyashi chuka', P + 'hiyashi-chuka.jpg'], ['茶そば', 0, 'Green tea soba', P + 'cha-soba.jpg'], ['青椒肉絲', 0, 'Green pepper beef', P + 'chinjao-rosu.jpg'], ['野菜炒め定食', 0, 'Vegetable stir-fry set', P + 'yasai-itame.jpg'],
     ['麻婆豆腐', 1, 'Mapo tofu', P + 'mapo-tofu.jpg'], ['キムチ鍋', 1, 'Kimchi hot pot', P + 'kimchi-nabe.jpg'], ['担々麺', 1, 'Tantanmen', P + 'tantanmen.jpg'], ['エビチリ', 1, 'Chili shrimp', P + 'ebi-chili.jpg'],
     ['カレーライス', 2, 'Curry rice', P + 'japanese-curry-rice.jpg'], ['オムライス', 2, 'Omurice', P + 'omurice-by-taimeiken.jpg'], ['親子丼', 2, 'Oyakodon', P + 'oyakodon.jpg'], ['肉じゃが', 2, 'Nikujaga', P + 'nikujaga.jpg'],
     ['うどん', 3, 'Udon', P + 'udon.jpg'], ['豚骨ラーメン', 3, 'Tonkotsu ramen', P + 'tonkotsu-ramen.jpg'], ['湯豆腐', 3, 'Yudofu', P + 'yudofu.jpg'], ['鶏の水炊き', 3, 'Chicken mizutaki', P + 'mizutaki.jpg'],
@@ -70,11 +70,11 @@ export const POOLS = {
     ['Rawon', 4, 'Black beef soup', P + 'rawon.jpg'], ['Cumi hitam', 4, 'Squid in ink', P + 'cumi-hitam.jpg'], ['Ikan bakar', 4, 'Grilled fish', P + 'ikan-bakar.jpg'], ['Nasi goreng', 4, 'Fried rice', P + 'nasi-goreng.jpg'],
   ] },
   GLOBAL: { lang: 'en', dishes: [
-    ['Pesto pasta', 0], ['Green curry', 0], ['Greek salad', 0], ['Veggie stir-fry', 0],
-    ['Pepperoni pizza', 1], ['Chili con carne', 1], ['Spicy wings', 1], ['Tomato pasta', 1],
-    ['Mac and cheese', 2], ['Chicken pot pie', 2], ['Butternut squash soup', 2], ['Honey garlic chicken', 2],
-    ['Clam chowder', 3], ['Fettuccine Alfredo', 3], ['Chicken noodle soup', 3], ['Garlic shrimp', 3],
-    ['Sushi', 4], ['Grilled salmon', 4], ['Squid ink pasta', 4], ['Fish and chips', 4],
+    ['Pesto pasta', 0, null, P + 'pesto-pasta.jpg'], ['Green curry', 0, null, P + 'green-curry.jpg'], ['Greek salad', 0, null, P + 'greek-salad.jpg'], ['Veggie stir-fry', 0, null, P + 'yasai-itame.jpg'],
+    ['Pepperoni pizza', 1, null, P + 'pepperoni-pizza.jpg'], ['Chili con carne', 1, null, P + 'chili-con-carne.jpg'], ['Spicy wings', 1, null, P + 'spicy-wings.jpg'], ['Tomato pasta', 1, null, P + 'tomato-pasta.jpg'],
+    ['Mac and cheese', 2, null, P + 'mac-and-cheese.jpg'], ['Chicken pot pie', 2, null, P + 'chicken-pot-pie.jpg'], ['Butternut squash soup', 2, null, P + 'butternut-squash-soup.jpg'], ['Honey garlic chicken', 2, null, P + 'honey-garlic-chicken.jpg'],
+    ['Clam chowder', 3, null, P + 'clam-chowder.jpg'], ['Fettuccine Alfredo', 3, null, P + 'fettuccine-alfredo.jpg'], ['Chicken noodle soup', 3, null, P + 'chicken-noodle-soup.jpg'], ['Garlic shrimp', 3, null, P + 'gambas-al-ajillo.jpg'],
+    ['Sushi', 4, null, P + 'sushi.jpg'], ['Grilled salmon', 4, null, P + 'grilled-salmon.jpg'], ['Squid ink pasta', 4, null, P + 'squid-ink-pasta.jpg'], ['Fish and chips', 4, null, P + 'fish-and-chips.jpg'],
   ] },
 };
 
