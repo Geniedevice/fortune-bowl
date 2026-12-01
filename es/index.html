@@ -228,6 +228,8 @@ h1.mono { display: grid; grid-template-columns: subgrid; grid-template-rows: sub
 :lang(ja) .tile b { font-weight: 800; }
 .tile small { font-size: var(--step-small); line-height: 1.2; margin-top: 4px; }
 .tile.lat b { font-size: clamp(1rem, .8rem + .6vw, 1.3rem); }
+.tile.lat { container-type: inline-size; }
+.tile.lat b { font-size: min(clamp(1rem, .8rem + .6vw, 1.3rem), calc(185cqi / var(--n, 5))); }   /* cqi 모르는 브라우저는 위 줄 */
 .chart-add { max-width: 32em; }
 .dist { display: grid; gap: 10px; }
 .dist li { display: grid; grid-template-columns: 5.5rem minmax(0, 1fr) 7.5rem; align-items: center; column-gap: 16px; min-height: 32px; }
@@ -843,7 +845,8 @@ $('alts').addEventListener('click', e => {
 
 const tile = (p, j, cls = '') => {   // 원국표 한 칸: 글자 + 기운 이름(라틴 문자 언어는 글자 자체가 이름이라 작은 줄은 기운)
   const el = j ? BRANCH_EL[p[1]] : STEM_EL[p[0]];
-  return `<span class="tile e${el}${latin ? ' lat' : ''} ${cls}"><b>${charText(lang, t, p, j)}</b>${latin && !j ? '' : `<small>${EL(el)}</small>`}</span>`;
+  const word = charText(lang, t, p, j);   // 긴 라틴 이름(Serpiente 등)은 --n(글자 수)으로 칸 폭에 맞춰 줄임
+  return `<span class="tile e${el}${latin ? ' lat' : ''} ${cls}"${latin ? ` style="--n:${word.length}"` : ''}><b>${word}</b>${latin && !j ? '' : `<small>${EL(el)}</small>`}</span>`;
 };
 function reading(f, pool) {
   // 원국표: 오늘(먹 칸) + 시·일·월·년. 생일 없으면 오늘만 + 생일 넣기
