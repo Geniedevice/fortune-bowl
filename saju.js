@@ -44,7 +44,7 @@ export const hash = s => [...s].reduce((a, ch) => (a * 33 + ch.charCodeAt(0)) >>
 const dayPillar = d => pillars(d.getFullYear(), d.getMonth() + 1, d.getDate())[2];
 
 // 그날의 일진 두 글자를 c(내 사주, 없으면 0)에 더해 가장 모자란 기운. 같으면 날짜로 고정해서 고름.
-// score: 재미용 저녁 운 점수(60~98), 사람·날짜마다 고정
+// score: 재미용 밥 운 점수(60~98), 사람·날짜마다 고정
 export function fortune(c = [0, 0, 0, 0, 0], now = new Date()) {
   const today = dayPillar(now);
   const eff = c.slice();
