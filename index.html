@@ -36,9 +36,26 @@
   --m: clamp(16px, 1.6vw, 24px);
   --pad: clamp(20px, 4.4vw, 72px);
   --gap: clamp(112px, 12vw, 200px);
-  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
-  --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
-  --ease-in-out: cubic-bezier(0.76, 0, 0.24, 1);
+  /* 부품 간격: 4의 배수(M3 4dp 격자). 큰 단(--m·--pad·--gap)은 화면 폭 따라 */
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px; --s7: 48px;
+  /* 상태 층(M3 키트 값): 버튼·칩 위에 내용 색을 이만큼 겹침. 끈 것은 글자 38%·바탕 10% */
+  --sl-hover: .08; --sl-focus: .10; --sl-press: .10; --sl-drag: .16; --dis-ink: .38; --dis-box: .10;
+  /* 모양: 이 사이트는 각진 판화라 면·버튼·칸·입력은 모두 0, 둥근 건 기운 점·견본뿐 (M3의 4~28px 둥근 모서리는 안 씀) */
+  --shape-0: 0; --shape-full: 999px;
+  /* 높이: 그림자 대신 면의 밝기(bg → surface → surface-2 → paper → card, 맨 위 알림은 반전 ink) */
+  --track: rgb(28 28 28 / .3);
+  /* 모션 토큰: 길이는 하는 일로, 나갈 땐 들어올 때보다 짧게. 곡선은 역할로 */
+  --dur-press: 100ms;    /* 누르는 순간 */
+  --dur-state: 200ms;    /* 상태 바뀜(덮개·선택·트랙) */
+  --dur-exit: 250ms;     /* 나감 */
+  --dur-enter: 450ms;    /* 들어옴 */
+  --dur-focal: 700ms;    /* 결과 사진·색이 번짐 */
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);       /* 상태 변화 (M3 standard) */
+  --ease-decelerate: cubic-bezier(0.05, 0.7, 0.1, 1); /* 들어옴, 긴 꼬리 (M3 emphasized-decelerate) */
+  --ease-accelerate: cubic-bezier(0.3, 0, 0.8, 0.15); /* 나감·뚫고 지나감 (M3 emphasized-accelerate) */
+  --ease-emphasized: cubic-bezier(0.16, 1, 0.3, 1);   /* 결과처럼 한 번뿐인 큰 도착 */
+  --ease-flood: cubic-bezier(0.65, 0, 0.35, 1);       /* 바탕 색이 바뀜(양쪽 완만) */
+  --ease-spin: cubic-bezier(0.15, 0.85, 0.25, 1);     /* 그릇이 돌다 멎음 */
 }
 html[lang="ja"] { --serif: "EB Garamond", "Yu Mincho", "YuMincho", "Hiragino Mincho ProN", serif; }
 html.dark-today { --obj: var(--paper); }
@@ -52,55 +69,81 @@ p { margin: 0; }
 a { color: inherit; text-underline-offset: 0.2em; text-decoration-thickness: 1px; }
 a:hover { text-decoration-thickness: 2px; }
 img { display: block; max-width: 100%; height: auto; }
-:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }   /* M3 포커스 고리: 3px, 2px 밖 */
 [tabindex="-1"]:focus:not(:focus-visible) { outline: none; }
 ::selection { background: var(--ink); color: var(--bg); }
 [hidden] { display: none !important; }
 strong, b { font-weight: 600; }
 
-.btn { font: 500 var(--step-body)/1.1 var(--serif); border: 0; border-radius: 0; min-height: 52px; padding: 14px 24px; cursor: pointer;
+/* 버튼 네 단계(M3): 채움 .primary(인주) > 색 면(기본, 종이) > 테두리 .outline > 글자 .text. 모서리는 각지게 */
+.btn { position: relative; isolation: isolate; overflow: hidden; overflow: clip; font: 500 var(--step-body)/1.1 var(--serif); border: 0; border-radius: var(--shape-0); min-height: 52px; padding: 14px 24px; cursor: pointer;
   background: var(--paper); color: var(--ink); text-decoration: none; display: inline-flex; align-items: center; justify-content: center; text-align: center;
-  transition: transform 220ms var(--ease-out), background-color 160ms ease; }
-.btn:hover { background: var(--card); }
-.btn:active { transform: scale(.97); transition-duration: 120ms; }
-.btn:disabled { opacity: .6; cursor: progress; transform: none; }
+  -webkit-tap-highlight-color: transparent; transition: transform var(--dur-state) var(--ease-standard); }
 .btn.primary { background: var(--accent); color: var(--accent-ink); }
-.btn.primary:hover { background: var(--accent-press); }
-.btn.big { font-size: var(--step-lead); padding: 20px 34px; min-height: 64px; }
+.btn.outline { background: none; border: 2px solid currentColor; }
+.btn.text { background: none; padding-inline: var(--s3); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
+.btn.big { font-size: var(--step-lead); padding: 20px 32px; min-height: 64px; }
+/* 상태 층: 내용 색을 바탕과 글자 사이에 겹침. 누름은 줄어드는 것까지(물결은 안 씀: 클릭 링은 만든 티) */
+.btn::before, .chip::before, .vpause::before { content: ""; position: absolute; inset: 0; z-index: -1; background: currentColor; opacity: 0; pointer-events: none; transition: opacity var(--dur-state) var(--ease-standard); }
+@media (hover: hover) { .btn:hover::before, .chip:hover::before, .vpause:hover::before { opacity: var(--sl-hover); } }
+.btn:focus-visible::before, .chip:focus-visible::before, .vpause:focus-visible::before { opacity: var(--sl-focus); }
+.btn:active::before, .chip:active::before, .vpause:active::before { opacity: var(--sl-press); transition-duration: var(--dur-press); }
+.btn:active { transform: scale(.97); transition-duration: var(--dur-press); }
+.btn:disabled:not([aria-busy="true"]) { background: rgb(28 28 28 / var(--dis-box)); color: rgb(28 28 28 / var(--dis-ink)); border-color: transparent; cursor: not-allowed; transform: none; }
+.btn:disabled::before { opacity: 0; }
+.btn.text:disabled, .btn.outline:disabled { background: none; }
+/* 일하는 중: 색은 그대로, 아래쪽에 줄 진행 표시 */
+.btn[aria-busy="true"] { cursor: progress; transform: none; }
+.btn[aria-busy="true"]::after, .lprog i { content: ""; position: absolute; left: 0; bottom: 0; width: 40%; height: 3px; background: currentColor; animation: indet 1.4s linear infinite; }
+@keyframes indet { from { transform: translateX(-100%); } to { transform: translateX(250%); } }
 
 /* ── 반으로 나눈 화면: 왼쪽 그릇(고정) · 오른쪽 읽는 칸 ── */
 .split { display: grid; grid-template-columns: minmax(0, 47fr) minmax(0, 53fr); align-items: start; }
 .stage { position: sticky; top: 0; height: 100svh; margin: 0; padding: var(--m) 0 var(--m) var(--m); }
-.field { position: relative; height: 100%; overflow: clip; background: var(--today); display: grid; place-items: center; transition: background-color 600ms var(--ease-out); }
-.bowl { width: min(80%, 76svh); transition: opacity 360ms var(--ease-out), transform 600ms var(--ease-out); }
+.field { position: relative; height: 100%; overflow: clip; background: var(--today); display: grid; place-items: center; transition: background-color var(--dur-focal) var(--ease-flood); }
+/* 그릇: 기본 상태로 돌아올 땐 들어옴 곡선. 나가는 곡선은 아래 상태 규칙에 */
+.bowl { width: min(80%, 76svh); transition: opacity var(--dur-enter) var(--ease-decelerate), transform var(--dur-enter) var(--ease-decelerate); }
 .bowl svg { display: block; width: 100%; height: auto; overflow: visible; }
 .bowl .rim { fill: var(--obj); }
 .bowl .inside { fill: var(--accent); }
 .bowl .pointer, .bowl .sujeo { fill: var(--obj); }
-.bowl .wheel, .bowl .wheel text { transform-origin: 0 0; transition: transform 2.2s cubic-bezier(.15, .85, .25, 1); }
+.bowl .wheel, .bowl .wheel text { transform-origin: 0 0; transition: transform 2.2s var(--ease-spin); }
 .bowl .wheel text { transform-box: fill-box; transform-origin: center; }
-.bowl .wedge { transform-origin: 0 0; transition: transform 1s var(--ease-out); }
-.bowl text { font: 500 11px var(--serif); text-anchor: middle; dominant-baseline: central; fill: var(--paper); stroke: var(--ink); stroke-width: 3px; paint-order: stroke; }
+.bowl .wedge { transform-origin: 0 0; transition: transform 1s var(--ease-emphasized), opacity var(--dur-state) var(--ease-standard); }
+.bowl text { font: 500 11px var(--serif); text-anchor: middle; dominant-baseline: central; fill: var(--paper); stroke: var(--ink); stroke-width: 3px; paint-order: stroke; transition: opacity var(--dur-state) var(--ease-standard); }
 .bowl text.hi { font-size: 13px; }
 @media (max-width: 1024px) { .bowl text { font-size: 15px; } .bowl text.hi { font-size: 17px; } }
-.ephoto, .dphoto { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 600ms var(--ease-out); }
-.dname { position: absolute; left: var(--pad); right: var(--pad); bottom: var(--pad); font-size: var(--step-dish); line-height: 1; letter-spacing: -0.02em; text-wrap: balance; color: var(--obj); opacity: 0; transition: opacity 400ms var(--ease-out); }
+/* 멎은 뒤 잠깐(landed): 뽑힌 칸만 남고 나머지는 물러남 = 다음 장면의 이유 */
+.stage.landed .wedge:not(.win), .stage.landed .wheel text:not(.hi) { opacity: .28; }
+.ephoto, .dphoto { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity var(--dur-focal) var(--ease-flood); }
+.dphoto { transform: scale(1.06); transition: opacity var(--dur-exit) var(--ease-accelerate), transform var(--dur-exit) var(--ease-accelerate); }
+.dname { position: absolute; left: var(--pad); right: var(--pad); bottom: var(--pad); font-size: var(--step-dish); line-height: 1; letter-spacing: -0.02em; text-wrap: balance; color: var(--obj); opacity: 0; transform-origin: 0 100%; transform: scale(1.04);
+  transition: opacity var(--dur-exit) var(--ease-accelerate), transform var(--dur-exit) var(--ease-accelerate); }
 .seal { position: absolute; left: clamp(16px, 2.4vw, 32px); top: clamp(16px, 2.4vw, 32px); min-width: 88px; height: 88px; padding: 0 14px; display: grid; place-items: center;
-  background: var(--accent); color: var(--accent-ink); font-size: var(--step-lead); rotate: -6deg; opacity: 0; transition: opacity 300ms; }
-.stage.result.photo .bowl, .stage.show .bowl { opacity: 0; transform: scale(.94); }
-.stage.result:not(.photo) .bowl { transform: translateY(-15%) scale(.78); }
-.stage.result.photo .dphoto { opacity: 1; }
-.stage.result:not(.photo) .dname { opacity: 1; }
-.stage.result .seal { opacity: 1; }
+  background: var(--accent); color: var(--accent-ink); font-size: var(--step-lead); rotate: -6deg; opacity: 0; transition: opacity var(--dur-exit) var(--ease-accelerate); }
+/* 결과: 그릇 속으로 뚫고 들어가듯(커지며 빨리 사라짐) → 사진이 살짝 크게 왔다가 자리 잡음 */
+.stage.result.photo .bowl { opacity: 0; transform: scale(1.12); transition: opacity var(--dur-exit) var(--ease-accelerate), transform var(--dur-exit) var(--ease-accelerate); }
+.stage.show .bowl { opacity: 0; transform: scale(.96); transition: opacity var(--dur-exit) var(--ease-accelerate), transform var(--dur-exit) var(--ease-accelerate); }
+.stage.result:not(.photo) .bowl { transform: translateY(-15%) scale(.78); transition: transform var(--dur-focal) var(--ease-emphasized); }
+.stage.result.photo .dphoto { opacity: 1; transform: none; transition: opacity var(--dur-focal) var(--ease-emphasized) 80ms, transform var(--dur-focal) var(--ease-emphasized) 80ms; }
+.stage.result:not(.photo) .dname { opacity: 1; transform: none; transition: opacity var(--dur-enter) var(--ease-decelerate) 200ms, transform var(--dur-focal) var(--ease-emphasized) 200ms; }
+.stage.result .seal { opacity: 1; transition: none; }
 /* 메뉴판을 지나는 동안(show)은 뽑은 음식·이름·도장을 치움: 위 result 규칙보다 구체적이어야 이김 */
-.stage.result.show .dphoto, .stage.result.show .dname, .stage.result.show .seal { opacity: 0; }
+.stage.result.show .dphoto, .stage.result.show .dname, .stage.result.show .seal { opacity: 0; transition: opacity var(--dur-exit) var(--ease-accelerate); }
 .stage.show .ephoto.on { opacity: 1; }
+/* 위치 기다림: 그릇이 멎었는데 아직 위치가 없을 때만, 그릇 아래 줄 진행 표시(M3 linear, 4px) */
+.lbar { position: absolute; left: var(--pad); right: var(--pad); bottom: var(--pad); margin: 0; display: grid; gap: var(--s3); font-size: var(--step-body); color: var(--obj); opacity: 0; visibility: hidden; transition: opacity var(--dur-exit) var(--ease-accelerate), visibility 0s linear var(--dur-exit); }
+.stage.locating .lbar { opacity: 1; visibility: visible; transition: opacity var(--dur-enter) var(--ease-decelerate), visibility 0s; }
+.lprog { position: relative; height: 4px; overflow: hidden; }
+.lprog::before { content: ""; position: absolute; inset: 0; background: currentColor; opacity: .25; }
+.lprog i { height: 100%; }
 
 .read { min-width: 0; padding: 0 var(--pad) 0; }
 .top { display: flex; justify-content: flex-end; align-items: center; flex-wrap: wrap; gap: 8px 28px; min-height: 72px; padding-top: var(--m); font-size: var(--step-small); }
 .top a { text-decoration: none; padding: 6px 0; }
 .top a:hover { text-decoration: underline; }
-.top select, .form input, .form select { font: 400 var(--step-small)/1 var(--serif); color: var(--ink); background: var(--paper); border: 0; border-radius: 0; padding: 10px 12px; }
+.top select, .form input, .form select { font: 400 var(--step-small)/1 var(--serif); color: var(--ink); background: var(--paper); border: 0; border-radius: var(--shape-0); padding: 10px 12px; transition: background-color var(--dur-state) var(--ease-standard); }
+@supports (color: color-mix(in srgb, red, blue)) { @media (hover: hover) { .top select:hover, .form input:hover, .form select:hover { background: color-mix(in srgb, var(--paper), var(--ink) 8%); } } }
 .hero { min-height: 100svh; display: grid; grid-template-rows: auto 1fr; }
 .hero-body { align-self: center; padding: 6svh 0 10svh; }
 .name { font-size: var(--step-display); line-height: .9; letter-spacing: -0.035em; font-style: italic; text-transform: lowercase; transform-origin: 0 100%; }
@@ -108,13 +151,22 @@ strong, b { font-weight: 600; }
 .teaser, .friend { max-width: 30em; margin-top: 20px; }
 .friend { color: var(--muted); }
 #draw { margin-top: 36px; }
-.drawing { min-height: 1.6em; margin-top: 12px; font-size: var(--step-small); color: var(--muted); }
-.personal { margin-top: 12px; max-width: 34em; }
+.drawing, .sr { position: absolute; clip-path: inset(50%); white-space: nowrap; }   /* 화면 읽기용 상태 줄. 보이는 진행 표시는 그릇 자리에 */
+.hint { min-height: 1.6em; margin-top: var(--s3); max-width: 30em; font-size: var(--step-small); color: var(--muted); }
+.personal { margin-top: var(--s2); max-width: 34em; }
 .personal summary { cursor: pointer; width: fit-content; padding: 10px 0; text-decoration: underline; text-underline-offset: 0.2em; text-decoration-thickness: 1px; }
-.personal summary:hover { color: var(--accent); }
-.form { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; margin-top: 18px; }
-.form label { display: grid; gap: 6px; }
-.form input, .form select { font-size: var(--step-body); height: 54px; padding: 0 14px; width: 100%; }
+.personal summary:hover { text-decoration-thickness: 2px; }
+/* 생일 칸 = M3 채운 입력칸: 56px, 안쪽 16px, 아래 표시 줄 1px → 집중하면 3px 인주색. 도움말·오류 글은 칸 아래 */
+.personal[open] .form { animation: open var(--dur-enter) var(--ease-decelerate); }
+@keyframes open { from { opacity: 0; transform: translateY(calc(-1 * var(--s2))); } }
+.form { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--s4) var(--s3); margin-top: var(--s3); }
+.form label { position: relative; display: grid; gap: var(--s2); }
+.form label::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: var(--ink); transform: scaleY(.34); transform-origin: 50% 100%; pointer-events: none; transition: transform var(--dur-state) var(--ease-standard), background-color var(--dur-state) var(--ease-standard); }
+.form label:focus-within::after, .form label:has([aria-invalid="true"])::after { transform: none; background: var(--accent); }
+.form input:focus-visible, .form select:focus-visible { outline: none; }   /* 집중 표시는 3px 인주색 줄이 함 */
+.form input, .form select { font-size: var(--step-body); height: 56px; padding: 0 var(--s4); width: 100%; }
+.help { grid-column: 1 / -1; margin-top: calc(-1 * var(--s2)); font-size: var(--step-small); color: var(--muted); }
+.help.err { color: var(--ink); font-weight: 600; }
 .form .btn { grid-column: 1 / -1; }
 
 /* 결과 */
@@ -133,9 +185,20 @@ strong, b { font-weight: 600; }
 .swatch { width: 18px; height: 18px; border-radius: 50%; flex: none; }
 .aff { margin-top: 24px; display: grid; gap: 4px; }
 .aff small { font-size: var(--step-small); color: var(--muted); }
-.row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 36px; }
-.row .btn:not(.primary) { font-size: var(--step-small); padding: 14px 18px; }
-.status { min-height: 1.6em; margin-top: 12px; font-size: var(--step-small); }
+.row { display: flex; flex-wrap: wrap; gap: var(--s2); margin-top: var(--s6); }
+.row .btn:not(.primary) { font-size: var(--step-small); padding: var(--s3) var(--s4); }
+.row .btn.text { padding-inline: var(--s3); }
+.status { min-height: 1.6em; margin-top: var(--s3); font-size: var(--step-small); overflow-wrap: anywhere; }
+/* 위치 없이 뽑았을 때: 막는 창 대신 버튼 아래 조용한 안내 + 다시 받기(브라우저가 이미 거절했으면 단추 없음) */
+.notice { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s4); margin-top: var(--s4); padding: var(--s3) var(--s4); max-width: 560px; background: var(--surface); font-size: var(--step-small); }
+/* 알림(M3 스낵바): 맨 위 높이 = 반전 면(먹색). 폰은 아래 가운데, 넓은 화면은 읽는 칸 가운데. 4초 뒤 스스로 사라짐 */
+.snack { position: fixed; z-index: 20; left: 50%; bottom: max(var(--s4), env(safe-area-inset-bottom)); width: max-content; max-width: min(560px, calc(100vw - 2 * var(--s4))); min-height: 48px; margin: 0;
+  display: flex; align-items: center; gap: var(--s3); padding: 14px var(--s4); background: var(--ink); color: var(--paper); font-size: var(--step-small); line-height: 1.35;
+  translate: -50% 0; opacity: 0; visibility: hidden; transform: translateY(var(--s4)); pointer-events: none; transition: opacity var(--dur-exit) var(--ease-accelerate), transform var(--dur-exit) var(--ease-accelerate), visibility 0s linear var(--dur-exit); }
+.snack.on { opacity: 1; visibility: visible; transform: none; transition: opacity var(--dur-enter) var(--ease-decelerate), transform var(--dur-enter) var(--ease-decelerate), visibility 0s; }
+.snack img { flex: none; width: 27px; height: 48px; margin-block: -6px; object-fit: cover; }   /* 저장한 카드(9:16) 작은 그림 */
+@media (min-width: 1025px) { .snack { left: 73.5%; } }   /* 47fr | 53fr 중 오른쪽 칸 가운데 */
+.notice .btn { min-height: 44px; font-size: var(--step-small); padding-inline: var(--s2); margin-inline: calc(-1 * var(--s2)); }
 .week { margin-top: 72px; }
 .week h3, .chart caption { font-size: var(--step-lead); text-align: left; }
 #week { list-style: none; padding: 0; margin: 18px 0 0; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
@@ -159,7 +222,7 @@ strong, b { font-weight: 600; }
 .mgroup h3 { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; font-size: var(--step-lead); }
 .mgroup .word { text-decoration: none; }
 .mgroup a.word { text-decoration: underline; text-decoration-thickness: 1px; }
-.mgroup a.word:hover { color: var(--accent); }
+.mgroup a.word:hover { text-decoration-thickness: 2px; }
 .mgroup .taste { font-size: var(--step-body); color: var(--muted); }
 .rows { list-style: none; margin: 10px 0 0; padding: 0; }
 .rows li { display: flex; align-items: baseline; gap: 12px; min-height: 40px; padding: 7px 0; }
@@ -184,23 +247,42 @@ strong, b { font-weight: 600; }
 .chips span { flex: 1; min-height: 8rem; display: flex; align-items: flex-end; padding: 16px 22px; font-size: var(--step-head); line-height: 1; }
 .bars { list-style: none; padding: 0; margin: 20px 0 0; display: grid; gap: 10px; }
 .bars li { display: grid; grid-template-columns: 4.5em minmax(0, 1fr) 1.5em; align-items: center; gap: 16px; }
-.bars i { display: block; height: clamp(18px, 1.9vw, 30px); width: calc(var(--w) * 100%); min-width: 4px; }
+.bars i { display: block; height: clamp(18px, 1.9vw, 30px); width: calc(var(--w) * 100%); min-width: 4px; transform-origin: 0 50%; }
 .bars b, .f-line b { text-align: right; font-weight: 400; font-variant-numeric: lining-nums tabular-nums; }
 .bars li.lo span, .bars li.lo b { font-weight: 600; color: var(--accent); }
 .f-line { margin-top: 16px; display: flex; justify-content: space-between; gap: 12px; }
 .f-list { list-style: none; padding: 0; margin: 12px 0 0; display: grid; gap: 4px; }
 .f-total { margin-top: 18px; padding: 14px 16px; background: var(--ink); color: var(--paper); display: flex; justify-content: space-between; gap: 12px; }
-.how-bar { grid-column: 1 / -1; padding: 12px 28px 20px; background: var(--paper); }   /* 오늘 색이 물(검정)이어도 줄·단계 이름이 보이게 종이색 띠 위에 */
-.how-bar input { display: block; width: 100%; height: 40px; margin: 0; background: none; cursor: pointer; -webkit-appearance: none; appearance: none; }
-.how-bar input::-webkit-slider-runnable-track { height: 8px; background: var(--ink); }
-.how-bar input::-moz-range-track { height: 8px; background: var(--ink); }
-.how-bar input::-webkit-slider-thumb { -webkit-appearance: none; width: 32px; height: 32px; margin-top: -12px; background: var(--accent); border: 0; border-radius: 0; }
-.how-bar input::-moz-range-thumb { width: 32px; height: 32px; background: var(--accent); border: 0; border-radius: 0; }
-.stops { list-style: none; padding: 0; margin: 10px 0 0; display: flex; justify-content: space-between; gap: 8px; }
-.stops button { font: 400 var(--step-small)/1.3 var(--serif); color: var(--muted); background: none; border: 0; min-height: 44px; padding: 6px 0; cursor: pointer; }
-.stops li:nth-child(2) button, .stops li:nth-child(3) button { text-align: center; }
-.stops button[aria-current="step"] { color: var(--ink); text-decoration: underline; text-underline-offset: 0.25em; }
-.stops button:hover { color: var(--ink); }
+.how-bar { grid-column: 1 / -1; padding: var(--s3) 28px var(--s5); background: var(--paper); }   /* 오늘 색이 물(검정)이어도 줄·단계 이름이 보이게 종이색 띠 위에 */
+/* 단계 슬라이더 = M3 슬라이더 구조: 지난 쪽(먹색) · 손잡이(인주 도장) · 남은 쪽(옅은 줄), 손잡이 양옆 6px 틈, 단계마다 4px 점, 끄는 동안 위에 값 */
+.slider { --th: 32px; --p: 0; position: relative; }
+.slider .seg { position: absolute; top: 50%; height: 12px; margin-top: -6px; pointer-events: none; }
+.seg.on { left: 0; width: max(0px, calc(var(--p) * (100% - var(--th)) - 6px)); background: var(--ink); }
+.seg.off { left: calc(var(--p) * (100% - var(--th)) + var(--th) + 6px); right: 0; background: var(--track); }
+.slider .dots { position: absolute; top: 50%; left: calc(var(--th) / 2); right: calc(var(--th) / 2); pointer-events: none; }
+.dots b { position: absolute; width: 4px; height: 4px; margin: -2px 0 0 -2px; background: var(--ink); }
+.dots b.on { background: var(--paper); }
+.dots b:nth-child(2) { left: 33.333%; } .dots b:nth-child(3) { left: 66.667%; } .dots b:nth-child(4) { left: 100%; }
+.vlabel { position: absolute; bottom: calc(100% + 4px); left: calc(var(--th) / 2 + var(--p) * (100% - var(--th))); min-width: 44px; height: 40px; padding: 0 var(--s3); translate: -50% 0; display: grid; place-items: center;
+  background: var(--ink); color: var(--paper); font-size: var(--step-small); font-variant-numeric: lining-nums tabular-nums; pointer-events: none; opacity: 0; transform: translateY(6px) scale(.8); transform-origin: 50% 100%;
+  transition: opacity var(--dur-press) var(--ease-accelerate), transform var(--dur-press) var(--ease-accelerate); }
+.slider.drag .vlabel, .slider:has(input:focus-visible) .vlabel { opacity: 1; transform: none; transition: opacity var(--dur-state) var(--ease-decelerate), transform var(--dur-state) var(--ease-decelerate); }
+.how-bar input { position: relative; display: block; width: 100%; height: 44px; margin: 0; background: none; cursor: pointer; -webkit-appearance: none; appearance: none; -webkit-tap-highlight-color: transparent; }
+.how-bar input::-webkit-slider-runnable-track { height: 12px; background: transparent; }
+.how-bar input::-moz-range-track { height: 12px; background: transparent; }
+.how-bar input::-webkit-slider-thumb { -webkit-appearance: none; width: var(--th); height: var(--th); margin-top: calc(6px - var(--th) / 2); background: var(--accent); border: 0; border-radius: var(--shape-0); outline: 0 solid rgb(181 31 46 / var(--sl-hover)); transition: outline-width var(--dur-state) var(--ease-standard); }
+.how-bar input::-moz-range-thumb { width: var(--th); height: var(--th); background: var(--accent); border: 0; border-radius: var(--shape-0); outline: 0 solid rgb(181 31 46 / var(--sl-hover)); transition: outline-width var(--dur-state) var(--ease-standard); }
+@media (hover: hover) { .how-bar input:hover::-webkit-slider-thumb { outline-width: 8px; } .how-bar input:hover::-moz-range-thumb { outline-width: 8px; } }
+.slider.drag input::-webkit-slider-thumb { outline: 8px solid rgb(181 31 46 / var(--sl-drag)); }
+.slider.drag input::-moz-range-thumb { outline: 8px solid rgb(181 31 46 / var(--sl-drag)); }
+/* 단계 칩: 고른 칩은 먹색으로 채우고 앞에 작은 인주 도장(색만으로 구분하지 않게) */
+.stops { list-style: none; padding: 0; margin: var(--s2) 0 0; display: flex; justify-content: space-between; gap: var(--s2); }
+.stops li:first-child { margin-left: calc(-1 * var(--s3)); } .stops li:last-child { margin-right: calc(-1 * var(--s3)); }
+.chip { position: relative; isolation: isolate; display: inline-flex; align-items: center; gap: var(--s2); font: 400 var(--step-small)/1.3 var(--serif); color: var(--muted); background: none; border: 0; border-radius: var(--shape-0); min-height: 44px; padding: var(--s2) var(--s3); cursor: pointer; text-align: left;
+  -webkit-tap-highlight-color: transparent; transition: background-color var(--dur-state) var(--ease-standard), color var(--dur-state) var(--ease-standard); }
+.chip[aria-current="step"] { background: var(--ink); color: var(--paper); }
+.chip[aria-current="step"]::after { content: ""; order: -1; flex: none; width: 8px; height: 8px; background: var(--accent); }
+@media (hover: hover) { .chip:hover { color: var(--ink); } .chip[aria-current="step"]:hover { color: var(--paper); } }
 
 /* 묻고 답하기: 읽는 글로 */
 .faq { padding: var(--gap) var(--pad) 0; }
@@ -213,12 +295,12 @@ strong, b { font-weight: 600; }
 .close { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); margin-top: var(--gap); background: var(--night); color: var(--night-ink); }
 .fphoto { position: relative; margin: 0; min-height: 100svh; overflow: clip; }
 .fphoto img, .fphoto video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.vpause { position: absolute; left: var(--m); bottom: var(--m); min-height: 44px; padding: 10px 16px; border: 0; border-radius: 0; background: var(--night); color: var(--night-ink); font: 400 var(--step-small)/1 var(--serif); cursor: pointer; }
-.vpause:hover { background: var(--ink); }
+.vpause { position: absolute; isolation: isolate; left: var(--m); bottom: var(--m); min-height: 44px; padding: 10px 16px; border: 0; border-radius: var(--shape-0); background: var(--night); color: var(--night-ink); font: 400 var(--step-small)/1 var(--serif); cursor: pointer; }
 .fmenu { display: flex; flex-direction: column; gap: 56px; padding: 80px var(--pad) var(--m); }
 .fmark { font-size: var(--step-lead); font-style: italic; text-transform: lowercase; }
 .fmenu ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 18px; justify-items: start; }
-.fmenu ul a { display: inline-block; font-size: var(--step-head); line-height: 1.1; text-decoration: none; transition: transform 260ms var(--ease-out), color 200ms ease; }
+.fmenu ul a { position: relative; display: inline-block; font-size: var(--step-head); line-height: 1.1; text-decoration: none; transition: transform var(--dur-state) var(--ease-standard), color var(--dur-state) var(--ease-standard); }
+.fmenu ul a::before { content: ""; position: absolute; inset: 0 0 0 -12px; }   /* 오른쪽으로 비켜도 왼쪽 끝 포인터가 빠지지 않게(깜빡임 방지) */
 .fmenu ul:hover a { color: var(--night-soft); }
 .fmenu ul a:hover, .fmenu ul a:focus-visible { color: var(--night-ink); transform: translateX(12px); }
 .fblocks { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 32px; font-size: var(--step-small); }
@@ -229,7 +311,12 @@ strong, b { font-weight: 600; }
 .close :focus-visible { outline-color: var(--night-ink); }
 
 /* 움직임: 들어올 때 한 번. 스크립트가 없거나 '동작 줄이기'면 그대로 보임 */
-html.js .rise { opacity: 0; transform: translateY(24px); transition: opacity 700ms var(--ease-out) var(--d, 0s), transform 800ms var(--ease-expo) var(--d, 0s); }
+html.js .rise { opacity: 0; transform: translateY(16px); transition: opacity var(--dur-enter) var(--ease-standard) var(--d, 0s), transform var(--dur-focal) var(--ease-emphasized) var(--d, 0s); }
+/* 메뉴판 무리: 목록이니 줄마다 40ms씩, 점이 있는 왼쪽에서 */
+html.js .stag .mgroup h3, html.js .stag .rows li, html.js .stag .gphoto { opacity: 0; transform: translateX(-12px); transition: opacity var(--dur-enter) var(--ease-standard) var(--d, 0s), transform var(--dur-enter) var(--ease-decelerate) var(--d, 0s); }
+html.js .stag .gphoto { transform: none; }
+html.js .stag.in .mgroup h3, html.js .stag.in .rows li, html.js .stag.in .gphoto { opacity: 1; transform: none; }
+.stag .rows li:nth-child(1) { --d: 80ms; } .stag .rows li:nth-child(2) { --d: 120ms; } .stag .rows li:nth-child(3) { --d: 160ms; } .stag .rows li:nth-child(4) { --d: 200ms; } .stag .rows li:nth-child(5) { --d: 240ms; } .stag .rows li:nth-child(n+6) { --d: 280ms; }
 html.js .rise.in { opacity: 1; transform: none; }
 @keyframes drift { from { scale: 1; } to { scale: 1.07; } }
 .ephoto.on, .stage.result .dphoto, .fphoto img { animation: drift 26s ease-in-out infinite alternate; }
@@ -239,9 +326,17 @@ html.js .rise.in { opacity: 1; transform: none; }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  html.js .rise { opacity: 1; transform: none; transition: none; }
-  .ephoto.on, .stage.result .dphoto, .fphoto img, .name { animation: none; }
+  html.js .rise, html.js .stag .mgroup h3, html.js .stag .rows li, html.js .stag .gphoto { opacity: 1; transform: none; transition: none; }
+  .ephoto.on, .stage.result .dphoto, .fphoto img, .name, .personal[open] .form { animation: none; }
   .bowl .wheel, .bowl .wheel text, .bowl .wedge, .field, .how-r { transition: none; }
+  /* 움직임은 빼고, 상태가 바뀌는 것(나타남·사라짐)은 짧은 투명도로 남김 */
+  .bowl, .dphoto, .dname, .seal, .vlabel { transition: opacity 150ms linear !important; }
+  .snack, .lbar { transition: opacity 150ms linear, visibility 0s linear 150ms !important; }
+  .snack.on, .stage.locating .lbar { transition: opacity 150ms linear !important; }
+  .dphoto, .dname, .snack, .vlabel, .stage.result.photo .bowl, .stage.show .bowl { transform: none !important; }
+  .btn:active { transform: none; }
+  .btn[aria-busy="true"]::after { animation: none; width: 100%; opacity: .5; }
+  .lprog { display: none; }
   .vpause { display: none; }   /* 영상 대신 포스터만이라 단추도 필요 없음 */
 }
 
@@ -266,6 +361,7 @@ html.js .rise.in { opacity: 1; transform: none; }
   .thumb { display: block; width: 100%; aspect-ratio: 3 / 2; margin-bottom: 24px; overflow: clip; display: grid; place-items: center; font-size: var(--step-head); }
   .thumb img { width: 100%; height: 100%; object-fit: cover; }
   .row .btn { flex: 1 1 calc(50% - 4px); }
+  .row .btn.text { flex: 0 1 auto; }
   .row #find { flex-basis: 100%; }
   #week li { padding: 10px 0; }
   .chart td { width: auto; height: 64px; }
@@ -283,9 +379,9 @@ html.js .rise.in { opacity: 1; transform: none; }
   .chips { margin-top: 18px; }
   .chips span { flex: none; min-height: 0; padding: 8px 14px; font-size: var(--step-body); }
   .how-bar { padding: 20px; }
-  .how-bar input::-webkit-slider-thumb { width: 40px; height: 40px; margin-top: -16px; }
-  .stops { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 12px; }
-  .stops li:nth-child(n) button { text-align: left; }
+  .slider { --th: 40px; }
+  .stops { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s1) var(--s3); margin-inline: calc(-1 * var(--s3)); }
+  .stops li:nth-child(n) { margin: 0; }
   .faq { display: block; padding: 112px 20px 0; }
   .answers { column-gap: 32px; margin-top: 28px; }
   .close { grid-template-columns: minmax(0, 1fr); margin-top: 112px; }
@@ -309,10 +405,10 @@ html.js .rise.in { opacity: 1; transform: none; }
   .name { font-size: clamp(4rem, 10vw, 6.25rem); }
   .sub { margin-top: 28px; }
   #result { grid-column: 1 / -1; padding: 120px var(--pad) 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 32px; align-items: start;
-    grid-template-areas: "where where" "dish dish" "en en" "thumb why" "thumb lucky" "aff aff" "row row" "status status" "week week" "chart chart" "ad ad"; }
-  #result:has(#thumb[hidden]) { grid-template-areas: "where where" "dish dish" "en en" "why lucky" "aff aff" "row row" "status status" "week week" "chart chart" "ad ad"; }
+    grid-template-areas: "where where" "dish dish" "en en" "thumb why" "thumb lucky" "aff aff" "row row" "notice notice" "status status" "week week" "chart chart" "ad ad"; }
+  #result:has(#thumb[hidden]) { grid-template-areas: "where where" "dish dish" "en en" "why lucky" "aff aff" "row row" "notice notice" "status status" "week week" "chart chart" "ad ad"; }
   .where { grid-area: where; } #dish { grid-area: dish; } .dish-en { grid-area: en; } .why { grid-area: why; } .lucky { grid-area: lucky; }
-  .aff { grid-area: aff; } .row { grid-area: row; } .status { grid-area: status; } .week { grid-area: week; } .chart { grid-area: chart; } #ad-result { grid-area: ad; }
+  .aff { grid-area: aff; } .row { grid-area: row; } .notice { grid-area: notice; } .status { grid-area: status; } .week { grid-area: week; } .chart { grid-area: chart; } #ad-result { grid-area: ad; }
   .thumb { grid-area: thumb; aspect-ratio: 4 / 5; margin: 28px 0 0; }
   .lucky { margin-top: 32px; max-width: none; }
   .row .btn { flex: 1 1 auto; }
@@ -333,8 +429,8 @@ html.js .rise.in { opacity: 1; transform: none; }
   .f-k { font-size: var(--step-body); }
   .chips span { flex: 1; min-height: 6rem; padding: 14px 18px; font-size: var(--step-head); }
   .how-bar { padding: 20px var(--pad) 24px; }
-  .stops { display: flex; justify-content: space-between; }
-  .stops li:nth-child(n) button { text-align: left; }
+  .stops { display: flex; justify-content: space-between; margin-inline: 0; }
+  .stops li:first-child { margin-left: calc(-1 * var(--s3)); } .stops li:last-child { margin-right: calc(-1 * var(--s3)); }
   .faq { padding: 120px var(--pad) 0; }
   .close { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); margin-top: 120px; }
   .fphoto { min-height: 0; }
@@ -377,6 +473,7 @@ html.js .rise.in { opacity: 1; transform: none; }
       <img class="dphoto" id="dphoto" alt="">
       <p class="dname" id="dname"></p>
       <span class="seal" id="seal"></span>
+      <p class="lbar"><span class="lprog"><i></i></span><span data-i18n="locating">Finding where you are…</span></p>
     </div>
   </figure>
 
@@ -393,13 +490,15 @@ html.js .rise.in { opacity: 1; transform: none; }
         <p class="sub rise" style="--d:.08s" data-i18n="sub">Tonight’s dinner, drawn from today’s fortune: it finds the element you’re missing and picks a dish people eat right where you are.</p>
         <p class="teaser rise" style="--d:.14s" id="teaser"></p>
         <p class="friend" id="friend" hidden></p>
-        <button class="btn primary big rise" style="--d:.2s" type="button" id="draw" data-i18n="draw">Draw tonight’s dinner</button>
+        <button class="btn primary big rise" style="--d:.2s" type="button" id="draw" aria-describedby="hint" data-i18n="draw">Draw tonight’s dinner</button>
+        <p class="hint" id="hint"></p>
         <p class="drawing" id="drawing" role="status"></p>
         <details class="personal" id="personal">
           <summary data-i18n="personal_sum">Make it personal: add your birthday</summary>
           <form class="form" id="form">
-            <label><span data-i18n="birth">Birthday</span> <input type="date" id="birth" name="birth" autocomplete="bday" required min="1900-01-01"></label>
+            <label><span data-i18n="birth">Birthday</span> <input type="date" id="birth" name="birth" autocomplete="bday" required min="1900-01-01" aria-describedby="birth-help"></label>
             <label><span data-i18n="hour">Birth time</span> <select id="hour" name="hour"></select></label>
+            <p class="help" id="birth-help" data-i18n="birth_help">Optional. Only the five element counts stay on this device.</p>
             <button class="btn" type="submit" data-i18n="personal_btn">Draw with my birthday</button>
           </form>
         </details>
@@ -417,11 +516,12 @@ html.js .rise.in { opacity: 1; transform: none; }
       <p class="aff" id="aff" hidden><a id="aff-link" href="#" target="_blank" rel="sponsored noopener"></a><small>이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</small></p>
       <div class="row">
         <a class="btn primary" id="find" href="#" target="_blank" rel="noopener" data-i18n="find">Find it nearby</a>
-        <a class="btn" id="kakao" href="#" target="_blank" rel="noopener" hidden>카카오맵</a>
-        <button class="btn" type="button" id="again" data-i18n="again">Draw again</button>
+        <a class="btn outline" id="kakao" href="#" target="_blank" rel="noopener" hidden>카카오맵</a>
         <button class="btn" type="button" id="share" data-i18n="share">Share</button>
         <button class="btn" type="button" id="save" data-i18n="save">Save image</button>
+        <button class="btn text" type="button" id="again" data-i18n="again">Draw again</button>
       </div>
+      <p class="notice" id="notice" hidden><span id="notice-text"></span><button class="btn text" type="button" id="retry" data-i18n="loc_retry">Try location again</button></p>
       <p class="status" id="status" role="status"></p>
       <div class="week"><h3 data-i18n="week">This week’s dinner fortune</h3><ol id="week"></ol></div>
       <table class="chart" id="chart" hidden>
@@ -435,11 +535,11 @@ html.js .rise.in { opacity: 1; transform: none; }
     <section class="menu" id="menu" aria-labelledby="menu-h">
       <h2 id="menu-h" class="rise" data-i18n="menu_h">The five-element menu board</h2>
       <p class="lead rise" style="--d:.08s" data-i18n="menu_lead">In five-element tradition each element has its own color and taste. Tonight’s draw comes from the row of the element you’re missing, using dishes from where you are.</p>
-      <div class="group rise" data-e="0" style="--c:var(--wood)"><img class="gphoto" src="assets/sanchae-bibimbap-in-homemade-style.jpg" alt="A bowl of rice topped with mountain greens and red pepper paste" width="1500" height="1000" loading="lazy"><div class="mgroup" data-m="0" data-m-lang="en"><h3><span class="word">Wood</span><span class="taste">Green and sour</span></h3><ul class="rows"><li><span>Mountain-greens bibimbap</span><small>South Korea</small></li><li><span>Pesto pasta</span><small>Italy</small></li><li><span>Enchiladas verdes</span><small>Mexico</small></li><li><span>Hiyashi chuka</span><small>Japan</small></li><li><span>Sayur asem</span><small>Indonesia</small></li></ul></div></div>
-      <div class="group rise" data-e="1" style="--c:var(--fire)"><img class="gphoto" src="assets/korean-stew-kimchi-jjigae-01.jpg" alt="Red kimchi stew with tofu in a stone pot" width="1500" height="844" loading="lazy"><div class="mgroup" data-m="1" data-m-lang="en"><h3><span class="word">Fire</span><span class="taste">Red and bitter</span></h3><ul class="rows"><li><span>Kimchi stew</span><small>South Korea</small></li><li><span>Tacos al pastor</span><small>Mexico</small></li><li><span>Mapo tofu</span><small>China</small></li><li><span>Pepperoni pizza</span><small>United States</small></li><li><span>Ayam balado</span><small>Indonesia</small></li></ul></div></div>
-      <div class="group rise" data-e="2" style="--c:var(--earth)"><img class="gphoto" src="assets/korean-pumpkin-porridge-hobakjuk.jpg" alt="Yellow pumpkin porridge in a white bowl" width="1500" height="999" loading="lazy" style="object-position:30% 50%"><div class="mgroup" data-m="2" data-m-lang="en"><h3><span class="word">Earth</span><span class="taste">Yellow and sweet</span></h3><ul class="rows"><li><span>Pumpkin porridge</span><small>South Korea</small></li><li><span>Curry rice</span><small>Japan</small></li><li><span>Paella</span><small>Spain</small></li><li><span>Tamales</span><small>Mexico</small></li><li><span>Nasi kuning</span><small>Indonesia</small></li></ul></div></div>
-      <div class="group rise" data-e="3" style="--c:var(--metal)"><img class="gphoto" src="assets/ox-bone-soup-seolleongtang.jpg" alt="Milky ox bone soup with noodles in a stone pot" width="1500" height="1000" loading="lazy"><div class="mgroup" data-m="3" data-m-lang="en"><h3><span class="word">Metal</span><span class="taste">White and pungent</span></h3><ul class="rows"><li><span>Ox bone soup</span><small>South Korea</small></li><li><span>Udon</span><small>Japan</small></li><li><span>Gambas al ajillo</span><small>Spain</small></li><li><span>Clam chowder</span><small>United States</small></li><li><span>Bakso</span><small>Indonesia</small></li></ul></div></div>
-      <div class="group rise" data-e="4" style="--c:var(--water)"><img class="gphoto" src="assets/korean-black-bean-noodle-dish-jaengban-jajangmyeon.jpg" alt="Noodles in black bean sauce on a wide plate" width="1500" height="998" loading="lazy"><div class="mgroup" data-m="4" data-m-lang="en"><h3><span class="word">Water</span><span class="taste">Dark and salty</span></h3><ul class="rows"><li><span>Jajangmyeon</span><small>South Korea</small></li><li><span>Sushi</span><small>Japan</small></li><li><span>Mole negro</span><small>Mexico</small></li><li><span>Feijoada</span><small>Brazil</small></li><li><span>Rawon</span><small>Indonesia</small></li></ul></div></div>
+      <div class="group stag" data-e="0" style="--c:var(--wood)"><img class="gphoto" src="assets/sanchae-bibimbap-in-homemade-style.jpg" alt="A bowl of rice topped with mountain greens and red pepper paste" width="1500" height="1000" loading="lazy"><div class="mgroup" data-m="0" data-m-lang="en"><h3><span class="word">Wood</span><span class="taste">Green and sour</span></h3><ul class="rows"><li><span>Mountain-greens bibimbap</span><small>South Korea</small></li><li><span>Pesto pasta</span><small>Italy</small></li><li><span>Enchiladas verdes</span><small>Mexico</small></li><li><span>Hiyashi chuka</span><small>Japan</small></li><li><span>Sayur asem</span><small>Indonesia</small></li></ul></div></div>
+      <div class="group stag" data-e="1" style="--c:var(--fire)"><img class="gphoto" src="assets/korean-stew-kimchi-jjigae-01.jpg" alt="Red kimchi stew with tofu in a stone pot" width="1500" height="844" loading="lazy"><div class="mgroup" data-m="1" data-m-lang="en"><h3><span class="word">Fire</span><span class="taste">Red and bitter</span></h3><ul class="rows"><li><span>Kimchi stew</span><small>South Korea</small></li><li><span>Tacos al pastor</span><small>Mexico</small></li><li><span>Mapo tofu</span><small>China</small></li><li><span>Pepperoni pizza</span><small>United States</small></li><li><span>Ayam balado</span><small>Indonesia</small></li></ul></div></div>
+      <div class="group stag" data-e="2" style="--c:var(--earth)"><img class="gphoto" src="assets/korean-pumpkin-porridge-hobakjuk.jpg" alt="Yellow pumpkin porridge in a white bowl" width="1500" height="999" loading="lazy" style="object-position:30% 50%"><div class="mgroup" data-m="2" data-m-lang="en"><h3><span class="word">Earth</span><span class="taste">Yellow and sweet</span></h3><ul class="rows"><li><span>Pumpkin porridge</span><small>South Korea</small></li><li><span>Curry rice</span><small>Japan</small></li><li><span>Paella</span><small>Spain</small></li><li><span>Tamales</span><small>Mexico</small></li><li><span>Nasi kuning</span><small>Indonesia</small></li></ul></div></div>
+      <div class="group stag" data-e="3" style="--c:var(--metal)"><img class="gphoto" src="assets/ox-bone-soup-seolleongtang.jpg" alt="Milky ox bone soup with noodles in a stone pot" width="1500" height="1000" loading="lazy"><div class="mgroup" data-m="3" data-m-lang="en"><h3><span class="word">Metal</span><span class="taste">White and pungent</span></h3><ul class="rows"><li><span>Ox bone soup</span><small>South Korea</small></li><li><span>Udon</span><small>Japan</small></li><li><span>Gambas al ajillo</span><small>Spain</small></li><li><span>Clam chowder</span><small>United States</small></li><li><span>Bakso</span><small>Indonesia</small></li></ul></div></div>
+      <div class="group stag" data-e="4" style="--c:var(--water)"><img class="gphoto" src="assets/korean-black-bean-noodle-dish-jaengban-jajangmyeon.jpg" alt="Noodles in black bean sauce on a wide plate" width="1500" height="998" loading="lazy"><div class="mgroup" data-m="4" data-m-lang="en"><h3><span class="word">Water</span><span class="taste">Dark and salty</span></h3><ul class="rows"><li><span>Jajangmyeon</span><small>South Korea</small></li><li><span>Sushi</span><small>Japan</small></li><li><span>Mole negro</span><small>Mexico</small></li><li><span>Feijoada</span><small>Brazil</small></li><li><span>Rawon</span><small>Indonesia</small></li></ul></div></div>
       <p class="note rise" data-i18n="menu_note">The five-element “pungent” taste is closer to garlic, onion and radish than to chili heat, so Metal collects white, sharp-tasting dishes.</p>
     </section>
   </div>
@@ -462,12 +562,17 @@ html.js .rise.in { opacity: 1; transform: none; }
     </div>
   </div>
   <div class="how-bar">
-    <input type="range" id="how-range" min="0" max="3" step="1" value="0" aria-labelledby="how-h">
+    <div class="slider" id="slider">
+      <span class="seg on" aria-hidden="true"></span><span class="seg off" aria-hidden="true"></span>
+      <span class="dots" aria-hidden="true"><b class="on"></b><b></b><b></b><b></b></span>
+      <span class="vlabel" id="vlabel" aria-hidden="true">1</span>
+      <input type="range" id="how-range" min="0" max="3" step="1" value="0" aria-labelledby="how-h">
+    </div>
     <ol class="stops">
-      <li><button type="button" data-step="0" aria-current="step" data-i18n="r_day">Today’s two characters</button></li>
-      <li><button type="button" data-step="1" data-i18n="r_weak">Element running low</button></li>
-      <li><button type="button" data-step="2" data-i18n="r_where">Where you are</button></li>
-      <li><button type="button" data-step="3" data-i18n="r_spin">One spin of the bowl</button></li>
+      <li><button class="chip" type="button" data-step="0" aria-current="step" data-i18n="r_day">Today’s two characters</button></li>
+      <li><button class="chip" type="button" data-step="1" data-i18n="r_weak">Element running low</button></li>
+      <li><button class="chip" type="button" data-step="2" data-i18n="r_where">Where you are</button></li>
+      <li><button class="chip" type="button" data-step="3" data-i18n="r_spin">One spin of the bowl</button></li>
     </ol>
   </div>
 </section>
@@ -510,6 +615,8 @@ html.js .rise.in { opacity: 1; transform: none; }
   </div>
   <div class="credits"><p>Food pictures: <a href="https://commons.wikimedia.org/w/index.php?curid=3413269">“Korean stew-Kimchi jjigae-01”</a> by miyagawa, <a href="https://creativecommons.org/licenses/by-sa/2.0">CC BY-SA 2.0</a>; <a href="https://commons.wikimedia.org/w/index.php?curid=8091872">“Korean pumpkin porridge-Hobakjuk”</a> by Junho Jung, <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>; <a href="https://commons.wikimedia.org/w/index.php?curid=60532711">“Ox Bone Soup(Seolleongtang)”</a> by Shene81, <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>; <a href="https://commons.wikimedia.org/w/index.php?curid=8535168">“Korean black bean noodle dish-Jaengban Jajangmyeon-01”</a> by 아침꿀물, <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>; <a href="https://commons.wikimedia.org/w/index.php?curid=7760617">“Korean food-Bibim ssambap ingredient-01”</a> by Jinho Jung, <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>; <a href="https://commons.wikimedia.org/w/index.php?curid=151031255">“Sanchae Bibimbap in homemade style”</a> by Real rism, <a href="https://creativecommons.org/publicdomain/zero/1.0/deed.en/">CC0</a>; <a href="https://commons.wikimedia.org/w/index.php?curid=53862671">“Buchujeon(garlic chive pancake)”</a> by akdrhWkd, <a href="https://creativecommons.org/publicdomain/zero/1.0/deed.en">CC0</a>; <a href="https://commons.wikimedia.org/w/index.php?curid=3404093">“Korean.snacks-Tteokbokki-06”</a> by Sung Sook, <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a>; <a href="https://commons.wikimedia.org/w/index.php?curid=61585696">“Jeyuk-bokkeum 2”</a> by 국립국어원, <a href="https://creativecommons.org/licenses/by-sa/2.0/kr/deed.en/">CC BY-SA 2.0 KR</a>; <a href="https://commons.wikimedia.org/w/index.php?curid=34431780">“Korean seafood soup ( Jjamppong)”</a> by ProjectManhattan, <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>;</p><p><a href="https://commons.wikimedia.org/w/index.php?curid=54917063">“Korean curry rice”</a> by 국립국어원, <a href="https://creativecommons.org/licenses/by-sa/2.0/kr/deed.en/">CC BY-SA 2.0 KR</a>; <a href="https://commons.wikimedia.org/w/index.php?curid=117728507">“Omurice by Taimeiken”</a> by Kanesue, <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a>; <a href="https://commons.wikimedia.org/w/index.php?curid=90976072">“Dalgi Yaksutang Baeksuk”</a> by Trainholic, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>; <a href="https://commons.wikimedia.org/w/index.php?curid=2770799">“Korean.noodle-Kalguksu-01”</a> by jslander, <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a>; <a href="https://commons.wikimedia.org/w/index.php?curid=1675563">“Korean.food-Bossam-02”</a> by ayustety, <a href="https://creativecommons.org/licenses/by-sa/2.0/">CC BY-SA 2.0</a>; <a href="https://commons.wikimedia.org/w/index.php?curid=53812220">“Vegetable gimbap”</a> by cutekirin, <a href="https://creativecommons.org/publicdomain/zero/1.0/deed.en/">CC0</a>; <a href="https://www.flickr.com/photos/30760976@N04/7774205324">“Gyeran Mari ―Korean Rolled Omelette”</a> by anokarina, <a href="https://creativecommons.org/licenses/by-sa/2.0/">CC BY-SA 2.0</a> (Flickr); <a href="https://commons.wikimedia.org/w/index.php?curid=4233085">“Korean soup-Miyeokguk-01”</a> by karendotcom127, <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a>; <a href="https://commons.wikimedia.org/w/index.php?curid=47768646">“Unadon in Hong Kong”</a> by Ceeseven, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. Wikimedia Commons unless noted; resized only. Video: <a href="https://commons.wikimedia.org/wiki/File:Ramen_cooking_1_2020-05-18.webm">“Ramen cooking 1 2020-05-18”</a> by Fastily, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>, cut to 6 seconds, cropped and looped.</p></div>
 </footer>
+<p class="snack" id="snack" aria-hidden="true"><img id="snack-img" alt="" hidden><span id="snack-text"></span></p>
+<p class="sr" id="snack-sr" role="status"></p>
 
 <script type="module">
 import { ELEMENTS, STEM_EL, BRANCH_EL, pillars, counts, fortune, parseCode } from './saju.js';
@@ -526,6 +633,9 @@ const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const narrow = () => matchMedia('(max-width: 1024px)').matches;   // 그릇이 고정되지 않는 폭(폰·태블릿)
 const phone = () => matchMedia('(max-width: 700px)').matches;
 const sleep = ms => new Promise(r => setTimeout(r, ms));
+// 모션 토큰(CSS :root와 같은 값): 들어옴·큰 도착·상태
+const DECEL = 'cubic-bezier(.05,.7,.1,1)', EMPH = 'cubic-bezier(.16,1,.3,1)', STD = 'cubic-bezier(.2,0,0,1)';
+const SPIN = 2200, HOLD = 450;   // 그릇이 도는 시간(CSS .wheel과 같음), 멎고 나서 결과까지 쉼
 applyStatic(t, lang);
 
 // 언어: 빌드한 사이트(data-root)는 언어별 페이지로, 원본 미리보기는 ?lang=
@@ -580,14 +690,14 @@ if (!reduce) wedges.forEach((w, k) => w.animate([{ transform: 'scale(0)' }, { tr
 let rot = 0;
 function drawBowl(c, hi) {
   const max = c ? Math.max(...c, 1) : 1;
-  wedges.forEach((w, k) => { w.style.transform = c ? `scale(${c[k] ? 0.3 + 0.7 * Math.sqrt(c[k] / max) : 0})` : ''; });
+  wedges.forEach((w, k) => { w.style.transform = c ? `scale(${c[k] ? 0.3 + 0.7 * Math.sqrt(c[k] / max) : 0})` : ''; w.classList.toggle('win', k === hi); });
   labels.forEach((x, k) => { x.textContent = c ? `${EL(k)} ${c[k]}` : EL(k); x.classList.toggle('hi', k === hi); });
 }
 function spinTo(el) {
   rot = rot - ((((rot + 72 * el + 36) % 360) + 360) % 360) + 360 * 3;
   wheel.style.transform = `rotate(${rot}deg)`;
   labels.forEach(x => { x.style.transform = `rotate(${-rot}deg)`; });
-  if (!reduce) $('pointer').animate([{ transform: 'translateY(0)' }, { transform: 'translateY(-6px)' }], { duration: 180, iterations: 12, direction: 'alternate', easing: 'ease-in-out' });
+  if (!reduce) $('pointer').animate([{ transform: 'translateY(0)' }, { transform: 'translateY(-6px)' }], { duration: 180, iterations: 12, direction: 'alternate', easing: 'ease-in-out' });   // 칸이 지나갈 때마다 표시가 튕김(멎기 전까지)
 }
 
 // 어떻게 뽑나: 오늘 실제 계산을 단계별로 보여 주는 작은 화면
@@ -608,23 +718,35 @@ function intro() {
   $('r-dishes').innerHTML = ds.slice(0, 4).map(d => `<li>${pool.lang === lang ? d[0] : d[2] || d[0]}</li>`).join('');
 }
 const frag = $('frag'), range = $('how-range'), stops = [...document.querySelectorAll('.stops button')];
+const slider = $('slider'), dots = [...slider.querySelectorAll('.dots b')];
+let at = 0;
 function step(i) {
+  const dir = Math.sign(i - at); at = i;
   range.value = i;
   frag.dataset.step = i;
+  slider.style.setProperty('--p', i / 3);
+  dots.forEach((d, k) => d.classList.toggle('on', k < i));
+  $('vlabel').textContent = `${i + 1}/4`;
   $('clause').textContent = t('how_s')[i];
   stops.forEach((b, k) => b.setAttribute('aria-current', k === i ? 'step' : 'false'));
   range.setAttribute('aria-valuetext', stops[i].textContent);
-  if (!reduce) frag.querySelector(`[data-p="${i}"]`).animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 220, easing: 'ease-out' });
+  if (reduce || !dir) return;
+  // 앞으로 가면 오른쪽에서, 뒤로 가면 왼쪽에서: 단계의 순서가 보이게
+  frag.querySelector(`[data-p="${i}"]`).animate([{ opacity: 0, transform: `translateX(${dir * 16}px)` }, { opacity: 1, transform: 'none' }], { duration: 300, easing: DECEL });
+  $('clause').animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200, easing: STD });
+  if (i === 1) $('bars').querySelectorAll('i').forEach((b, k) => b.animate([{ transform: 'scaleX(0)' }, { transform: 'none' }], { duration: 450, delay: 80 + k * 40, easing: DECEL, fill: 'backwards' }));   // 기운 수만큼 차오름
 }
 range.addEventListener('input', () => step(+range.value));
 stops.forEach((b, k) => b.addEventListener('click', () => step(k)));
+range.addEventListener('pointerdown', () => slider.classList.add('drag'));   // 끄는 동안: 손잡이 둘레 16% + 위에 값
+['pointerup', 'pointercancel'].forEach(e => addEventListener(e, () => slider.classList.remove('drag')));
 
 // 위치 → 나라·도시. 거부·실패하면 언어 지역으로. 좌표는 저장하지 않음
 async function locate() {
   const fb = { cc: guessCountry() };
   if (!navigator.geolocation) return { ...fb, off: true };
   let pos;
-  try { pos = await new Promise((ok, no) => navigator.geolocation.getCurrentPosition(ok, no, { timeout: 10000, maximumAge: 600000 })); }
+  try { pos = await new Promise((ok, no) => navigator.geolocation.getCurrentPosition(ok, no, { timeout: 8000, maximumAge: 600000 })); }
   catch { return { ...fb, off: true }; }
   const lat = +pos.coords.latitude.toFixed(3), lng = +pos.coords.longitude.toFixed(3);
   try {
@@ -633,28 +755,43 @@ async function locate() {
   } catch { return { ...fb, lat, lng }; }
 }
 
+// 위치를 물어보기 전에 한 줄로 알림(브라우저가 물어볼 상태일 때만). 이미 거절했으면 「다시 받기」를 안 보임
+let perm = '';
+navigator.permissions?.query({ name: 'geolocation' }).then(p => {
+  const f = () => { perm = p.state; $('hint').textContent = perm === 'prompt' && !loc ? t('loc_ask') : ''; };
+  f(); p.onchange = f;
+}).catch(() => {});
+
 const stage = $('stage');
-const busy = on => { $('draw').disabled = on; $('again').disabled = on; $('form').querySelector('button').disabled = on; };
-async function draw() {
-  busy(true);
-  stage.classList.remove('result');                         // 다시 뽑기: 사진을 치우고 그릇으로
+// 뽑는 동안: 누른 단추는 색 그대로 진행 줄(aria-busy), 나머지 뽑기 단추는 꺼짐
+const busy = (on, by) => [$('draw'), $('again'), $('retry'), $('form').querySelector('button')].forEach(b => {
+  b.disabled = on;
+  if (on && b === by) b.setAttribute('aria-busy', 'true'); else b.removeAttribute('aria-busy');
+});
+const loaded = src => new Promise(ok => { if (!src) return ok(); const im = new Image(); im.onload = im.onerror = () => ok(); im.src = src; });
+async function draw(by) {
+  busy(true, by);
+  stage.classList.remove('result', 'landed');                // 다시 뽑기: 사진을 치우고 그릇으로
   if (narrow()) stage.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
   const f = fortune(base());                                 // 기운은 위치와 상관없어서 그릇은 바로 돌고, 위치는 그동안 찾음
   paint(f.el);
   drawBowl(f.eff, f.el);
   spinTo(f.el);
-  const spun = sleep(reduce ? 0 : 2400);
-  if (!loc) { $('drawing').textContent = t('locating'); loc = await locate(); tick(); }
-  await spun;
-  $('drawing').textContent = '';
+  // 멎으면(landed) 뽑힌 칸만 남기고 잠깐 쉼. 그때도 위치를 기다리면 그릇 아래 진행 줄
+  const spun = sleep(reduce ? 0 : SPIN).then(() => { stage.classList.add('landed'); if (!loc) stage.classList.add('locating'); return sleep(reduce ? 0 : HOLD); });
+  if (!loc) { $('drawing').textContent = t('locating'); loc = await locate(); $('hint').textContent = ''; tick(); }
   const pool = poolFor(loc.cc), dishes = pool.dishes.filter(d => d[1] === f.el);
   let d; do { d = dishes[Math.floor(Math.random() * dishes.length)]; } while (dishes.length > 1 && d === last);
   last = d;
+  await Promise.all([spun, Promise.race([loaded(d[3]), sleep(2500)])]);   // 사진이 준비돼야 뚫고 들어가는 장면이 비지 않음
+  stage.classList.remove('locating');
+  $('drawing').textContent = '';
   render(f, d, pool);
   stage.classList.add('result');
   $('result').hidden = false;
-  reveal(f);
-  if (narrow() && !reduce) await sleep(900);                  // 폰: 그릇 자리에 사진이 뜨는 걸 보고 나서 결과로
+  const wait = narrow() && !reduce ? 900 : 0;                // 폰·태블릿: 그릇 자리에 사진이 뜨는 걸 보고 나서 결과로
+  reveal(f, wait);
+  if (wait) await sleep(wait);
   (phone() && !$('thumb').hidden ? $('thumb') : $('where')).scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
   $('dish').focus({ preventScroll: true });                   // 키보드·화면 읽기: 결과 제목으로
   busy(false);
@@ -667,7 +804,10 @@ function render(f, d, pool) {
   stage.classList.toggle('photo', !!img);
   $('dname').textContent = name;
   $('seal').textContent = EL(el);
-  $('where').textContent = (loc.city ? t('where_city', { city: loc.city }) : t('where')) + (loc.off ? ' · ' + t('loc_off') : '');
+  $('where').textContent = loc.city ? t('where_city', { city: loc.city }) : t('where');
+  $('notice').hidden = !loc.off;                              // 위치 없이 뽑음: 막지 않고 버튼 아래 안내
+  $('notice-text').textContent = t('loc_off');
+  $('retry').hidden = perm === 'denied' || !navigator.geolocation;
   $('thumb').hidden = !img;   // 사진 없는 메뉴는 폰에서도 그릇이 대신함
   $('thumb').innerHTML = img ? `<img src="${img}" alt="">` : '';
   $('dish').textContent = name;
@@ -709,43 +849,88 @@ const cell = (p, j) => {
   return `<td style="background:${ELEMENTS[el].color}${el === 4 ? ';color:var(--night-ink)' : ''}">${charText(lang, t, p, j)}</td>`;
 };
 
-// 결과가 뜬 뒤: 도장이 찍히고, 점수가 올라가고, 결과 줄과 이번 주 칸이 차례로
-function reveal(f) {
+// 결과 장면: 그릇 자리(CSS)는 그릇이 뚫고 빠지고(250ms) 사진이 자리 잡는 중에 도장이 찍힘.
+// 읽는 칸은 이름이 먼저 살짝 크게 왔다 자리 잡고 → 사진 → 이유 → 행운 항목(점수가 올라감) → 버튼 → 이번 주. 줄마다 40~60ms
+function reveal(f, base = 0) {
   if (reduce) return;
-  $('seal').animate([{ transform: 'scale(1.8)', opacity: 0 }, { transform: 'scale(1)', opacity: 1 }], { duration: 420, delay: 200, easing: 'cubic-bezier(.22,1,.36,1)', fill: 'backwards' });
-  const s = $('score'), t0 = performance.now();
-  const tick = now => { const k = Math.min(1, (now - t0) / 900); s.textContent = Math.round(f.score * (1 - (1 - k) ** 4)); if (k < 1) requestAnimationFrame(tick); };
-  requestAnimationFrame(tick);
-  [$('where'), $('dish'), $('dish-en'), $('why'), ...$('lucky').children].forEach((x, i) => x.animate([{ transform: 'translateY(18px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 520, delay: i * 70, easing: 'cubic-bezier(.22,1,.36,1)', fill: 'backwards' }));
-  [...$('week').children].forEach((li, i) => li.animate([{ transform: 'translateY(10px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 420, delay: 500 + i * 60, easing: 'cubic-bezier(.22,1,.36,1)', fill: 'backwards' }));
+  $('seal').animate([{ transform: 'scale(1.6)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 300, delay: 420, easing: EMPH, fill: 'backwards' });
+  const go = (x, kf, delay, duration = 450, easing = DECEL) => { if (x && !x.hidden) x.animate(kf, { duration, delay: base + delay, easing, fill: 'backwards' }); };
+  const fade = [{ opacity: 0 }, { opacity: 1 }], up = y => [{ opacity: 0, transform: `translateY(${y}px)` }, { opacity: 1, transform: 'none' }];
+  const settle = k => [{ opacity: 0, transform: `scale(${k})` }, { opacity: 1, transform: 'none' }];
+  go($('where'), fade, 0, 250, STD);
+  go($('dish'), settle(1.04), 60, 700, EMPH);
+  go($('dish-en'), fade, 200, 300, STD);
+  go($('thumb'), settle(1.03), 200, 700, EMPH);
+  go($('why'), up(12), 320);
+  [...$('lucky').children].forEach((x, i) => go(x, fade, 440 + i * 50, 300, STD));
+  go($('aff'), fade, 600, 300, STD);
+  $('result').querySelectorAll('.row .btn:not([hidden])').forEach((b, i) => go(b, up(8), 560 + i * 40, 350));
+  go($('notice'), fade, 760, 300, STD);
+  go($('result').querySelector('.week h3'), fade, 740, 300, STD);
+  [...$('week').children].forEach((li, i) => go(li, up(8), 760 + i * 40, 350));
+  go($('chart'), fade, 1000, 400, STD);
+  const s = $('score');
+  s.textContent = '0';
+  setTimeout(() => {
+    const t0 = performance.now();
+    const count = now => { const k = Math.min(1, (now - t0) / 900); s.textContent = Math.round(f.score * (1 - (1 - k) ** 4)); if (k < 1) requestAnimationFrame(count); };
+    requestAnimationFrame(count);
+  }, base + 440);
 }
 
-$('draw').addEventListener('click', draw);
-$('again').addEventListener('click', draw);
+// 알림(스낵바): 저장·복사가 됐다는 걸 아래에 4초. 저장이면 카드 작은 그림을 같이
+let snackT = 0, snackUrl = '';
+function snack(msg, img = '') {
+  clearTimeout(snackT);
+  if (snackUrl) URL.revokeObjectURL(snackUrl);
+  snackUrl = img;
+  const im = $('snack-img');
+  im.hidden = !img;
+  if (img) im.src = img; else im.removeAttribute('src');
+  $('snack-text').textContent = $('snack-sr').textContent = msg;   // 화면 읽기는 늘 있는 상태 줄로(보이는 알림은 숨김을 오감)
+  $('snack').classList.add('on');
+  snackT = setTimeout(() => { $('snack').classList.remove('on'); snackT = setTimeout(() => { $('snack-text').textContent = $('snack-sr').textContent = ''; }, 300); }, 4000);
+}
+
+$('draw').addEventListener('click', () => draw($('draw')));
+$('again').addEventListener('click', () => draw($('again')));
+$('retry').addEventListener('click', () => { loc = null; draw($('retry')); });
+// 생일 오류: 브라우저 말풍선 대신 칸 아래 글자 + 인주색 3px 줄(aria-invalid), 고치기 시작하면 도움말로
+const birthErr = on => {
+  if (on) $('birth').setAttribute('aria-invalid', 'true'); else $('birth').removeAttribute('aria-invalid');
+  $('birth-help').textContent = t(on ? 'birth_err' : 'birth_help');
+  $('birth-help').classList.toggle('err', on);
+};
+$('birth').addEventListener('input', () => birthErr(false));
+$('form').noValidate = true;
 $('form').addEventListener('submit', ev => {
   ev.preventDefault();
   const [y, m, d] = $('birth').value.split('-').map(Number);
-  if (!y || y < 1900 || new Date(y, m - 1, d) > new Date()) { $('birth').reportValidity(); return; }
+  if (!y || y < 1900 || new Date(y, m - 1, d) > new Date()) { birthErr(true); $('birth').focus(); return; }
+  birthErr(false);
   const h = $('hour').value === '' ? null : Number($('hour').value);
   chart = pillars(y, m, d, h);
   mine = counts(chart);
   save(mine);
-  draw();
+  draw(ev.submitter || $('form').querySelector('button'));
 });
 
 const shareUrl = () => location.origin + location.pathname + (mine ? '?e=' + mine.join('') : '');
 $('share').addEventListener('click', async () => {
   const text = t('share_text', { dish: shown.d[0] }), url = shareUrl();
+  $('status').textContent = '';
   try {
     if (navigator.share) await navigator.share({ title: t('brand'), text, url });
-    else { await navigator.clipboard.writeText(`${text} ${url}`); $('status').textContent = t('copied'); }
-  } catch (err) { if (err.name !== 'AbortError') $('status').textContent = url; }
+    else { await navigator.clipboard.writeText(`${text} ${url}`); snack(t('copied')); }
+  } catch (err) { if (err.name !== 'AbortError') $('status').textContent = url; }   // 복사도 막히면 주소를 그대로 보여 줌
 });
 
 // 썸네일: 결과를 1080×1920 카드 이미지로. 폰은 공유 창(인스타 스토리 등), PC는 내려받기
 $('save').addEventListener('click', async () => {
   const { f, d, pool } = shown, [name, el, en, img] = d, e = ELEMENTS[el];
-  $('save').disabled = true;
+  const btn = $('save');
+  btn.disabled = true; btn.setAttribute('aria-busy', 'true');   // 카드를 그리는 동안 단추 아래 진행 줄
+  try {
   const blob = await makeCard({
     brand: t('brand'), title: t('card_title'), where: `${$('where').textContent.split(' · ')[0]} · ${new Date().toLocaleDateString(lang)}`,
     dish: name, sub: en && pool.lang !== lang ? en : '', why: $('why').textContent,
@@ -755,14 +940,15 @@ $('save').addEventListener('click', async () => {
   });
   const file = new File([blob], `fortune-bowl-${ymd(new Date())}.png`, { type: 'image/png' });
   const download = () => { const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download: file.name }); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); };
+  const done = () => snack(t('saved'), URL.createObjectURL(blob));
   try {
     if (matchMedia('(pointer: coarse)').matches && navigator.canShare?.({ files: [file] })) await navigator.share({ files: [file], title: t('brand'), text: t('share_text', { dish: name }) + ' ' + shareUrl() });
     else download();
-    $('status').textContent = t('saved');
+    done();
   } catch (err) {
-    if (err.name !== 'AbortError') { download(); $('status').textContent = t('saved'); }   // 공유 창이 막히면 내려받기로
+    if (err.name !== 'AbortError') { download(); done(); }   // 공유 창이 막히면 내려받기로
   }
-  $('save').disabled = false;
+  } finally { btn.disabled = false; btn.removeAttribute('aria-busy'); }
 });
 
 // 메뉴판: 넓은 화면에서 화면 가운데를 지나는 기운의 사진이 그릇 자리에 뜸. 메뉴판을 벗어나면 그릇(또는 뽑은 음식)으로
@@ -799,7 +985,7 @@ step(0);
 fillAd($('ad-board'), 'board');
 
 const io = new IntersectionObserver(es => es.forEach(x => { if (x.isIntersecting) { x.target.classList.add('in'); io.unobserve(x.target); } }), { rootMargin: '0px' });
-document.querySelectorAll('.rise').forEach(el => io.observe(el));
+document.querySelectorAll('.rise, .stag').forEach(el => io.observe(el));
 </script>
 </body>
 </html>
