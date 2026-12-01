@@ -43,6 +43,26 @@ export function counts(p) {
 export const hash = s => [...s].reduce((a, ch) => (a * 33 + ch.charCodeAt(0)) >>> 0, 5381);
 const dayPillar = d => pillars(d.getFullYear(), d.getMonth() + 1, d.getDate())[2];
 
+// 상위 몇 %: 생일 차트(년·월 720가지 × 일·시 720가지, 모두 같은 확률)가 그날 받는 점수 중 내 점수 이상인 비율.
+// 점수가 코드(기운별 개수)마다 정해지고 코드마다 사람 수가 달라서 (99 - 점수) / 39 근사는 날에 따라 6%p 넘게 틀림 → 코드 분포로 정확히(check.mjs가 생일 표본과 비교)
+let SHARE;
+export function topShare(score, now = new Date()) {
+  if (!SHARE) {
+    const tally = list => { const m = new Map(); for (const c of list) m.set(c.join(''), (m.get(c.join('')) || 0) + 1); return m; };
+    const ym = [], dh = [];
+    for (let y = 1984; y < 2044; y++) for (let m = 1; m <= 12; m++) ym.push(counts(pillars(y, m, 15).slice(0, 2)));   // 년·월 기둥 60 × 12
+    for (let k = 0; k < 60; k++) for (let h = 0; h < 12; h++) dh.push(counts(pillars(2000, 1, 1 + k, h).slice(2)));    // 일·시 기둥 60 × 12
+    SHARE = new Map();
+    for (const [a, na] of tally(ym)) for (const [b, nb] of tally(dh)) {
+      const k = [...a].map((v, i) => +v + +b[i]).join('');
+      SHARE.set(k, (SHARE.get(k) || 0) + na * nb / (ym.length * dh.length));
+    }
+  }
+  let s = 0;
+  for (const [k, w] of SHARE) if (fortune([...k].map(Number), now).score >= score) s += w;
+  return s;
+}
+
 // 그날의 일진 두 글자를 c(내 사주, 없으면 0)에 더해 가장 모자란 기운. 같으면 날짜로 고정해서 고름.
 // score: 재미용 밥 운 점수(60~98), 사람·날짜마다 고정
 export function fortune(c = [0, 0, 0, 0, 0], now = new Date()) {

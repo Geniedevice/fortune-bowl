@@ -32,10 +32,10 @@ function clip(ctx, lines, n, maxW) {   // n줄을 넘으면 마지막 줄 끝을
 }
 const loadImg = src => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src; });
 
-// d: { title, date, where, dish, sub, why, score, scoreLabel, lucky: [[이름, 값]×3], el, img, tick(0..59), url, brand }
+// d: { title, date, where, dish, sub, why, score, scoreLabel, rank(상위 % 또는 보통 운), lucky: [[이름, 값]×3], el, img, tick(0..59), url, brand }
 export async function makeCard(d) {
   await Promise.all([`400 150px ${DISPLAY}`, `400 40px ${TEXT}`, `600 40px ${TEXT}`].map((f, i) =>
-    document.fonts.load(f, i ? d.why + d.title + d.date + d.where + d.lucky.flat().join('') : d.dish + d.brand + d.score))).catch(() => {});
+    document.fonts.load(f, i ? d.why + d.title + d.date + d.where + (d.rank || '') + d.lucky.flat().join('') : d.dish + d.brand + d.score))).catch(() => {});
   const c = Object.assign(document.createElement('canvas'), { width: W, height: H }), ctx = c.getContext('2d');
   const e = ELEMENTS[d.el], dark = d.el === 4, FG = dark ? PAPER : INK, SOFT = dark ? e.bright : e.deep;
   ctx.fillStyle = e.color; ctx.fillRect(0, 0, W, H);
@@ -98,6 +98,7 @@ export async function makeCard(d) {
   const sw = ctx.measureText(String(d.score)).width;
   ctx.font = `400 34px ${TEXT}`; ctx.fillStyle = SOFT;
   ctx.fillText(`/100  ${d.scoreLabel}`, M + sw + 16, base);
+  if (d.rank) { ctx.font = `600 34px ${TEXT}`; ctx.fillStyle = FG; ctx.fillText(d.rank, M + sw + 16, base - 48); }   // 90/100 위에 상위 %
   ctx.textAlign = 'left'; ctx.fillStyle = SOFT; ctx.font = `400 30px ${TEXT}`;
   ctx.fillText(d.url, M, SAFE + 112);
   return new Promise(ok => c.toBlob(ok, 'image/png'));

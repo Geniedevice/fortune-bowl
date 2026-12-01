@@ -38,7 +38,7 @@
   --step-display: clamp(4.5rem, 1rem + 10vw, 11rem);   /* 이름(첫 화면·끝). 스크립트가 폭에 맞춰 --fit으로 덮어씀 */
   --m: clamp(16px, 2.2vw, 32px);
   --sec: clamp(96px, 11vw, 176px);
-  --bd: min(680px, calc(100svh - 400px), 40vw);   /* 사주판 지름 */
+  --bd: min(680px, calc(100svh - 320px), 40vw);   /* 사주판 지름 */
   --pad: max(var(--m), calc((100vw - 1760px) / 2));   /* 아주 넓은 화면에서 글 단의 바깥 여백(양쪽 같게) */
   --t-press: 140ms; --t-hover: 180ms; --t-ui: 240ms; --t-reveal: 800ms;
   --ease-out: cubic-bezier(.22, 1, .36, 1); --ease-expo: cubic-bezier(.16, 1, .3, 1);
@@ -98,9 +98,9 @@ a { color: inherit; text-underline-offset: .2em; text-decoration-thickness: .07e
 /* ── 첫 화면: 이름 두 낱말 사이에 사주판 (taste-skill name-as-monument, hero 「Title from the top edge to the bottom edge」) ── */
 .hero { position: relative; background: var(--slate); color: var(--ink); min-height: 100svh; padding: 20px var(--m) 32px;
   display: grid; column-gap: clamp(16px, 2vw, 32px); row-gap: 16px;
-  grid-template-columns: minmax(0, 1fr) var(--bd) minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto auto auto;
-  grid-template-areas: "nav nav nav" "w1 board w2" "sub sub sub" "go go go" "teaser teaser teaser"; }
-/* 판 아래 한 덩어리: 설명 → 뽑기 줄 → 오늘 두 글자·처음이세요?. 모두 판의 세로 축(가운데)에. 남는 높이는 판 줄(1fr)이 가져가 판 위아래로 나뉨 */
+  grid-template-columns: minmax(0, 1fr) var(--bd) minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto auto;
+  grid-template-areas: "nav nav nav" "w1 board w2" "sub sub sub" "go go go"; }
+/* 판 아래 한 덩어리: 설명 한 줄 → 뽑기 줄(뽑기 · 옵션). 모두 판의 세로 축(가운데)에. 남는 높이는 판 줄(1fr)이 가져가 판 위아래로 나뉨. 오행 페이지는 build.mjs가 teaser 줄을 더함 */
 .top { grid-area: nav; justify-self: end; display: flex; align-items: center; gap: 4px 24px; flex-wrap: wrap; }
 .top a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; font-size: var(--step-body); }
 @media (hover: hover) and (pointer: fine) { .top a:hover { text-decoration: underline; } }
@@ -108,7 +108,7 @@ a { color: inherit; text-underline-offset: .2em; text-decoration-thickness: .07e
 .lang summary { display: inline-flex; align-items: center; gap: 12px; min-height: 44px; padding: 8px 14px; background: var(--paper); cursor: pointer; list-style: none; }
 .lang summary::-webkit-details-marker { display: none; }
 .lang summary::after { content: ""; width: 8px; height: 8px; border: solid currentColor; border-width: 0 2px 2px 0; transform: translateY(-30%) rotate(45deg); }
-@media (hover: hover) and (pointer: fine) { .lang summary:hover, .personal summary:hover, .first summary:hover, .qs summary:hover { text-decoration: underline; text-decoration-thickness: 2px; } }
+@media (hover: hover) and (pointer: fine) { .lang summary:hover, .qs summary:hover { text-decoration: underline; text-decoration-thickness: 2px; } }
 .lang ul { position: absolute; right: 0; top: calc(100% + 4px); z-index: 5; min-width: 12rem; padding: 6px 0; background: var(--paper); }
 .lang[open] ul { box-shadow: 0 8px 24px rgba(0, 0, 0, .2); /* taste-skill-ignore: 열린 메뉴만 떠 있음 */ }
 .lang a { display: flex; align-items: center; min-height: 44px; padding: 0 16px; text-decoration: none; }
@@ -122,26 +122,49 @@ h1.mono { display: grid; grid-template-columns: subgrid; grid-template-rows: sub
 .mono .w ~ .w { grid-area: w2; justify-self: end; }
 .mono .in { display: block; }
 .board { grid-area: board; position: relative; overflow: clip; width: var(--bd); aspect-ratio: 1; align-self: center; justify-self: center; -webkit-user-select: none; user-select: none; }
-.sub { grid-area: sub; justify-self: center; max-width: 30em; margin-top: 8px; font-size: var(--step-lead); line-height: 1.35; text-align: center; text-wrap: balance; }   /* 30em = 두 줄 */
+.sub { grid-area: sub; justify-self: center; max-width: 30em; margin-top: 8px; font-size: var(--step-lead); line-height: 1.35; text-align: center; text-wrap: balance; }   /* 한 줄(오행 페이지 설명은 두 줄까지) */
 .teaser { grid-area: teaser; justify-self: center; max-width: 40em; font-size: var(--step-body); line-height: 1.4; text-align: center; }
 .teaser > p { text-wrap: balance; }
 .teaser b { font-weight: 600; }
 .teaser { display: grid; gap: 4px; justify-items: center; }
-.first summary { font-size: var(--step-body); }
-.first:not([open]) > .first-body { display: none; }   /* 닫힌 칸 글은 배치에서도 뺌(검사기가 숨은 글을 재지 않게) */
-.first-body { display: grid; gap: 8px; max-width: 26em; margin: 4px auto 0; padding: 16px 20px 20px; background: var(--slate-2); font-size: var(--step-body); line-height: 1.45; text-align: left; }   /* 네 문단은 길어서 왼쪽, 한 톤 위 면에 놓고 면은 축 가운데 */
 .go { grid-area: go; justify-self: stretch; display: grid; justify-items: center; gap: 12px; text-align: center; }
-.go .row { justify-self: stretch; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 8px 24px; }   /* 뽑기 버튼이 판 축 바로 위, 생일로 뽑기는 그 오른쪽 */
+.go .row { justify-self: stretch; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 8px 24px; }   /* 뽑기 버튼이 판 축 바로 위, 옵션은 그 오른쪽 */
 .go .row > .btn { grid-column: 2; }
-.go .row > .personal { justify-self: start; }
+.go .row > .opt { grid-column: 3; justify-self: start; }
 .go .lucky-line { justify-content: center; }   /* 오행 페이지 첫 화면의 색·맛·숫자 줄(build.mjs) */
 .hint { min-height: 1.5em; max-width: 34em; font-size: var(--step-small); text-wrap: balance; }
 .friend { font-weight: 600; }
-.personal summary, .first summary { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; cursor: pointer; list-style: none; text-decoration: underline; text-underline-offset: .22em; text-decoration-thickness: .07em; }
-.personal summary::-webkit-details-marker, .first summary::-webkit-details-marker { display: none; }
-.personal summary::after, .first summary::after { content: ""; width: 8px; height: 8px; border: solid currentColor; border-width: 0 2px 2px 0; transform: translateY(-25%) rotate(45deg); transition: transform var(--t-ui) var(--ease-out); }
-.personal[open] summary::after, .first[open] summary::after { transform: translateY(20%) rotate(-135deg); }
-.personal-form { display: grid; grid-template-columns: minmax(0, 13rem) minmax(0, 11rem) auto; gap: 12px; align-items: end; padding-top: 8px; }
+/* 옵션: 뽑기 옆 글자 단추. 적용 중인 옵션은 단추 안 작은 칩(밑줄은 글자에만) */
+.btn.opt { gap: 10px; text-decoration: none; }
+.opt .ol { text-decoration: underline; text-underline-offset: .22em; text-decoration-thickness: .07em; }
+@media (hover: hover) and (pointer: fine) { .opt:hover .ol { text-decoration-thickness: 2px; } }
+.ochip { flex: none; padding: 3px 8px; background: var(--paper); font-size: var(--step-small); font-weight: 600; line-height: 1.3; white-space: nowrap; }
+/* 옵션 창(<dialog>): 넓은 화면·태블릿은 가운데, 폰은 아래에서 올라오는 시트. 종이 면 + 먹 45% 가림막, 그림자·둥근 모서리 없음 */
+.opts { width: min(30rem, calc(100vw - 2 * var(--m))); max-width: none; max-height: min(92svh, 46rem); margin: auto; padding: 0; border: 0; border-radius: 0;
+  background: var(--paper); color: var(--ink); overscroll-behavior: contain; }
+.opts::backdrop { background: rgb(28 28 28 / .45); }
+html:has(.opts[open]) { overflow: hidden; }
+.opts form { display: grid; gap: 28px; padding: 16px 24px 24px; }
+.ohead { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-right: -10px; }
+.ohead h2 { font: 600 var(--step-lead)/1.25 var(--text); letter-spacing: 0; }
+.x { position: relative; flex: none; width: 44px; height: 44px; padding: 0; border: 0; background: none; color: inherit; cursor: pointer; }
+.x::before, .x::after { content: ""; position: absolute; left: 12px; right: 12px; top: 21px; height: 2px; background: currentColor; transform: rotate(45deg); }
+.x::after { transform: rotate(-45deg); }
+@media (hover: hover) and (pointer: fine) { .x:hover { background: rgb(28 28 28 / .08); } }
+.bday { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px 16px; }
+.opts .field input, .opts .field select { background: var(--paper-2); }
+.opts .help { grid-column: 1 / -1; font-size: var(--step-small); line-height: 1.45; color: var(--muted); }
+.opts .help.err { font-weight: 600; color: var(--ink); }
+/* 스위치: 네모 트랙 52×32, 켜지면 먹. 글자(label)까지 눌러도 바뀜 */
+.tog { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 4px 16px; }
+.tog label { display: flex; align-items: center; min-height: 44px; font-weight: 600; cursor: pointer; }
+.tog input { appearance: none; position: relative; width: 52px; height: 32px; margin: 0; border: 2px solid var(--ink); border-radius: 0; background: var(--paper); cursor: pointer; }
+.tog input::before { content: ""; position: absolute; top: 4px; left: 4px; width: 20px; height: 20px; background: var(--ink); transition: transform var(--t-ui) var(--ease-out), background-color var(--t-ui) ease; }
+.tog input::after { content: ""; position: absolute; inset: -8px -2px; }   /* 누르는 칸 높이 48px */
+.tog input:checked { background: var(--ink); }
+.tog input:checked::before { background: var(--paper); transform: translateX(20px); }
+.oacts { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.btn.ink { min-width: 9rem; background: var(--ink); color: var(--paper); }
 .field { display: grid; gap: 4px; }
 .field label { font-size: var(--step-small); }
 .field input, .field select { font: inherit; color: var(--ink); background: var(--paper); border: 0; border-radius: 0; min-height: 52px; padding: 12px 14px 10px; width: 100%;
@@ -149,9 +172,6 @@ h1.mono { display: grid; grid-template-columns: subgrid; grid-template-rows: sub
 .field input:focus-visible, .field select:focus-visible { outline: none; border-bottom-width: 4px; padding-bottom: 8px; }
 .field input[aria-invalid="true"] { border-bottom: 4px solid var(--accent); padding-bottom: 8px; }
 .field input[aria-invalid="true"]:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
-.personal-form { text-align: left; }
-.personal-form .help { grid-column: 1 / -1; font-size: var(--step-small); text-align: center; text-wrap: balance; }
-.personal-form .help.err { font-weight: 600; }
 
 /* 사주판: 고리마다 감싼 div를 돌림(transform만). 칸 색은 잠기면(.on) 그 기운의 음식 색 */
 .board .ring, .board .fx { position: absolute; inset: 0; }
@@ -207,6 +227,8 @@ h1.mono { display: grid; grid-template-columns: subgrid; grid-template-rows: sub
 .figs dt { grid-row: 1; grid-column: 2; color: var(--fs); }
 .figs .chip { display: inline-block; font-size: clamp(1.6rem, 1.2rem + 1vw, 2.2rem); line-height: 1; padding: 6px 12px 8px; background: var(--cf); color: var(--co); }
 .figs .city { font-size: var(--step-lead); line-height: 1.1; }
+.figs .of { font-size: .45em; }   /* 90/100: 100은 작게 */
+.figs dd.rank { grid-row: 2; grid-column: 2; justify-self: start; font: 600 var(--step-body)/1.3 var(--text); text-align: left; }   /* 점수 줄 아래 「상위 23%」 */
 .notice { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 16px; color: var(--fi); }
 .acts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .acts .btn { min-height: 72px; justify-content: flex-start; padding-inline: 20px; }
@@ -340,7 +362,12 @@ h1.mono { display: grid; grid-template-columns: subgrid; grid-template-rows: sub
   .js [data-reveal="side"] { transform: translateX(-24px); }
   .js [data-reveal].is-in { opacity: 1; transform: none; }
   .js .rows li { transition: transform var(--t-ui) var(--ease-out); }
+  .opts[open] { animation: pop 220ms var(--ease-out); }
+  .opts[open]::backdrop { animation: dim 220ms ease; }
 }
+@keyframes pop { from { opacity: 0; transform: scale(.97); } }
+@keyframes dim { from { opacity: 0; } }
+@keyframes sheet { from { transform: translateY(100%); } }
 @keyframes rise { from { transform: translateY(105%); } }
 @keyframes fade { from { opacity: 0; transform: translateY(12px); } }
 @media (prefers-reduced-motion: reduce) {
@@ -351,7 +378,7 @@ h1.mono { display: grid; grid-template-columns: subgrid; grid-template-rows: sub
 @media (max-width: 1024px) {
   :root { --bd: min(600px, calc(100vw - 2 * var(--m)), 42svh); }
   .hero { grid-template-columns: minmax(0, 1fr) auto; row-gap: 16px;
-    grid-template-rows: none; grid-template-areas: "nav nav" "w1 w1" "board board" "w2 w2" "sub sub" "go go" "teaser teaser"; align-content: start; }
+    grid-template-rows: none; grid-template-areas: "nav nav" "w1 w1" "board board" "w2 w2" "sub sub" "go go"; align-content: start; }
   h1.mono { grid-row: 2 / 5; }   /* 밥(왼쪽 위) → 판 → 사주(오른쪽 아래) 엇갈림은 그대로, 그 아래 가운데 덩어리 */
   .mono .w { grid-area: w1; } .mono .w ~ .w { grid-area: w2; align-self: start; margin-top: -.12em; }
   .sub { margin-top: 0; }
@@ -365,6 +392,8 @@ h1.mono { display: grid; grid-template-columns: subgrid; grid-template-rows: sub
   .figs > div { grid-template-columns: minmax(0, 1fr); row-gap: 4px; justify-items: center; }
   .figs dd, .figs dt { grid-column: 1; justify-self: center; text-align: center; overflow-wrap: anywhere; }
   .figs dt { grid-row: 2; }
+  .figs dd.rank { grid-row: 2; grid-column: 1; justify-self: center; text-align: center; }   /* 값 → 상위 % → 이름 */
+  .figs div:has(> .rank) > dt { grid-row: 3; }
   .acts .btn { justify-content: center; }
   .aff { justify-items: center; }
   .rgrid { gap: 72px 48px; }
@@ -389,7 +418,7 @@ h1.mono { display: grid; grid-template-columns: subgrid; grid-template-rows: sub
 @media (max-width: 700px) {
   :root { --bd: calc(100vw - 2 * var(--m)); --sec: 88px; }
   .hero { min-height: 0; grid-template-columns: minmax(0, 1fr); row-gap: 14px; padding-bottom: 24px;
-    grid-template-areas: "nav" "w1" "w2" "sub" "teaser" "go" "board"; }
+    grid-template-areas: "nav" "w1" "w2" "sub" "go" "board"; }
   h1.mono { grid-row: 2 / 4; }
   /* 한 축: 판·사진이 가운데라 제목·짧은 글(3줄 이하)·버튼·숫자·표 덩어리도 가운데. 긴 글(답·단계 문단·메모)과 목록 안 줄은 왼쪽 끝을 지킴 */
   .top { justify-self: stretch; justify-content: center; gap: 0 16px; }
@@ -399,14 +428,13 @@ h1.mono { display: grid; grid-template-columns: subgrid; grid-template-rows: sub
   .mono .w ~ .w { align-self: auto; margin-top: -.1em; }
   .sub { max-width: none; margin-top: 0; line-height: 1.4; }
   .teaser { justify-self: stretch; max-width: none; }
-  .first { justify-self: stretch; }
-  .first-body { padding: 16px 16px 20px; }
   .go { justify-items: stretch; }
   .go .row { display: flex; flex-wrap: wrap; justify-content: center; }
   .go .btn.primary { width: 100%; }
   .hint { margin-inline: auto; }
-  .personal-form { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
-  .personal-form .btn { grid-column: 1 / -1; }
+  .opts { width: 100%; max-height: 92svh; margin: auto 0 0; }   /* 아래 시트 */
+  .opts form { padding: 12px var(--m) calc(20px + env(safe-area-inset-bottom)); gap: 24px; }
+  .oacts .btn.ink { flex: 1; }
   .board { margin-top: 8px; }
   .rside { gap: 32px; padding: 40px var(--m) 48px; }
   .acts { grid-template-columns: minmax(0, 1fr); }
@@ -447,9 +475,14 @@ h1.mono { display: grid; grid-template-columns: subgrid; grid-template-rows: sub
   .credits { grid-column: 1 / -1; grid-template-columns: minmax(0, 1fr); }
   .credits > * { text-wrap: balance; }
 }
+@media (max-width: 700px) and (prefers-reduced-motion: no-preference) { .opts[open] { animation: sheet 320ms var(--ease-expo); } }
 @media print { .board, .fvid, .snack { display: none; } }
 </style>
 <style>
+/* 메인 첫 화면엔 없어진 teaser 줄(상생 한 줄)을 오행 페이지에만 다시 둠 */
+.hero { grid-template-rows: auto minmax(0, 1fr) auto auto auto; grid-template-areas: "nav nav nav" "w1 board w2" "sub sub sub" "go go go" "teaser teaser teaser"; }
+@media (max-width: 1024px) { .hero { grid-template-rows: none; grid-template-areas: "nav nav" "w1 w1" "board board" "w2 w2" "sub sub" "go go" "teaser teaser"; } }
+@media (max-width: 700px) { .hero { grid-template-areas: "nav" "w1" "w2" "sub" "teaser" "go" "board"; } }
 .mono .w { font-size: var(--fit-el); }
 :root { --fit-el: min(calc((100vw - 2 * var(--m) - var(--bd)) / 4.6), calc(var(--bd) * .36)); }
 @media (max-width: 1024px) { :root { --fit-el: min(30vw, 12rem); } }
@@ -486,7 +519,7 @@ h1.mono { display: grid; grid-template-columns: subgrid; grid-template-rows: sub
 </head>
 <body>
 <header class="hero" id="top">
-  <nav class="top" aria-label="주 메뉴"><a href="./">메뉴 뽑기</a><a href="./#how">어떻게 뽑나</a><a href="./#menu">메뉴판</a><a href="./#faq">묻고 답하기</a></nav>
+  <nav class="top" aria-label="주 메뉴"><a href="./" lang="en">Draw</a><a href="./#how" lang="en">How it works</a><a href="./#menu" lang="en">Menu</a><a href="./#faq" lang="en">FAQ</a></nav>
   <h1 class="mono"><span class="w"><span class="in">불</span></span> <span class="sr">(화) 오행</span> <span class="w"><span class="in">음식</span></span></h1>
   <figure class="board" aria-hidden="true"><div class="ring" data-ring="cycle"><svg class="rc" viewBox="-500 -500 1000 1000" aria-hidden="true" focusable="false"><path class="rim" d="M0 -484A484 484 0 1 1 0 484A484 484 0 1 1 0 -484ZM0 -432A432 432 0 1 0 0 432A432 432 0 1 0 0 -432Z" fill-rule="evenodd"/><rect class="t" data-i="0" x="-5" y="-478" width="10" height="40" transform="rotate(0)"/><rect class="t" data-i="1" x="-5" y="-472" width="10" height="28" transform="rotate(6)"/><rect class="t" data-i="2" x="-5" y="-472" width="10" height="28" transform="rotate(12)"/><rect class="t" data-i="3" x="-5" y="-472" width="10" height="28" transform="rotate(18)"/><rect class="t" data-i="4" x="-5" y="-472" width="10" height="28" transform="rotate(24)"/><rect class="t" data-i="5" x="-5" y="-472" width="10" height="28" transform="rotate(30)"/><rect class="t" data-i="6" x="-5" y="-472" width="10" height="28" transform="rotate(36)"/><rect class="t" data-i="7" x="-5" y="-472" width="10" height="28" transform="rotate(42)"/><rect class="t" data-i="8" x="-5" y="-472" width="10" height="28" transform="rotate(48)"/><rect class="t" data-i="9" x="-5" y="-472" width="10" height="28" transform="rotate(54)"/><rect class="t" data-i="10" x="-5" y="-478" width="10" height="40" transform="rotate(60)"/><rect class="t" data-i="11" x="-5" y="-472" width="10" height="28" transform="rotate(66)"/><rect class="t" data-i="12" x="-5" y="-472" width="10" height="28" transform="rotate(72)"/><rect class="t" data-i="13" x="-5" y="-472" width="10" height="28" transform="rotate(78)"/><rect class="t" data-i="14" x="-5" y="-472" width="10" height="28" transform="rotate(84)"/><rect class="t" data-i="15" x="-5" y="-472" width="10" height="28" transform="rotate(90)"/><rect class="t" data-i="16" x="-5" y="-472" width="10" height="28" transform="rotate(96)"/><rect class="t" data-i="17" x="-5" y="-472" width="10" height="28" transform="rotate(102)"/><rect class="t" data-i="18" x="-5" y="-472" width="10" height="28" transform="rotate(108)"/><rect class="t" data-i="19" x="-5" y="-472" width="10" height="28" transform="rotate(114)"/><rect class="t" data-i="20" x="-5" y="-478" width="10" height="40" transform="rotate(120)"/><rect class="t" data-i="21" x="-5" y="-472" width="10" height="28" transform="rotate(126)"/><rect class="t" data-i="22" x="-5" y="-472" width="10" height="28" transform="rotate(132)"/><rect class="t" data-i="23" x="-5" y="-472" width="10" height="28" transform="rotate(138)"/><rect class="t" data-i="24" x="-5" y="-472" width="10" height="28" transform="rotate(144)"/><rect class="t" data-i="25" x="-5" y="-472" width="10" height="28" transform="rotate(150)"/><rect class="t" data-i="26" x="-5" y="-472" width="10" height="28" transform="rotate(156)"/><rect class="t" data-i="27" x="-5" y="-472" width="10" height="28" transform="rotate(162)"/><rect class="t" data-i="28" x="-5" y="-472" width="10" height="28" transform="rotate(168)"/><rect class="t" data-i="29" x="-5" y="-472" width="10" height="28" transform="rotate(174)"/><rect class="t" data-i="30" x="-5" y="-478" width="10" height="40" transform="rotate(180)"/><rect class="t" data-i="31" x="-5" y="-472" width="10" height="28" transform="rotate(186)"/><rect class="t" data-i="32" x="-5" y="-472" width="10" height="28" transform="rotate(192)"/><rect class="t" data-i="33" x="-5" y="-472" width="10" height="28" transform="rotate(198)"/><rect class="t" data-i="34" x="-5" y="-472" width="10" height="28" transform="rotate(204)"/><rect class="t" data-i="35" x="-5" y="-472" width="10" height="28" transform="rotate(210)"/><rect class="t" data-i="36" x="-5" y="-472" width="10" height="28" transform="rotate(216)"/><rect class="t" data-i="37" x="-5" y="-472" width="10" height="28" transform="rotate(222)"/><rect class="t" data-i="38" x="-5" y="-472" width="10" height="28" transform="rotate(228)"/><rect class="t" data-i="39" x="-5" y="-472" width="10" height="28" transform="rotate(234)"/><rect class="t" data-i="40" x="-5" y="-478" width="10" height="40" transform="rotate(240)"/><rect class="t" data-i="41" x="-5" y="-472" width="10" height="28" transform="rotate(246)"/><rect class="t" data-i="42" x="-5" y="-472" width="10" height="28" transform="rotate(252)"/><rect class="t" data-i="43" x="-5" y="-472" width="10" height="28" transform="rotate(258)"/><rect class="t" data-i="44" x="-5" y="-472" width="10" height="28" transform="rotate(264)"/><rect class="t" data-i="45" x="-5" y="-472" width="10" height="28" transform="rotate(270)"/><rect class="t" data-i="46" x="-5" y="-472" width="10" height="28" transform="rotate(276)"/><rect class="t" data-i="47" x="-5" y="-472" width="10" height="28" transform="rotate(282)"/><rect class="t" data-i="48" x="-5" y="-472" width="10" height="28" transform="rotate(288)"/><rect class="t" data-i="49" x="-5" y="-472" width="10" height="28" transform="rotate(294)"/><rect class="t" data-i="50" x="-5" y="-478" width="10" height="40" transform="rotate(300)"/><rect class="t" data-i="51" x="-5" y="-472" width="10" height="28" transform="rotate(306)"/><rect class="t" data-i="52" x="-5" y="-472" width="10" height="28" transform="rotate(312)"/><rect class="t" data-i="53" x="-5" y="-472" width="10" height="28" transform="rotate(318)"/><rect class="t" data-i="54" x="-5" y="-472" width="10" height="28" transform="rotate(324)"/><rect class="t" data-i="55" x="-5" y="-472" width="10" height="28" transform="rotate(330)"/><rect class="t" data-i="56" x="-5" y="-472" width="10" height="28" transform="rotate(336)"/><rect class="t" data-i="57" x="-5" y="-472" width="10" height="28" transform="rotate(342)"/><rect class="t" data-i="58" x="-5" y="-472" width="10" height="28" transform="rotate(348)"/><rect class="t" data-i="59" x="-5" y="-472" width="10" height="28" transform="rotate(354)"/></svg></div><div class="ring" data-ring="branch"><svg class="rb" viewBox="-500 -500 1000 1000" aria-hidden="true" focusable="false"><g class="c c0 e4" data-i="0"><path d="M-110.3 -411.5A426 426 0 0 1 110.3 -411.5L82.3 -307.2A318 318 0 0 0 -82.3 -307.2Z"/><g transform="rotate(0)"><text y="-390" font-size="64">자</text><text y="-336" font-size="34">쥐</text></g></g><g class="c c1 e2" data-i="1"><path d="M110.3 -411.5A426 426 0 0 1 301.2 -301.2L224.9 -224.9A318 318 0 0 0 82.3 -307.2Z"/><g transform="rotate(30)"><text y="-390" font-size="64">축</text><text y="-336" font-size="34">소</text></g></g><g class="c c0 e0" data-i="2"><path d="M301.2 -301.2A426 426 0 0 1 411.5 -110.3L307.2 -82.3A318 318 0 0 0 224.9 -224.9Z"/><g transform="rotate(60)"><text y="-390" font-size="64">인</text><text y="-336" font-size="34">범</text></g></g><g class="c c1 e0" data-i="3"><path d="M411.5 -110.3A426 426 0 0 1 411.5 110.3L307.2 82.3A318 318 0 0 0 307.2 -82.3Z"/><g transform="rotate(90)"><text y="-390" font-size="64">묘</text><text y="-336" font-size="34">토끼</text></g></g><g class="c c0 e2" data-i="4"><path d="M411.5 110.3A426 426 0 0 1 301.2 301.2L224.9 224.9A318 318 0 0 0 307.2 82.3Z"/><g transform="rotate(120)"><text y="-390" font-size="64">진</text><text y="-336" font-size="34">용</text></g></g><g class="c c1 e1 mine" data-i="5"><path d="M301.2 301.2A426 426 0 0 1 110.3 411.5L82.3 307.2A318 318 0 0 0 224.9 224.9Z"/><g transform="rotate(150)"><text y="-390" font-size="64">사</text><text y="-336" font-size="34">뱀</text></g></g><g class="c c0 e1 mine" data-i="6"><path d="M110.3 411.5A426 426 0 0 1 -110.3 411.5L-82.3 307.2A318 318 0 0 0 82.3 307.2Z"/><g transform="rotate(180)"><text y="-390" font-size="64">오</text><text y="-336" font-size="34">말</text></g></g><g class="c c1 e2" data-i="7"><path d="M-110.3 411.5A426 426 0 0 1 -301.2 301.2L-224.9 224.9A318 318 0 0 0 -82.3 307.2Z"/><g transform="rotate(210)"><text y="-390" font-size="64">미</text><text y="-336" font-size="34">양</text></g></g><g class="c c0 e3" data-i="8"><path d="M-301.2 301.2A426 426 0 0 1 -411.5 110.3L-307.2 82.3A318 318 0 0 0 -224.9 224.9Z"/><g transform="rotate(240)"><text y="-390" font-size="64">신</text><text y="-336" font-size="34">원숭이</text></g></g><g class="c c1 e3" data-i="9"><path d="M-411.5 110.3A426 426 0 0 1 -411.5 -110.3L-307.2 -82.3A318 318 0 0 0 -307.2 82.3Z"/><g transform="rotate(270)"><text y="-390" font-size="64">유</text><text y="-336" font-size="34">닭</text></g></g><g class="c c0 e2" data-i="10"><path d="M-411.5 -110.3A426 426 0 0 1 -301.2 -301.2L-224.9 -224.9A318 318 0 0 0 -307.2 -82.3Z"/><g transform="rotate(300)"><text y="-390" font-size="64">술</text><text y="-336" font-size="34">개</text></g></g><g class="c c1 e4" data-i="11"><path d="M-301.2 -301.2A426 426 0 0 1 -110.3 -411.5L-82.3 -307.2A318 318 0 0 0 -224.9 -224.9Z"/><g transform="rotate(330)"><text y="-390" font-size="64">해</text><text y="-336" font-size="34">돼지</text></g></g></svg></div><div class="ring" data-ring="stem"><svg class="rs" viewBox="-500 -500 1000 1000" aria-hidden="true" focusable="false"><g class="c c0 e0" data-i="0"><path d="M-96.4 -296.7A312 312 0 0 1 96.4 -296.7L64.3 -197.8A208 208 0 0 0 -64.3 -197.8Z"/><g transform="rotate(0)"><text y="-258" font-size="64">갑</text></g></g><g class="c c1 e0" data-i="1"><path d="M96.4 -296.7A312 312 0 0 1 252.4 -183.4L168.3 -122.3A208 208 0 0 0 64.3 -197.8Z"/><g transform="rotate(36)"><text y="-258" font-size="64">을</text></g></g><g class="c c0 e1 mine" data-i="2"><path d="M252.4 -183.4A312 312 0 0 1 312 0L208 0A208 208 0 0 0 168.3 -122.3Z"/><g transform="rotate(72)"><text y="-258" font-size="64">병</text></g></g><g class="c c1 e1 mine" data-i="3"><path d="M312 0A312 312 0 0 1 252.4 183.4L168.3 122.3A208 208 0 0 0 208 0Z"/><g transform="rotate(108)"><text y="-258" font-size="64">정</text></g></g><g class="c c0 e2" data-i="4"><path d="M252.4 183.4A312 312 0 0 1 96.4 296.7L64.3 197.8A208 208 0 0 0 168.3 122.3Z"/><g transform="rotate(144)"><text y="-258" font-size="64">무</text></g></g><g class="c c1 e2" data-i="5"><path d="M96.4 296.7A312 312 0 0 1 -96.4 296.7L-64.3 197.8A208 208 0 0 0 64.3 197.8Z"/><g transform="rotate(180)"><text y="-258" font-size="64">기</text></g></g><g class="c c0 e3" data-i="6"><path d="M-96.4 296.7A312 312 0 0 1 -252.4 183.4L-168.3 122.3A208 208 0 0 0 -64.3 197.8Z"/><g transform="rotate(216)"><text y="-258" font-size="64">경</text></g></g><g class="c c1 e3" data-i="7"><path d="M-252.4 183.4A312 312 0 0 1 -312 0L-208 0A208 208 0 0 0 -168.3 122.3Z"/><g transform="rotate(252)"><text y="-258" font-size="64">신</text></g></g><g class="c c0 e4" data-i="8"><path d="M-312 0A312 312 0 0 1 -252.4 -183.4L-168.3 -122.3A208 208 0 0 0 -208 0Z"/><g transform="rotate(288)"><text y="-258" font-size="64">임</text></g></g><g class="c c1 e4" data-i="9"><path d="M-252.4 -183.4A312 312 0 0 1 -96.4 -296.7L-64.3 -197.8A208 208 0 0 0 -168.3 -122.3Z"/><g transform="rotate(324)"><text y="-258" font-size="64">계</text></g></g></svg></div><div class="ring" data-ring="el" style="transform:rotate(-72deg)"><svg class="re" viewBox="-500 -500 1000 1000" aria-hidden="true" focusable="false"><g class="c c0 e0 dim" data-i="0"><path d="M-118.7 -163.4A202 202 0 0 1 118.7 -163.4L72.9 -100.3A124 124 0 0 0 -72.9 -100.3Z"/><g transform="rotate(0)"><text y="-161" font-size="54">나무</text></g></g><g class="c c1 e1 on" data-i="1"><path d="M118.7 -163.4A202 202 0 0 1 192.1 62.4L117.9 38.3A124 124 0 0 0 72.9 -100.3Z"/><g transform="rotate(72)"><text y="-161" font-size="54">불</text></g></g><g class="c c0 e2 dim" data-i="2"><path d="M192.1 62.4A202 202 0 0 1 0 202L0 124A124 124 0 0 0 117.9 38.3Z"/><g transform="rotate(144)"><text y="-161" font-size="54">흙</text></g></g><g class="c c1 e3 dim" data-i="3"><path d="M0 202A202 202 0 0 1 -192.1 62.4L-117.9 38.3A124 124 0 0 0 0 124Z"/><g transform="rotate(216)"><text y="-161" font-size="54">쇠</text></g></g><g class="c c0 e4 dim" data-i="4"><path d="M-192.1 62.4A202 202 0 0 1 -118.7 -163.4L-72.9 -100.3A124 124 0 0 0 -117.9 38.3Z"/><g transform="rotate(288)"><text y="-161" font-size="54">물</text></g></g></svg></div><svg class="fx" viewBox="-500 -500 1000 1000" aria-hidden="true" focusable="false"><circle class="bowl" r="118"/><circle class="rice" r="90"/><path class="pin" d="M-26 -500L26 -500L0 -440Z"/></svg><div class="dish" id="bowl-dish" aria-hidden="true"><img alt="" decoding="async"><p class="dname"></p></div></figure>
   <p class="sub">오늘 불 기운이 가장 적게 나오면, 밥사주는 붉은 양념이나 불맛이 나는 메뉴를 뽑아요.</p>
@@ -540,7 +573,7 @@ h1.mono { display: grid; grid-template-columns: subgrid; grid-template-rows: sub
   <aside class="ad" id="ad-board" hidden aria-label="광고"><p class="ad-label">광고</p></aside>
 </main>
 <footer class="close" style="margin-top:var(--sec)">
-  <nav class="fcol" aria-label="밥사주"><p class="fh">밥사주</p><ul><li><a href="./">메뉴 뽑기</a></li><li><a href="./#how">어떻게 뽑나</a></li><li><a href="./#menu">메뉴판</a></li><li><a href="./#faq">묻고 답하기</a></li></ul></nav>
+  <nav class="fcol" aria-label="밥사주"><p class="fh">밥사주</p><ul><li><a href="./" lang="en">Draw</a></li><li><a href="./#how" lang="en">How it works</a></li><li><a href="./#menu" lang="en">Menu</a></li><li><a href="./#faq" lang="en">FAQ</a></li></ul></nav>
   <div class="fcol"><p class="fh">문의</p><p><a href="mailto:startblack7@naver.com">startblack7@naver.com</a></p></div>
   <div class="fcol"><p>밥사주는 재미로 보는 사이트예요. 건강이나 운세를 조언하지 않아요.</p><p><a href="../privacy.html">개인정보처리방침</a></p></div>
   <figure class="fvid">
