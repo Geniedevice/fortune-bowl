@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>금 오행 음식: 금 기운이 모자란 날의 저녁 메뉴 | 밥사주</title>
-<meta name="description" content="금 기운에 짝인 하얀색·알싸한 맛 음식과 나라별 저녁 메뉴. 하얀 국물과 마늘 향으로 부족한 오행을 채워 보세요.">
+<title>금 오행 음식: 쇠 기운이 적은 날의 저녁 메뉴 | 밥사주</title>
+<meta name="description" content="쇠 기운(금)에 짝인 하얀색·알싸한 맛 음식과 나라별 저녁 메뉴. 하얀 국물과 마늘 향으로 모자란 기운을 채워 보세요.">
 <meta property="og:type" content="article">
-<meta property="og:title" content="금 오행 음식: 금 기운이 모자란 날의 저녁 메뉴 | 밥사주">
-<meta property="og:description" content="금 기운에 짝인 하얀색·알싸한 맛 음식과 나라별 저녁 메뉴. 하얀 국물과 마늘 향으로 부족한 오행을 채워 보세요.">
+<meta property="og:title" content="금 오행 음식: 쇠 기운이 적은 날의 저녁 메뉴 | 밥사주">
+<meta property="og:description" content="쇠 기운(금)에 짝인 하얀색·알싸한 맛 음식과 나라별 저녁 메뉴. 하얀 국물과 마늘 향으로 모자란 기운을 채워 보세요.">
 <meta property="og:image" content="https://geniedevice.github.io/fortune-bowl/og.png">
 <meta name="theme-color" content="#a6b3bc">
 <link rel="canonical" href="https://geniedevice.github.io/fortune-bowl/ko/metal.html">
@@ -107,7 +107,7 @@ a { color: inherit; text-underline-offset: .2em; text-decoration-thickness: .07e
 .lang summary { display: inline-flex; align-items: center; gap: 12px; min-height: 44px; padding: 8px 14px; background: var(--paper); cursor: pointer; list-style: none; }
 .lang summary::-webkit-details-marker { display: none; }
 .lang summary::after { content: ""; width: 8px; height: 8px; border: solid currentColor; border-width: 0 2px 2px 0; transform: translateY(-30%) rotate(45deg); }
-@media (hover: hover) and (pointer: fine) { .lang summary:hover, .personal summary:hover, .qs summary:hover { text-decoration: underline; text-decoration-thickness: 2px; } }
+@media (hover: hover) and (pointer: fine) { .lang summary:hover, .personal summary:hover, .first summary:hover, .qs summary:hover { text-decoration: underline; text-decoration-thickness: 2px; } }
 .lang ul { position: absolute; right: 0; top: calc(100% + 4px); z-index: 5; min-width: 12rem; padding: 6px 0; background: var(--paper); }
 .lang[open] ul { box-shadow: 0 8px 24px rgba(0, 0, 0, .2); /* taste-skill-ignore: 열린 메뉴만 떠 있음 */ }
 .lang a { display: flex; align-items: center; min-height: 44px; padding: 0 16px; text-decoration: none; }
@@ -124,14 +124,18 @@ h1.mono { display: grid; grid-template-columns: subgrid; grid-template-rows: sub
 .sub { grid-area: sub; align-self: end; max-width: 34em; font-size: var(--step-lead); line-height: 1.35; }
 .teaser { grid-area: teaser; align-self: end; justify-self: end; max-width: 17em; font-size: var(--step-lead); line-height: 1.3; text-align: right; }
 .teaser b { font-weight: 600; }
+.teaser { display: grid; gap: 4px; justify-items: end; }
+.first summary { font-size: var(--step-body); }
+.first:not([open]) > .first-body { display: none; }   /* 닫힌 칸 글은 배치에서도 뺌(검사기가 숨은 글을 재지 않게) */
+.first-body { display: grid; gap: 8px; max-width: 26em; padding: 4px 0 8px; font-size: var(--step-body); line-height: 1.45; text-align: left; }
 .go { grid-area: go; display: grid; justify-items: start; gap: 12px; }
 .go .row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px; }
 .hint { min-height: 1.5em; max-width: 34em; font-size: var(--step-small); }
 .friend { font-weight: 600; }
-.personal summary { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; cursor: pointer; list-style: none; text-decoration: underline; text-underline-offset: .22em; text-decoration-thickness: .07em; }
-.personal summary::-webkit-details-marker { display: none; }
-.personal summary::after { content: ""; width: 8px; height: 8px; border: solid currentColor; border-width: 0 2px 2px 0; transform: translateY(-25%) rotate(45deg); transition: transform var(--t-ui) var(--ease-out); }
-.personal[open] summary::after { transform: translateY(20%) rotate(-135deg); }
+.personal summary, .first summary { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; cursor: pointer; list-style: none; text-decoration: underline; text-underline-offset: .22em; text-decoration-thickness: .07em; }
+.personal summary::-webkit-details-marker, .first summary::-webkit-details-marker { display: none; }
+.personal summary::after, .first summary::after { content: ""; width: 8px; height: 8px; border: solid currentColor; border-width: 0 2px 2px 0; transform: translateY(-25%) rotate(45deg); transition: transform var(--t-ui) var(--ease-out); }
+.personal[open] summary::after, .first[open] summary::after { transform: translateY(20%) rotate(-135deg); }
 .personal-form { display: grid; grid-template-columns: minmax(0, 13rem) minmax(0, 11rem) auto; gap: 12px; align-items: end; padding-top: 8px; }
 .field { display: grid; gap: 4px; }
 .field label { font-size: var(--step-small); }
@@ -207,7 +211,10 @@ h1.mono { display: grid; grid-template-columns: subgrid; grid-template-rows: sub
 
 /* ── 풀이 (stats 「Quiet figure lines」를 2×2로): 원국표 · 오행 개수 · 행운 · 이번 주 ── */
 .reading { padding: var(--sec) var(--pad) 0; }
-.reading > h2 { margin-bottom: 56px; }
+.reading > h2 { margin-bottom: 16px; }
+.rlead { max-width: 36em; margin-bottom: 56px; color: var(--muted); }
+.rdh { display: grid; gap: 6px; }
+.rdh p { max-width: 32em; color: var(--muted); }
 .rgrid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 88px clamp(32px, 6vw, 96px); }
 .rd { display: grid; gap: 24px; align-content: start; }
 .pillars { justify-self: start; border-collapse: separate; border-spacing: 8px 8px; margin: -8px; }
@@ -338,7 +345,7 @@ h1.mono { display: grid; grid-template-columns: subgrid; grid-template-rows: sub
     grid-template-areas: "nav nav" "w1 w1" "board board" "sub w2" "go w2" "teaser teaser"; align-content: start; }
   h1.mono { grid-row: 2 / 6; }
   .mono .w { grid-area: w1; } .mono .w ~ .w { grid-area: w2; align-self: start; }
-  .teaser { justify-self: start; text-align: left; max-width: 34em; }
+  .teaser { justify-self: start; justify-items: start; text-align: left; max-width: 34em; }
   .result { grid-template-columns: minmax(0, 1fr); min-height: 0; }
   .plate { display: none; }
   .rside { padding: 56px var(--m); }
@@ -381,7 +388,7 @@ h1.mono { display: grid; grid-template-columns: subgrid; grid-template-rows: sub
   .acts { grid-template-columns: minmax(0, 1fr); }
   .acts .btn { min-height: 60px; }
   .rgrid { grid-template-columns: minmax(0, 1fr); gap: 64px; }
-  .reading > h2 { margin-bottom: 40px; }
+  .rlead { margin-bottom: 40px; }
   .dist li { grid-template-columns: 4.5rem minmax(0, 1fr) 6.5rem; column-gap: 12px; }
   .how { display: block; }
   .steps { gap: 56px; }
@@ -440,8 +447,8 @@ h1.mono { display: grid; grid-template-columns: subgrid; grid-template-rows: sub
   <nav class="top" aria-label="주 메뉴"><a href="./">저녁 뽑기</a><a href="./#how">어떻게 뽑나</a><a href="./#menu">메뉴판</a><a href="./#faq">묻고 답하기</a></nav>
   <h1 class="mono"><span class="w"><span class="in">쇠</span></span> <span class="sr">(금) 오행</span> <span class="w"><span class="in">음식</span></span></h1>
   <figure class="board" aria-hidden="true"><div class="ring" data-ring="cycle"><svg class="rc" viewBox="-500 -500 1000 1000" aria-hidden="true" focusable="false"><path class="rim" d="M0 -484A484 484 0 1 1 0 484A484 484 0 1 1 0 -484ZM0 -432A432 432 0 1 0 0 432A432 432 0 1 0 0 -432Z" fill-rule="evenodd"/><rect class="t" data-i="0" x="-5" y="-478" width="10" height="40" transform="rotate(0)"/><rect class="t" data-i="1" x="-5" y="-472" width="10" height="28" transform="rotate(6)"/><rect class="t" data-i="2" x="-5" y="-472" width="10" height="28" transform="rotate(12)"/><rect class="t" data-i="3" x="-5" y="-472" width="10" height="28" transform="rotate(18)"/><rect class="t" data-i="4" x="-5" y="-472" width="10" height="28" transform="rotate(24)"/><rect class="t" data-i="5" x="-5" y="-472" width="10" height="28" transform="rotate(30)"/><rect class="t" data-i="6" x="-5" y="-472" width="10" height="28" transform="rotate(36)"/><rect class="t" data-i="7" x="-5" y="-472" width="10" height="28" transform="rotate(42)"/><rect class="t" data-i="8" x="-5" y="-472" width="10" height="28" transform="rotate(48)"/><rect class="t" data-i="9" x="-5" y="-472" width="10" height="28" transform="rotate(54)"/><rect class="t" data-i="10" x="-5" y="-478" width="10" height="40" transform="rotate(60)"/><rect class="t" data-i="11" x="-5" y="-472" width="10" height="28" transform="rotate(66)"/><rect class="t" data-i="12" x="-5" y="-472" width="10" height="28" transform="rotate(72)"/><rect class="t" data-i="13" x="-5" y="-472" width="10" height="28" transform="rotate(78)"/><rect class="t" data-i="14" x="-5" y="-472" width="10" height="28" transform="rotate(84)"/><rect class="t" data-i="15" x="-5" y="-472" width="10" height="28" transform="rotate(90)"/><rect class="t" data-i="16" x="-5" y="-472" width="10" height="28" transform="rotate(96)"/><rect class="t" data-i="17" x="-5" y="-472" width="10" height="28" transform="rotate(102)"/><rect class="t" data-i="18" x="-5" y="-472" width="10" height="28" transform="rotate(108)"/><rect class="t" data-i="19" x="-5" y="-472" width="10" height="28" transform="rotate(114)"/><rect class="t" data-i="20" x="-5" y="-478" width="10" height="40" transform="rotate(120)"/><rect class="t" data-i="21" x="-5" y="-472" width="10" height="28" transform="rotate(126)"/><rect class="t" data-i="22" x="-5" y="-472" width="10" height="28" transform="rotate(132)"/><rect class="t" data-i="23" x="-5" y="-472" width="10" height="28" transform="rotate(138)"/><rect class="t" data-i="24" x="-5" y="-472" width="10" height="28" transform="rotate(144)"/><rect class="t" data-i="25" x="-5" y="-472" width="10" height="28" transform="rotate(150)"/><rect class="t" data-i="26" x="-5" y="-472" width="10" height="28" transform="rotate(156)"/><rect class="t" data-i="27" x="-5" y="-472" width="10" height="28" transform="rotate(162)"/><rect class="t" data-i="28" x="-5" y="-472" width="10" height="28" transform="rotate(168)"/><rect class="t" data-i="29" x="-5" y="-472" width="10" height="28" transform="rotate(174)"/><rect class="t" data-i="30" x="-5" y="-478" width="10" height="40" transform="rotate(180)"/><rect class="t" data-i="31" x="-5" y="-472" width="10" height="28" transform="rotate(186)"/><rect class="t" data-i="32" x="-5" y="-472" width="10" height="28" transform="rotate(192)"/><rect class="t" data-i="33" x="-5" y="-472" width="10" height="28" transform="rotate(198)"/><rect class="t" data-i="34" x="-5" y="-472" width="10" height="28" transform="rotate(204)"/><rect class="t" data-i="35" x="-5" y="-472" width="10" height="28" transform="rotate(210)"/><rect class="t" data-i="36" x="-5" y="-472" width="10" height="28" transform="rotate(216)"/><rect class="t" data-i="37" x="-5" y="-472" width="10" height="28" transform="rotate(222)"/><rect class="t" data-i="38" x="-5" y="-472" width="10" height="28" transform="rotate(228)"/><rect class="t" data-i="39" x="-5" y="-472" width="10" height="28" transform="rotate(234)"/><rect class="t" data-i="40" x="-5" y="-478" width="10" height="40" transform="rotate(240)"/><rect class="t" data-i="41" x="-5" y="-472" width="10" height="28" transform="rotate(246)"/><rect class="t" data-i="42" x="-5" y="-472" width="10" height="28" transform="rotate(252)"/><rect class="t" data-i="43" x="-5" y="-472" width="10" height="28" transform="rotate(258)"/><rect class="t" data-i="44" x="-5" y="-472" width="10" height="28" transform="rotate(264)"/><rect class="t" data-i="45" x="-5" y="-472" width="10" height="28" transform="rotate(270)"/><rect class="t" data-i="46" x="-5" y="-472" width="10" height="28" transform="rotate(276)"/><rect class="t" data-i="47" x="-5" y="-472" width="10" height="28" transform="rotate(282)"/><rect class="t" data-i="48" x="-5" y="-472" width="10" height="28" transform="rotate(288)"/><rect class="t" data-i="49" x="-5" y="-472" width="10" height="28" transform="rotate(294)"/><rect class="t" data-i="50" x="-5" y="-478" width="10" height="40" transform="rotate(300)"/><rect class="t" data-i="51" x="-5" y="-472" width="10" height="28" transform="rotate(306)"/><rect class="t" data-i="52" x="-5" y="-472" width="10" height="28" transform="rotate(312)"/><rect class="t" data-i="53" x="-5" y="-472" width="10" height="28" transform="rotate(318)"/><rect class="t" data-i="54" x="-5" y="-472" width="10" height="28" transform="rotate(324)"/><rect class="t" data-i="55" x="-5" y="-472" width="10" height="28" transform="rotate(330)"/><rect class="t" data-i="56" x="-5" y="-472" width="10" height="28" transform="rotate(336)"/><rect class="t" data-i="57" x="-5" y="-472" width="10" height="28" transform="rotate(342)"/><rect class="t" data-i="58" x="-5" y="-472" width="10" height="28" transform="rotate(348)"/><rect class="t" data-i="59" x="-5" y="-472" width="10" height="28" transform="rotate(354)"/></svg></div><div class="ring" data-ring="branch"><svg class="rb" viewBox="-500 -500 1000 1000" aria-hidden="true" focusable="false"><g class="c c0 e4" data-i="0"><path d="M-110.3 -411.5A426 426 0 0 1 110.3 -411.5L82.3 -307.2A318 318 0 0 0 -82.3 -307.2Z"/><g transform="rotate(0)"><text y="-390" font-size="64">자</text><text y="-336" font-size="34">쥐</text></g></g><g class="c c1 e2" data-i="1"><path d="M110.3 -411.5A426 426 0 0 1 301.2 -301.2L224.9 -224.9A318 318 0 0 0 82.3 -307.2Z"/><g transform="rotate(30)"><text y="-390" font-size="64">축</text><text y="-336" font-size="34">소</text></g></g><g class="c c0 e0" data-i="2"><path d="M301.2 -301.2A426 426 0 0 1 411.5 -110.3L307.2 -82.3A318 318 0 0 0 224.9 -224.9Z"/><g transform="rotate(60)"><text y="-390" font-size="64">인</text><text y="-336" font-size="34">범</text></g></g><g class="c c1 e0" data-i="3"><path d="M411.5 -110.3A426 426 0 0 1 411.5 110.3L307.2 82.3A318 318 0 0 0 307.2 -82.3Z"/><g transform="rotate(90)"><text y="-390" font-size="64">묘</text><text y="-336" font-size="34">토끼</text></g></g><g class="c c0 e2" data-i="4"><path d="M411.5 110.3A426 426 0 0 1 301.2 301.2L224.9 224.9A318 318 0 0 0 307.2 82.3Z"/><g transform="rotate(120)"><text y="-390" font-size="64">진</text><text y="-336" font-size="34">용</text></g></g><g class="c c1 e1" data-i="5"><path d="M301.2 301.2A426 426 0 0 1 110.3 411.5L82.3 307.2A318 318 0 0 0 224.9 224.9Z"/><g transform="rotate(150)"><text y="-390" font-size="64">사</text><text y="-336" font-size="34">뱀</text></g></g><g class="c c0 e1" data-i="6"><path d="M110.3 411.5A426 426 0 0 1 -110.3 411.5L-82.3 307.2A318 318 0 0 0 82.3 307.2Z"/><g transform="rotate(180)"><text y="-390" font-size="64">오</text><text y="-336" font-size="34">말</text></g></g><g class="c c1 e2" data-i="7"><path d="M-110.3 411.5A426 426 0 0 1 -301.2 301.2L-224.9 224.9A318 318 0 0 0 -82.3 307.2Z"/><g transform="rotate(210)"><text y="-390" font-size="64">미</text><text y="-336" font-size="34">양</text></g></g><g class="c c0 e3 mine" data-i="8"><path d="M-301.2 301.2A426 426 0 0 1 -411.5 110.3L-307.2 82.3A318 318 0 0 0 -224.9 224.9Z"/><g transform="rotate(240)"><text y="-390" font-size="64">신</text><text y="-336" font-size="34">원숭이</text></g></g><g class="c c1 e3 mine" data-i="9"><path d="M-411.5 110.3A426 426 0 0 1 -411.5 -110.3L-307.2 -82.3A318 318 0 0 0 -307.2 82.3Z"/><g transform="rotate(270)"><text y="-390" font-size="64">유</text><text y="-336" font-size="34">닭</text></g></g><g class="c c0 e2" data-i="10"><path d="M-411.5 -110.3A426 426 0 0 1 -301.2 -301.2L-224.9 -224.9A318 318 0 0 0 -307.2 -82.3Z"/><g transform="rotate(300)"><text y="-390" font-size="64">술</text><text y="-336" font-size="34">개</text></g></g><g class="c c1 e4" data-i="11"><path d="M-301.2 -301.2A426 426 0 0 1 -110.3 -411.5L-82.3 -307.2A318 318 0 0 0 -224.9 -224.9Z"/><g transform="rotate(330)"><text y="-390" font-size="64">해</text><text y="-336" font-size="34">돼지</text></g></g></svg></div><div class="ring" data-ring="stem"><svg class="rs" viewBox="-500 -500 1000 1000" aria-hidden="true" focusable="false"><g class="c c0 e0" data-i="0"><path d="M-96.4 -296.7A312 312 0 0 1 96.4 -296.7L64.3 -197.8A208 208 0 0 0 -64.3 -197.8Z"/><g transform="rotate(0)"><text y="-258" font-size="64">갑</text></g></g><g class="c c1 e0" data-i="1"><path d="M96.4 -296.7A312 312 0 0 1 252.4 -183.4L168.3 -122.3A208 208 0 0 0 64.3 -197.8Z"/><g transform="rotate(36)"><text y="-258" font-size="64">을</text></g></g><g class="c c0 e1" data-i="2"><path d="M252.4 -183.4A312 312 0 0 1 312 0L208 0A208 208 0 0 0 168.3 -122.3Z"/><g transform="rotate(72)"><text y="-258" font-size="64">병</text></g></g><g class="c c1 e1" data-i="3"><path d="M312 0A312 312 0 0 1 252.4 183.4L168.3 122.3A208 208 0 0 0 208 0Z"/><g transform="rotate(108)"><text y="-258" font-size="64">정</text></g></g><g class="c c0 e2" data-i="4"><path d="M252.4 183.4A312 312 0 0 1 96.4 296.7L64.3 197.8A208 208 0 0 0 168.3 122.3Z"/><g transform="rotate(144)"><text y="-258" font-size="64">무</text></g></g><g class="c c1 e2" data-i="5"><path d="M96.4 296.7A312 312 0 0 1 -96.4 296.7L-64.3 197.8A208 208 0 0 0 64.3 197.8Z"/><g transform="rotate(180)"><text y="-258" font-size="64">기</text></g></g><g class="c c0 e3 mine" data-i="6"><path d="M-96.4 296.7A312 312 0 0 1 -252.4 183.4L-168.3 122.3A208 208 0 0 0 -64.3 197.8Z"/><g transform="rotate(216)"><text y="-258" font-size="64">경</text></g></g><g class="c c1 e3 mine" data-i="7"><path d="M-252.4 183.4A312 312 0 0 1 -312 0L-208 0A208 208 0 0 0 -168.3 122.3Z"/><g transform="rotate(252)"><text y="-258" font-size="64">신</text></g></g><g class="c c0 e4" data-i="8"><path d="M-312 0A312 312 0 0 1 -252.4 -183.4L-168.3 -122.3A208 208 0 0 0 -208 0Z"/><g transform="rotate(288)"><text y="-258" font-size="64">임</text></g></g><g class="c c1 e4" data-i="9"><path d="M-252.4 -183.4A312 312 0 0 1 -96.4 -296.7L-64.3 -197.8A208 208 0 0 0 -168.3 -122.3Z"/><g transform="rotate(324)"><text y="-258" font-size="64">계</text></g></g></svg></div><div class="ring" data-ring="el" style="transform:rotate(-216deg)"><svg class="re" viewBox="-500 -500 1000 1000" aria-hidden="true" focusable="false"><g class="c c0 e0 dim" data-i="0"><path d="M-118.7 -163.4A202 202 0 0 1 118.7 -163.4L72.9 -100.3A124 124 0 0 0 -72.9 -100.3Z"/><g transform="rotate(0)"><text y="-161" font-size="54">나무</text></g></g><g class="c c1 e1 dim" data-i="1"><path d="M118.7 -163.4A202 202 0 0 1 192.1 62.4L117.9 38.3A124 124 0 0 0 72.9 -100.3Z"/><g transform="rotate(72)"><text y="-161" font-size="54">불</text></g></g><g class="c c0 e2 dim" data-i="2"><path d="M192.1 62.4A202 202 0 0 1 0 202L0 124A124 124 0 0 0 117.9 38.3Z"/><g transform="rotate(144)"><text y="-161" font-size="54">흙</text></g></g><g class="c c1 e3 on" data-i="3"><path d="M0 202A202 202 0 0 1 -192.1 62.4L-117.9 38.3A124 124 0 0 0 0 124Z"/><g transform="rotate(216)"><text y="-161" font-size="54">쇠</text></g></g><g class="c c0 e4 dim" data-i="4"><path d="M-192.1 62.4A202 202 0 0 1 -118.7 -163.4L-72.9 -100.3A124 124 0 0 0 -117.9 38.3Z"/><g transform="rotate(288)"><text y="-161" font-size="54">물</text></g></g></svg></div><svg class="fx" viewBox="-500 -500 1000 1000" aria-hidden="true" focusable="false"><circle class="bowl" r="118"/><circle class="rice" r="90"/><path class="pin" d="M-26 -500L26 -500L0 -440Z"/></svg><div class="dish" id="bowl-dish" aria-hidden="true"><img alt="" decoding="async"><p class="dname"></p></div></figure>
-  <p class="sub">금 기운이 모자란 날, 밥사주는 하얀 국물이나 마늘처럼 알싸한 맛이 나는 저녁 메뉴를 뽑아요.</p>
-  <div class="teaser"><p><a href="earth.html">흙</a>이 쇠를 키우고, 쇠는 <a href="water.html">물</a>을 키워요. 오행에서는 이렇게 서로 키워 주는 관계를 상생이라고 불러요.</p></div>
+  <p class="sub">오늘 쇠 기운이 가장 적게 나오면, 밥사주는 하얀 국물이나 마늘처럼 알싸한 맛이 나는 저녁 메뉴를 뽑아요.</p>
+  <div class="teaser"><p><a href="earth.html">흙</a>이 쇠를 키우고, 쇠는 <a href="water.html">물</a>을 키워요. 이렇게 서로 키워 주는 사이를 상생이라고 해요.</p></div>
   <div class="go">
     <a class="btn primary" href="./">오늘 내 저녁 뽑기</a>
     <dl class="lucky-line">
@@ -453,21 +460,21 @@ h1.mono { display: grid; grid-template-columns: subgrid; grid-template-rows: sub
 <main id="main">
   <section class="eblock efield" aria-labelledby="about-h">
     <h2 data-reveal id="about-h">쇠 기운이란</h2>
-    <div class="ebody"><p class="elead" data-reveal style="--i:1">금은 단단하게 거두어들이는 쇠의 기운이에요. 계절은 가을, 방향은 서쪽이에요. 색은 하양, 맛은 매운맛이 짝인데, 고추의 매움보다 마늘·파·무처럼 알싸한 맛에 가까워요. 하도의 숫자로는 4와 9예요.</p></div>
+    <div class="ebody"><p class="elead" data-reveal style="--i:1">쇠 기운(금)은 쇠처럼 단단하게 거두어들이는 힘이에요. 가을, 서쪽, 하얀색, 매운맛과 짝을 이루는데, 여기서 매운맛은 고추보다 마늘·파·무처럼 알싸한 맛이에요. 그래서 뽀얀 국물이나 하얀 면, 마늘을 넉넉히 넣은 음식이 쇠 기운 음식이에요. 오늘 글자에 쇠 기운이 가장 적게 나오면, 밥사주는 이 기운을 채우려고 이런 음식을 저녁 메뉴로 골라요. 행운의 숫자 4와 9는 하도라는 옛 그림에서 쇠 자리에 놓인 숫자예요.</p></div>
   </section>
   <section class="eblock" id="dishes" aria-labelledby="kr-h">
     <h2 data-reveal id="kr-h">한국 저녁 메뉴 6가지</h2>
     <div class="ebody">
-      <p>한국에서 쇠 기운이 모자란 날 밥사주 판에 올라가는 메뉴예요.</p>
+      <p>한국에서 쇠 기운이 가장 적은 날 밥사주 판에 올라가는 메뉴예요.</p>
       <ul class="dishes">
         <li data-reveal><div class="disc"><img src="../assets/ox-bone-soup-seolleongtang.jpg" alt="설렁탕" width="900" height="900" loading="lazy"></div><div><h3>설렁탕</h3><p>소뼈를 오래 고아 뽀얗게 우린 국물이에요. 송송 썬 파와 소금으로 간해요.</p></div></li>
-        <li data-reveal><div class="disc"><img src="../assets/dalgi-yaksutang-baeksuk.jpg" alt="닭백숙" width="900" height="900" loading="lazy"></div><div><h3>닭백숙</h3><p>닭 한 마리를 마늘·대추와 함께 하얗게 삶은 요리예요. 마늘의 알싸함이 금 기운의 맛이에요.</p></div></li>
+        <li data-reveal><div class="disc"><img src="../assets/dalgi-yaksutang-baeksuk.jpg" alt="닭백숙" width="900" height="900" loading="lazy"></div><div><h3>닭백숙</h3><p>닭 한 마리를 마늘·대추와 함께 하얗게 삶은 요리예요. 마늘의 알싸함이 쇠 기운의 맛이에요.</p></div></li>
         <li data-reveal><div class="disc"><img src="../assets/korean-noodle-kalguksu-01.jpg" alt="칼국수" width="900" height="900" loading="lazy"></div><div><h3>칼국수</h3><p>밀가루 반죽을 칼로 썬 하얀 면을 멸치나 바지락 국물에 끓여요.</p></div></li>
         <li data-reveal><div class="disc"><img src="../assets/korean-food-bossam-02.jpg" alt="보쌈" width="900" height="900" loading="lazy"></div><div><h3>보쌈</h3><p>삶은 돼지고기를 하얗게 썰어 무김치·생마늘과 함께 싸 먹어요.</p></div></li>
         <li data-reveal><div class="disc e3" aria-hidden="true">쇠</div><div><h3>콩국수</h3><p>하얀 콩물에 국수를 말아 먹는 여름 별미예요.</p></div></li>
         <li data-reveal><div class="disc e3" aria-hidden="true">쇠</div><div><h3>쌀국수</h3><p>하얀 쌀국수에 맑은 국물, 생양파와 고수를 곁들여요.</p></div></li>
       </ul>
-      <p class="tip"><strong>고르는 요령</strong>곰탕·설렁탕·백숙처럼 뽀얀 국물이나 하얀 면을 고르고, 마늘·파·무를 넉넉히 곁들이면 금 기운이에요.</p>
+      <p class="tip"><strong>고르는 요령</strong>곰탕·설렁탕·백숙처럼 뽀얀 국물이나 하얀 면을 고르고, 마늘·파·무를 넉넉히 곁들이면 쇠 기운이에요.</p>
     </div>
   </section>
   <section class="eblock" aria-labelledby="world-h">
@@ -486,7 +493,7 @@ h1.mono { display: grid; grid-template-columns: subgrid; grid-template-rows: sub
   </section>
   <section class="eblock" aria-labelledby="others-h">
     <h2 data-reveal id="others-h">다른 기운 메뉴판</h2>
-    <div class="ebody"><p>오늘 모자란 기운은 날마다 바뀌어요.</p><ul class="others"><li><a href="wood.html"><span class="dot e0" aria-hidden="true"></span>나무, 푸르고 신 음식</a></li><li><a href="fire.html"><span class="dot e1" aria-hidden="true"></span>불, 붉고 쓴 음식</a></li><li><a href="earth.html"><span class="dot e2" aria-hidden="true"></span>흙, 노랗고 단 음식</a></li><li><a href="metal.html" aria-current="page"><span class="dot e3" aria-hidden="true"></span>쇠, 하얗고 알싸한 음식</a></li><li><a href="water.html"><span class="dot e4" aria-hidden="true"></span>물, 검고 짠 음식</a></li></ul></div>
+    <div class="ebody"><p>오늘 가장 적은 기운은 날마다 바뀌어요.</p><ul class="others"><li><a href="wood.html"><span class="dot e0" aria-hidden="true"></span>나무, 푸르고 신 음식</a></li><li><a href="fire.html"><span class="dot e1" aria-hidden="true"></span>불, 붉고 쓴 음식</a></li><li><a href="earth.html"><span class="dot e2" aria-hidden="true"></span>흙, 노랗고 단 음식</a></li><li><a href="metal.html" aria-current="page"><span class="dot e3" aria-hidden="true"></span>쇠, 하얗고 알싸한 음식</a></li><li><a href="water.html"><span class="dot e4" aria-hidden="true"></span>물, 검고 짠 음식</a></li></ul></div>
   </section>
   <aside class="ad" id="ad-board" hidden aria-label="광고"><p class="ad-label">광고</p></aside>
 </main>
