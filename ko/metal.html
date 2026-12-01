@@ -309,9 +309,10 @@ h1.mono { display: grid; grid-template-columns: subgrid; grid-template-rows: sub
 .fvid { grid-column: 10 / -1; grid-row: 1 / span 2; position: relative; margin: 0; align-self: start; }
 .fvid video { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; background: #2a2a2a; }
 .vbtn { position: absolute; left: 12px; bottom: 12px; min-height: 44px; padding: 10px 16px; font: 600 var(--step-small)/1 var(--text); background: var(--paper); color: var(--ink); border: 0; border-radius: 0; cursor: pointer; }
-.credits { grid-column: 1 / 10; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px 32px; align-content: start; font-size: var(--step-small); line-height: 1.55; color: #cfd3d5; }
+.credits { grid-column: 1 / 10; display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px 32px; align-content: start; font-size: var(--step-small); line-height: 1.55; color: #cfd3d5; }
 .credits h2 { grid-column: 1 / -1; font: 600 var(--step-body)/1.3 var(--text); color: var(--paper); }
 .credits a { color: inherit; }
+.credits p { max-width: 62ch; margin: 0; }   /* 출처는 한 줄 + credits.html 링크라 한 단 */
 .wordmark { grid-column: 1 / -1; margin-top: clamp(48px, 8vw, 120px); }
 .wordmark svg { width: 100%; height: auto; overflow: visible; }
 .wordmark text { font-family: var(--display); fill: var(--paper); }
@@ -348,9 +349,18 @@ h1.mono { display: grid; grid-template-columns: subgrid; grid-template-rows: sub
   h1.mono { grid-row: 2 / 6; }
   .mono .w { grid-area: w1; } .mono .w ~ .w { grid-area: w2; align-self: start; }
   .teaser { justify-self: start; justify-items: start; text-align: left; max-width: 34em; }
-  .result { grid-template-columns: minmax(0, 1fr); min-height: 0; }
+  .result { grid-template-columns: minmax(0, 1fr); min-height: 0; justify-items: center; }
   .plate { display: none; }
-  .rside { padding: 56px var(--m); }
+  /* 결과 요약: 사진(판 가운데 그릇) 바로 아래 같은 축·같은 폭(--bd)에 가운데로. 짧은 글(이름·이유 2~3줄·숫자·버튼)만 있어서 가운데 정렬 */
+  .rside { padding: 56px var(--m); width: 100%; max-width: max(28rem, calc(var(--bd) + 2 * var(--m))); text-align: center; }   /* 28rem: 가로로 든 폰(판이 작을 때)에도 버튼 두 칸이 들어가게 */
+  .alts, .more, .notice { justify-content: center; }
+  .rhead { justify-items: center; }
+  .why { text-wrap: balance; }
+  .figs > div { grid-template-columns: minmax(0, 1fr); row-gap: 4px; justify-items: center; }
+  .figs dd, .figs dt { grid-column: 1; justify-self: center; text-align: center; overflow-wrap: anywhere; }
+  .figs dt { grid-row: 2; }
+  .acts .btn { justify-content: center; }
+  .aff { justify-items: center; }
   .rgrid { gap: 72px 48px; }
   .pillars { border-spacing: 4px 6px; margin: -6px -4px; }
   .pillars tbody th { padding-right: 2px; }
@@ -375,37 +385,64 @@ h1.mono { display: grid; grid-template-columns: subgrid; grid-template-rows: sub
   .hero { min-height: 0; grid-template-columns: minmax(0, 1fr); row-gap: 14px; padding-bottom: 24px;
     grid-template-areas: "nav" "w1" "w2" "sub" "teaser" "go" "board"; }
   h1.mono { grid-row: 2 / 4; }
-  .top { justify-self: stretch; justify-content: space-between; gap: 0 16px; }
-  .top a { display: none; }
-  .top { justify-content: flex-end; }
+  /* 한 축: 판·사진이 가운데라 제목·짧은 글(3줄 이하)·버튼·숫자·표 덩어리도 가운데. 긴 글(답·단계 문단·메모)과 목록 안 줄은 왼쪽 끝을 지킴 */
+  .top { justify-self: stretch; justify-content: center; gap: 0 16px; }
+  .top > a { display: none; }   /* `.top a`였을 땐 언어 메뉴 안 링크까지 숨어서 폰에서 언어 목록이 비어 보였음 */
+  .lang ul { right: auto; left: 50%; translate: -50% 0; }
+  .mono .w, .mono .w ~ .w { justify-self: center; }
   .mono .w ~ .w { align-self: auto; margin-top: -.1em; }
-  .sub { font-size: var(--step-lead); line-height: 1.4; }
-  .teaser { font-size: var(--step-body); }
+  .sub { font-size: var(--step-lead); line-height: 1.4; text-align: center; text-wrap: balance; }
+  .teaser { font-size: var(--step-body); justify-self: stretch; justify-items: center; text-align: center; max-width: none; }
+  .teaser > p { text-wrap: balance; }
+  .first { justify-self: stretch; }
+  .first-body { margin: 4px auto 0; padding: 16px 16px 20px; background: var(--slate-2); }   /* 네 문단은 길어서 왼쪽, 묻고 답하기처럼 한 톤 위 면에 */
+  .go { justify-items: stretch; text-align: center; }
+  .go .row { justify-content: center; }
   .go .btn.primary { width: 100%; }
-  .personal-form { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .go .lucky-line { justify-content: center; }   /* 오행 페이지 첫 화면의 색·맛·숫자 줄(build.mjs) */
+  .hint { margin-inline: auto; }
+  .personal-form { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); text-align: left; }
   .personal-form .btn { grid-column: 1 / -1; }
+  .personal-form .help { text-align: center; text-wrap: balance; }
   .board { margin-top: 8px; }
   .rside { gap: 32px; padding: 40px var(--m) 48px; }
-  .figs > div { grid-template-columns: 6rem minmax(0, 1fr); column-gap: 16px; }
   .acts { grid-template-columns: minmax(0, 1fr); }
   .acts .btn { min-height: 60px; }
+  .reading > h2 { text-align: center; }
+  .rlead { margin-inline: auto; text-align: center; text-wrap: balance; }
   .rgrid { grid-template-columns: minmax(0, 1fr); gap: 64px; }
   .rlead { margin-bottom: 40px; }
+  .rd { justify-items: center; text-align: center; }
+  .rdh { justify-items: center; }
+  .rdh p, .chart-add, .dist-note { text-wrap: balance; }
+  .pillars { justify-self: safe center; }   /* 생일 넣은 다섯 칸이 폭을 넘으면 왼쪽(행 머리)부터 보이게 */
+  .dist { width: min(100%, 21rem); text-align: left; }
+  .lucky, .week { text-align: left; }
+  .lucky { grid-template-columns: auto auto; column-gap: 20px; }
+  .lucky > div { grid-column: 1 / -1; grid-template-columns: subgrid; }
+  .week li { grid-template-columns: 4.2rem auto auto; }
+  .rdh p.long { justify-self: stretch; text-align: left; text-wrap: pretty; }   /* 생일 넣은 원국표 설명은 4~6줄이라 왼쪽 */
   .dist li { grid-template-columns: 4.5rem minmax(0, 1fr) 6.5rem; column-gap: 12px; }
   .how { display: block; }
+  .how h2 { text-align: center; }
   .steps { gap: 56px; }
+  .ev-tiles { justify-content: center; }
+  .ev-bars { width: min(100%, 21rem); margin-inline: auto; }
   .ev-row img { height: 88px; }
   .menu { display: block; }
-  .menu h2 { font-size: var(--step-head); margin-bottom: 48px; }
-  .mphoto { position: relative; top: 0; width: 60%; margin: 0 0 40px auto; }
+  .menu h2 { font-size: var(--step-head); margin: 0 auto 48px; text-align: center; }
+  .mphoto { position: relative; top: 0; width: 60%; margin: 0 auto 40px; }
+  .mgroup h3 { justify-items: center; text-align: center; }
   .faq { display: block; }
-  .faq h2 { font-size: var(--step-head); margin-bottom: 40px; }
+  .faq h2 { font-size: var(--step-head); margin-bottom: 40px; text-align: center; }
   .qs details { margin-inline: calc(-1 * var(--m)); padding-inline: var(--m); }
   .qs summary { font-size: var(--step-lead); }
-  .close { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); min-height: 0; gap: 32px 16px; }
-  .fcol { grid-column: span 1; }
+  .close { grid-template-columns: minmax(0, 1fr); min-height: 0; gap: 32px 16px; text-align: center; }
+  .fcol { grid-column: 1 / -1; justify-items: center; }
+  .fcol ul { display: flex; flex-wrap: wrap; justify-content: center; column-gap: 20px; }
   .fvid { grid-column: 1 / -1; }
-  .credits { grid-column: 1 / -1; }
+  .credits { grid-column: 1 / -1; grid-template-columns: minmax(0, 1fr); }
+  .credits > * { text-wrap: balance; }
 }
 @media print { .board, .fvid, .snack { display: none; } }
 </style>
@@ -473,8 +510,8 @@ h1.mono { display: grid; grid-template-columns: subgrid; grid-template-rows: sub
         <li data-reveal><div class="disc"><img src="../assets/dalgi-yaksutang-baeksuk.jpg" alt="닭백숙" width="900" height="900" loading="lazy"></div><div><h3>닭백숙</h3><p>닭 한 마리를 마늘·대추와 함께 하얗게 삶은 요리예요. 마늘의 알싸함이 쇠 기운의 맛이에요.</p></div></li>
         <li data-reveal><div class="disc"><img src="../assets/korean-noodle-kalguksu-01.jpg" alt="칼국수" width="900" height="900" loading="lazy"></div><div><h3>칼국수</h3><p>밀가루 반죽을 칼로 썬 하얀 면을 멸치나 바지락 국물에 끓여요.</p></div></li>
         <li data-reveal><div class="disc"><img src="../assets/korean-food-bossam-02.jpg" alt="보쌈" width="900" height="900" loading="lazy"></div><div><h3>보쌈</h3><p>삶은 돼지고기를 하얗게 썰어 무김치·생마늘과 함께 싸 먹어요.</p></div></li>
-        <li data-reveal><div class="disc e3" aria-hidden="true">쇠</div><div><h3>콩국수</h3><p>하얀 콩물에 국수를 말아 먹는 여름 별미예요.</p></div></li>
-        <li data-reveal><div class="disc e3" aria-hidden="true">쇠</div><div><h3>쌀국수</h3><p>하얀 쌀국수에 맑은 국물, 생양파와 고수를 곁들여요.</p></div></li>
+        <li data-reveal><div class="disc"><img src="../assets/kongguksu.jpg" alt="콩국수" width="900" height="900" loading="lazy"></div><div><h3>콩국수</h3><p>하얀 콩물에 국수를 말아 먹는 여름 별미예요.</p></div></li>
+        <li data-reveal><div class="disc"><img src="../assets/ssalguksu-pho.jpg" alt="쌀국수" width="900" height="900" loading="lazy"></div><div><h3>쌀국수</h3><p>하얀 쌀국수에 맑은 국물, 생양파와 고수를 곁들여요.</p></div></li>
       </ul>
       <p class="tip"><strong>고르는 요령</strong>곰탕·설렁탕·백숙처럼 뽀얀 국물이나 하얀 면을 고르고, 마늘·파·무를 넉넉히 곁들이면 쇠 기운이에요.</p>
     </div>
@@ -509,7 +546,7 @@ h1.mono { display: grid; grid-template-columns: subgrid; grid-template-rows: sub
     </video>
     <button class="vbtn" id="vpause" type="button">영상 멈춤</button>
   </figure>
-  <section class="credits" aria-labelledby="credits-h"><h2 id="credits-h">사진</h2><p><a href="https://commons.wikimedia.org/w/index.php?curid=60532711">“Ox Bone Soup(Seolleongtang)”</a> Shene81, <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>; <a href="https://commons.wikimedia.org/w/index.php?curid=90976072">“Dalgi Yaksutang Baeksuk”</a> Trainholic, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>; <a href="https://commons.wikimedia.org/w/index.php?curid=2770799">“Korean.noodle-Kalguksu-01”</a> jslander, <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a>; <a href="https://commons.wikimedia.org/w/index.php?curid=1675563">“Korean.food-Bossam-02”</a> ayustety (a flickr user), <a href="https://creativecommons.org/licenses/by-sa/2.0/">CC BY-SA 2.0</a>; <a href="https://commons.wikimedia.org/wiki/File:Ramen_cooking_1_2020-05-18.webm">“Ramen cooking 1 2020-05-18”</a> Fastily, <a href="https://creativecommons.org/licenses/by-sa/4.0">CC BY-SA 4.0</a> (video). 크기를 줄이고 색을 보정했어요.</p></section>
+  <section class="credits" aria-labelledby="credits-h"><h2 id="credits-h">사진</h2><p><a href="https://commons.wikimedia.org/w/index.php?curid=60532711">“Ox Bone Soup(Seolleongtang)”</a> Shene81, <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>; <a href="https://commons.wikimedia.org/w/index.php?curid=90976072">“Dalgi Yaksutang Baeksuk”</a> Trainholic, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>; <a href="https://commons.wikimedia.org/w/index.php?curid=2770799">“Korean.noodle-Kalguksu-01”</a> jslander, <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a>; <a href="https://commons.wikimedia.org/w/index.php?curid=1675563">“Korean.food-Bossam-02”</a> ayustety (a flickr user), <a href="https://creativecommons.org/licenses/by-sa/2.0/">CC BY-SA 2.0</a>; <a href="https://commons.wikimedia.org/wiki/File:Kongguksu_08_(27775694306).jpg">“Kongguksu 08 (27775694306)”</a> Republic of  Korea from Seoul, Republic of Korea, <a href="https://creativecommons.org/licenses/by-sa/2.0">CC BY-SA 2.0</a>; <a href="https://commons.wikimedia.org/wiki/File:Beef_noodle_soup_(Ph%E1%BB%9F_b%C3%B2)_-_Pho_Hanoi_Authentic_2024-12-01.jpg">“Beef noodle soup (Phở bò) - Pho Hanoi Authentic 2024-12-01”</a> Andy Li, <a href="http://creativecommons.org/publicdomain/zero/1.0/deed.en">CC0</a>; <a href="https://commons.wikimedia.org/wiki/File:Ramen_cooking_1_2020-05-18.webm">“Ramen cooking 1 2020-05-18”</a> Fastily, <a href="https://creativecommons.org/licenses/by-sa/4.0">CC BY-SA 4.0</a> (video). 크기를 줄이고 색을 보정했어요. <a href="../credits.html">사진 출처 전체 보기</a></p></section>
   <p class="wordmark" translate="no"><svg viewBox="0 0 1000 200" role="img" aria-label="밥사주"><text x="0" y="170" font-size="200">밥사주</text></svg></p>
   <p class="legal" translate="no">© 2026 밥사주</p>
 </footer>

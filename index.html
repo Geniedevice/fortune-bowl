@@ -309,9 +309,10 @@ h1.mono { display: grid; grid-template-columns: subgrid; grid-template-rows: sub
 .fvid { grid-column: 10 / -1; grid-row: 1 / span 2; position: relative; margin: 0; align-self: start; }
 .fvid video { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; background: #2a2a2a; }
 .vbtn { position: absolute; left: 12px; bottom: 12px; min-height: 44px; padding: 10px 16px; font: 600 var(--step-small)/1 var(--text); background: var(--paper); color: var(--ink); border: 0; border-radius: 0; cursor: pointer; }
-.credits { grid-column: 1 / 10; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px 32px; align-content: start; font-size: var(--step-small); line-height: 1.55; color: #cfd3d5; }
+.credits { grid-column: 1 / 10; display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px 32px; align-content: start; font-size: var(--step-small); line-height: 1.55; color: #cfd3d5; }
 .credits h2 { grid-column: 1 / -1; font: 600 var(--step-body)/1.3 var(--text); color: var(--paper); }
 .credits a { color: inherit; }
+.credits p { max-width: 62ch; margin: 0; }   /* 출처는 한 줄 + credits.html 링크라 한 단 */
 .wordmark { grid-column: 1 / -1; margin-top: clamp(48px, 8vw, 120px); }
 .wordmark svg { width: 100%; height: auto; overflow: visible; }
 .wordmark text { font-family: var(--display); fill: var(--paper); }
@@ -348,9 +349,18 @@ h1.mono { display: grid; grid-template-columns: subgrid; grid-template-rows: sub
   h1.mono { grid-row: 2 / 6; }
   .mono .w { grid-area: w1; } .mono .w ~ .w { grid-area: w2; align-self: start; }
   .teaser { justify-self: start; justify-items: start; text-align: left; max-width: 34em; }
-  .result { grid-template-columns: minmax(0, 1fr); min-height: 0; }
+  .result { grid-template-columns: minmax(0, 1fr); min-height: 0; justify-items: center; }
   .plate { display: none; }
-  .rside { padding: 56px var(--m); }
+  /* 결과 요약: 사진(판 가운데 그릇) 바로 아래 같은 축·같은 폭(--bd)에 가운데로. 짧은 글(이름·이유 2~3줄·숫자·버튼)만 있어서 가운데 정렬 */
+  .rside { padding: 56px var(--m); width: 100%; max-width: max(28rem, calc(var(--bd) + 2 * var(--m))); text-align: center; }   /* 28rem: 가로로 든 폰(판이 작을 때)에도 버튼 두 칸이 들어가게 */
+  .alts, .more, .notice { justify-content: center; }
+  .rhead { justify-items: center; }
+  .why { text-wrap: balance; }
+  .figs > div { grid-template-columns: minmax(0, 1fr); row-gap: 4px; justify-items: center; }
+  .figs dd, .figs dt { grid-column: 1; justify-self: center; text-align: center; overflow-wrap: anywhere; }
+  .figs dt { grid-row: 2; }
+  .acts .btn { justify-content: center; }
+  .aff { justify-items: center; }
   .rgrid { gap: 72px 48px; }
   .pillars { border-spacing: 4px 6px; margin: -6px -4px; }
   .pillars tbody th { padding-right: 2px; }
@@ -375,37 +385,64 @@ h1.mono { display: grid; grid-template-columns: subgrid; grid-template-rows: sub
   .hero { min-height: 0; grid-template-columns: minmax(0, 1fr); row-gap: 14px; padding-bottom: 24px;
     grid-template-areas: "nav" "w1" "w2" "sub" "teaser" "go" "board"; }
   h1.mono { grid-row: 2 / 4; }
-  .top { justify-self: stretch; justify-content: space-between; gap: 0 16px; }
-  .top a { display: none; }
-  .top { justify-content: flex-end; }
+  /* 한 축: 판·사진이 가운데라 제목·짧은 글(3줄 이하)·버튼·숫자·표 덩어리도 가운데. 긴 글(답·단계 문단·메모)과 목록 안 줄은 왼쪽 끝을 지킴 */
+  .top { justify-self: stretch; justify-content: center; gap: 0 16px; }
+  .top > a { display: none; }   /* `.top a`였을 땐 언어 메뉴 안 링크까지 숨어서 폰에서 언어 목록이 비어 보였음 */
+  .lang ul { right: auto; left: 50%; translate: -50% 0; }
+  .mono .w, .mono .w ~ .w { justify-self: center; }
   .mono .w ~ .w { align-self: auto; margin-top: -.1em; }
-  .sub { font-size: var(--step-lead); line-height: 1.4; }
-  .teaser { font-size: var(--step-body); }
+  .sub { font-size: var(--step-lead); line-height: 1.4; text-align: center; text-wrap: balance; }
+  .teaser { font-size: var(--step-body); justify-self: stretch; justify-items: center; text-align: center; max-width: none; }
+  .teaser > p { text-wrap: balance; }
+  .first { justify-self: stretch; }
+  .first-body { margin: 4px auto 0; padding: 16px 16px 20px; background: var(--slate-2); }   /* 네 문단은 길어서 왼쪽, 묻고 답하기처럼 한 톤 위 면에 */
+  .go { justify-items: stretch; text-align: center; }
+  .go .row { justify-content: center; }
   .go .btn.primary { width: 100%; }
-  .personal-form { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .go .lucky-line { justify-content: center; }   /* 오행 페이지 첫 화면의 색·맛·숫자 줄(build.mjs) */
+  .hint { margin-inline: auto; }
+  .personal-form { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); text-align: left; }
   .personal-form .btn { grid-column: 1 / -1; }
+  .personal-form .help { text-align: center; text-wrap: balance; }
   .board { margin-top: 8px; }
   .rside { gap: 32px; padding: 40px var(--m) 48px; }
-  .figs > div { grid-template-columns: 6rem minmax(0, 1fr); column-gap: 16px; }
   .acts { grid-template-columns: minmax(0, 1fr); }
   .acts .btn { min-height: 60px; }
+  .reading > h2 { text-align: center; }
+  .rlead { margin-inline: auto; text-align: center; text-wrap: balance; }
   .rgrid { grid-template-columns: minmax(0, 1fr); gap: 64px; }
   .rlead { margin-bottom: 40px; }
+  .rd { justify-items: center; text-align: center; }
+  .rdh { justify-items: center; }
+  .rdh p, .chart-add, .dist-note { text-wrap: balance; }
+  .pillars { justify-self: safe center; }   /* 생일 넣은 다섯 칸이 폭을 넘으면 왼쪽(행 머리)부터 보이게 */
+  .dist { width: min(100%, 21rem); text-align: left; }
+  .lucky, .week { text-align: left; }
+  .lucky { grid-template-columns: auto auto; column-gap: 20px; }
+  .lucky > div { grid-column: 1 / -1; grid-template-columns: subgrid; }
+  .week li { grid-template-columns: 4.2rem auto auto; }
+  .rdh p.long { justify-self: stretch; text-align: left; text-wrap: pretty; }   /* 생일 넣은 원국표 설명은 4~6줄이라 왼쪽 */
   .dist li { grid-template-columns: 4.5rem minmax(0, 1fr) 6.5rem; column-gap: 12px; }
   .how { display: block; }
+  .how h2 { text-align: center; }
   .steps { gap: 56px; }
+  .ev-tiles { justify-content: center; }
+  .ev-bars { width: min(100%, 21rem); margin-inline: auto; }
   .ev-row img { height: 88px; }
   .menu { display: block; }
-  .menu h2 { font-size: var(--step-head); margin-bottom: 48px; }
-  .mphoto { position: relative; top: 0; width: 60%; margin: 0 0 40px auto; }
+  .menu h2 { font-size: var(--step-head); margin: 0 auto 48px; text-align: center; }
+  .mphoto { position: relative; top: 0; width: 60%; margin: 0 auto 40px; }
+  .mgroup h3 { justify-items: center; text-align: center; }
   .faq { display: block; }
-  .faq h2 { font-size: var(--step-head); margin-bottom: 40px; }
+  .faq h2 { font-size: var(--step-head); margin-bottom: 40px; text-align: center; }
   .qs details { margin-inline: calc(-1 * var(--m)); padding-inline: var(--m); }
   .qs summary { font-size: var(--step-lead); }
-  .close { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); min-height: 0; gap: 32px 16px; }
-  .fcol { grid-column: span 1; }
+  .close { grid-template-columns: minmax(0, 1fr); min-height: 0; gap: 32px 16px; text-align: center; }
+  .fcol { grid-column: 1 / -1; justify-items: center; }
+  .fcol ul { display: flex; flex-wrap: wrap; justify-content: center; column-gap: 20px; }
   .fvid { grid-column: 1 / -1; }
-  .credits { grid-column: 1 / -1; }
+  .credits { grid-column: 1 / -1; grid-template-columns: minmax(0, 1fr); }
+  .credits > * { text-wrap: balance; }
 }
 @media print { .board, .fvid, .snack { display: none; } }
 </style>
@@ -428,7 +465,7 @@ h1.mono { display: grid; grid-template-columns: subgrid; grid-template-rows: sub
   </nav>
   <h1 class="mono" id="name" translate="no"><span class="w"><span class="in" data-i18n="name.0">Fortune</span></span> <span class="w"><span class="in" data-i18n="name.1">Bowl</span></span></h1>
   <figure class="board" id="board" aria-hidden="true"><div class="ring" data-ring="cycle"><svg class="rc" viewBox="-500 -500 1000 1000" aria-hidden="true" focusable="false"><path class="rim" d="M0 -484A484 484 0 1 1 0 484A484 484 0 1 1 0 -484ZM0 -432A432 432 0 1 0 0 432A432 432 0 1 0 0 -432Z" fill-rule="evenodd"/><rect class="t" data-i="0" x="-5" y="-478" width="10" height="40" transform="rotate(0)"/><rect class="t" data-i="1" x="-5" y="-472" width="10" height="28" transform="rotate(6)"/><rect class="t" data-i="2" x="-5" y="-472" width="10" height="28" transform="rotate(12)"/><rect class="t" data-i="3" x="-5" y="-472" width="10" height="28" transform="rotate(18)"/><rect class="t" data-i="4" x="-5" y="-472" width="10" height="28" transform="rotate(24)"/><rect class="t" data-i="5" x="-5" y="-472" width="10" height="28" transform="rotate(30)"/><rect class="t" data-i="6" x="-5" y="-472" width="10" height="28" transform="rotate(36)"/><rect class="t" data-i="7" x="-5" y="-472" width="10" height="28" transform="rotate(42)"/><rect class="t" data-i="8" x="-5" y="-472" width="10" height="28" transform="rotate(48)"/><rect class="t" data-i="9" x="-5" y="-472" width="10" height="28" transform="rotate(54)"/><rect class="t" data-i="10" x="-5" y="-478" width="10" height="40" transform="rotate(60)"/><rect class="t" data-i="11" x="-5" y="-472" width="10" height="28" transform="rotate(66)"/><rect class="t" data-i="12" x="-5" y="-472" width="10" height="28" transform="rotate(72)"/><rect class="t" data-i="13" x="-5" y="-472" width="10" height="28" transform="rotate(78)"/><rect class="t" data-i="14" x="-5" y="-472" width="10" height="28" transform="rotate(84)"/><rect class="t" data-i="15" x="-5" y="-472" width="10" height="28" transform="rotate(90)"/><rect class="t" data-i="16" x="-5" y="-472" width="10" height="28" transform="rotate(96)"/><rect class="t" data-i="17" x="-5" y="-472" width="10" height="28" transform="rotate(102)"/><rect class="t" data-i="18" x="-5" y="-472" width="10" height="28" transform="rotate(108)"/><rect class="t" data-i="19" x="-5" y="-472" width="10" height="28" transform="rotate(114)"/><rect class="t" data-i="20" x="-5" y="-478" width="10" height="40" transform="rotate(120)"/><rect class="t" data-i="21" x="-5" y="-472" width="10" height="28" transform="rotate(126)"/><rect class="t" data-i="22" x="-5" y="-472" width="10" height="28" transform="rotate(132)"/><rect class="t" data-i="23" x="-5" y="-472" width="10" height="28" transform="rotate(138)"/><rect class="t" data-i="24" x="-5" y="-472" width="10" height="28" transform="rotate(144)"/><rect class="t" data-i="25" x="-5" y="-472" width="10" height="28" transform="rotate(150)"/><rect class="t" data-i="26" x="-5" y="-472" width="10" height="28" transform="rotate(156)"/><rect class="t" data-i="27" x="-5" y="-472" width="10" height="28" transform="rotate(162)"/><rect class="t" data-i="28" x="-5" y="-472" width="10" height="28" transform="rotate(168)"/><rect class="t" data-i="29" x="-5" y="-472" width="10" height="28" transform="rotate(174)"/><rect class="t" data-i="30" x="-5" y="-478" width="10" height="40" transform="rotate(180)"/><rect class="t" data-i="31" x="-5" y="-472" width="10" height="28" transform="rotate(186)"/><rect class="t" data-i="32" x="-5" y="-472" width="10" height="28" transform="rotate(192)"/><rect class="t" data-i="33" x="-5" y="-472" width="10" height="28" transform="rotate(198)"/><rect class="t" data-i="34" x="-5" y="-472" width="10" height="28" transform="rotate(204)"/><rect class="t" data-i="35" x="-5" y="-472" width="10" height="28" transform="rotate(210)"/><rect class="t" data-i="36" x="-5" y="-472" width="10" height="28" transform="rotate(216)"/><rect class="t" data-i="37" x="-5" y="-472" width="10" height="28" transform="rotate(222)"/><rect class="t" data-i="38" x="-5" y="-472" width="10" height="28" transform="rotate(228)"/><rect class="t" data-i="39" x="-5" y="-472" width="10" height="28" transform="rotate(234)"/><rect class="t" data-i="40" x="-5" y="-478" width="10" height="40" transform="rotate(240)"/><rect class="t" data-i="41" x="-5" y="-472" width="10" height="28" transform="rotate(246)"/><rect class="t" data-i="42" x="-5" y="-472" width="10" height="28" transform="rotate(252)"/><rect class="t" data-i="43" x="-5" y="-472" width="10" height="28" transform="rotate(258)"/><rect class="t" data-i="44" x="-5" y="-472" width="10" height="28" transform="rotate(264)"/><rect class="t" data-i="45" x="-5" y="-472" width="10" height="28" transform="rotate(270)"/><rect class="t" data-i="46" x="-5" y="-472" width="10" height="28" transform="rotate(276)"/><rect class="t" data-i="47" x="-5" y="-472" width="10" height="28" transform="rotate(282)"/><rect class="t" data-i="48" x="-5" y="-472" width="10" height="28" transform="rotate(288)"/><rect class="t" data-i="49" x="-5" y="-472" width="10" height="28" transform="rotate(294)"/><rect class="t" data-i="50" x="-5" y="-478" width="10" height="40" transform="rotate(300)"/><rect class="t" data-i="51" x="-5" y="-472" width="10" height="28" transform="rotate(306)"/><rect class="t" data-i="52" x="-5" y="-472" width="10" height="28" transform="rotate(312)"/><rect class="t" data-i="53" x="-5" y="-472" width="10" height="28" transform="rotate(318)"/><rect class="t" data-i="54" x="-5" y="-472" width="10" height="28" transform="rotate(324)"/><rect class="t" data-i="55" x="-5" y="-472" width="10" height="28" transform="rotate(330)"/><rect class="t" data-i="56" x="-5" y="-472" width="10" height="28" transform="rotate(336)"/><rect class="t" data-i="57" x="-5" y="-472" width="10" height="28" transform="rotate(342)"/><rect class="t" data-i="58" x="-5" y="-472" width="10" height="28" transform="rotate(348)"/><rect class="t" data-i="59" x="-5" y="-472" width="10" height="28" transform="rotate(354)"/></svg></div><div class="ring" data-ring="branch"><svg class="rb" viewBox="-500 -500 1000 1000" aria-hidden="true" focusable="false"><g class="c c0 e4" data-i="0"><path d="M-110.3 -411.5A426 426 0 0 1 110.3 -411.5L82.3 -307.2A318 318 0 0 0 -82.3 -307.2Z"/><g transform="rotate(0)"><text y="-370" font-size="46">RAT</text></g></g><g class="c c1 e2" data-i="1"><path d="M110.3 -411.5A426 426 0 0 1 301.2 -301.2L224.9 -224.9A318 318 0 0 0 82.3 -307.2Z"/><g transform="rotate(30)"><text y="-370" font-size="46">OX</text></g></g><g class="c c0 e0" data-i="2"><path d="M301.2 -301.2A426 426 0 0 1 411.5 -110.3L307.2 -82.3A318 318 0 0 0 224.9 -224.9Z"/><g transform="rotate(60)"><text y="-370" font-size="46">TIGER</text></g></g><g class="c c1 e0" data-i="3"><path d="M411.5 -110.3A426 426 0 0 1 411.5 110.3L307.2 82.3A318 318 0 0 0 307.2 -82.3Z"/><g transform="rotate(90)"><text y="-370" font-size="46">RABBIT</text></g></g><g class="c c0 e2" data-i="4"><path d="M411.5 110.3A426 426 0 0 1 301.2 301.2L224.9 224.9A318 318 0 0 0 307.2 82.3Z"/><g transform="rotate(120)"><text y="-370" font-size="46">DRAGON</text></g></g><g class="c c1 e1" data-i="5"><path d="M301.2 301.2A426 426 0 0 1 110.3 411.5L82.3 307.2A318 318 0 0 0 224.9 224.9Z"/><g transform="rotate(150)"><text y="-370" font-size="46">SNAKE</text></g></g><g class="c c0 e1" data-i="6"><path d="M110.3 411.5A426 426 0 0 1 -110.3 411.5L-82.3 307.2A318 318 0 0 0 82.3 307.2Z"/><g transform="rotate(180)"><text y="-370" font-size="46">HORSE</text></g></g><g class="c c1 e2" data-i="7"><path d="M-110.3 411.5A426 426 0 0 1 -301.2 301.2L-224.9 224.9A318 318 0 0 0 -82.3 307.2Z"/><g transform="rotate(210)"><text y="-370" font-size="46">GOAT</text></g></g><g class="c c0 e3" data-i="8"><path d="M-301.2 301.2A426 426 0 0 1 -411.5 110.3L-307.2 82.3A318 318 0 0 0 -224.9 224.9Z"/><g transform="rotate(240)"><text y="-370" font-size="46">MONKEY</text></g></g><g class="c c1 e3" data-i="9"><path d="M-411.5 110.3A426 426 0 0 1 -411.5 -110.3L-307.2 -82.3A318 318 0 0 0 -307.2 82.3Z"/><g transform="rotate(270)"><text y="-370" font-size="46">ROOSTER</text></g></g><g class="c c0 e2" data-i="10"><path d="M-411.5 -110.3A426 426 0 0 1 -301.2 -301.2L-224.9 -224.9A318 318 0 0 0 -307.2 -82.3Z"/><g transform="rotate(300)"><text y="-370" font-size="46">DOG</text></g></g><g class="c c1 e4" data-i="11"><path d="M-301.2 -301.2A426 426 0 0 1 -110.3 -411.5L-82.3 -307.2A318 318 0 0 0 -224.9 -224.9Z"/><g transform="rotate(330)"><text y="-370" font-size="46">PIG</text></g></g></svg></div><div class="ring" data-ring="stem"><svg class="rs" viewBox="-500 -500 1000 1000" aria-hidden="true" focusable="false"><g class="c c0 e0" data-i="0"><path d="M-96.4 -296.7A312 312 0 0 1 96.4 -296.7L64.3 -197.8A208 208 0 0 0 -64.3 -197.8Z"/><g transform="rotate(0)"><text y="-258" font-size="40">WOOD</text></g></g><g class="c c1 e0" data-i="1"><path d="M96.4 -296.7A312 312 0 0 1 252.4 -183.4L168.3 -122.3A208 208 0 0 0 64.3 -197.8Z"/><g transform="rotate(36)"><text y="-258" font-size="40">WOOD</text></g></g><g class="c c0 e1" data-i="2"><path d="M252.4 -183.4A312 312 0 0 1 312 0L208 0A208 208 0 0 0 168.3 -122.3Z"/><g transform="rotate(72)"><text y="-258" font-size="40">FIRE</text></g></g><g class="c c1 e1" data-i="3"><path d="M312 0A312 312 0 0 1 252.4 183.4L168.3 122.3A208 208 0 0 0 208 0Z"/><g transform="rotate(108)"><text y="-258" font-size="40">FIRE</text></g></g><g class="c c0 e2" data-i="4"><path d="M252.4 183.4A312 312 0 0 1 96.4 296.7L64.3 197.8A208 208 0 0 0 168.3 122.3Z"/><g transform="rotate(144)"><text y="-258" font-size="40">EARTH</text></g></g><g class="c c1 e2" data-i="5"><path d="M96.4 296.7A312 312 0 0 1 -96.4 296.7L-64.3 197.8A208 208 0 0 0 64.3 197.8Z"/><g transform="rotate(180)"><text y="-258" font-size="40">EARTH</text></g></g><g class="c c0 e3" data-i="6"><path d="M-96.4 296.7A312 312 0 0 1 -252.4 183.4L-168.3 122.3A208 208 0 0 0 -64.3 197.8Z"/><g transform="rotate(216)"><text y="-258" font-size="40">METAL</text></g></g><g class="c c1 e3" data-i="7"><path d="M-252.4 183.4A312 312 0 0 1 -312 0L-208 0A208 208 0 0 0 -168.3 122.3Z"/><g transform="rotate(252)"><text y="-258" font-size="40">METAL</text></g></g><g class="c c0 e4" data-i="8"><path d="M-312 0A312 312 0 0 1 -252.4 -183.4L-168.3 -122.3A208 208 0 0 0 -208 0Z"/><g transform="rotate(288)"><text y="-258" font-size="40">WATER</text></g></g><g class="c c1 e4" data-i="9"><path d="M-252.4 -183.4A312 312 0 0 1 -96.4 -296.7L-64.3 -197.8A208 208 0 0 0 -168.3 -122.3Z"/><g transform="rotate(324)"><text y="-258" font-size="40">WATER</text></g></g></svg></div><div class="ring" data-ring="el"><svg class="re" viewBox="-500 -500 1000 1000" aria-hidden="true" focusable="false"><g class="c c0 e0" data-i="0"><path d="M-118.7 -163.4A202 202 0 0 1 118.7 -163.4L72.9 -100.3A124 124 0 0 0 -72.9 -100.3Z"/><g transform="rotate(0)"><text y="-161" font-size="54">WOOD</text></g></g><g class="c c1 e1" data-i="1"><path d="M118.7 -163.4A202 202 0 0 1 192.1 62.4L117.9 38.3A124 124 0 0 0 72.9 -100.3Z"/><g transform="rotate(72)"><text y="-161" font-size="54">FIRE</text></g></g><g class="c c0 e2" data-i="2"><path d="M192.1 62.4A202 202 0 0 1 0 202L0 124A124 124 0 0 0 117.9 38.3Z"/><g transform="rotate(144)"><text y="-161" font-size="54">EARTH</text></g></g><g class="c c1 e3" data-i="3"><path d="M0 202A202 202 0 0 1 -192.1 62.4L-117.9 38.3A124 124 0 0 0 0 124Z"/><g transform="rotate(216)"><text y="-161" font-size="54">METAL</text></g></g><g class="c c0 e4" data-i="4"><path d="M-192.1 62.4A202 202 0 0 1 -118.7 -163.4L-72.9 -100.3A124 124 0 0 0 -117.9 38.3Z"/><g transform="rotate(288)"><text y="-161" font-size="54">WATER</text></g></g></svg></div><svg class="fx" viewBox="-500 -500 1000 1000" aria-hidden="true" focusable="false"><circle class="bowl" r="118"/><circle class="rice" r="90"/><path class="pin" d="M-26 -500L26 -500L0 -440Z"/></svg><div class="dish" id="bowl-dish" aria-hidden="true"><img alt="" decoding="async"><p class="dname"></p></div></figure>
-  <p class="sub" data-i18n="sub">Today’s fortune picks your dinner. The board finds the element you’re short on today and serves a dish people eat near you.</p>
+  <p class="sub" data-i18n="sub">Today’s fortune picks your dinner: a local dish for your lowest element today.</p>
   <div class="teaser">
     <p id="teaser"></p>
     <details class="first" id="first">
@@ -484,7 +521,7 @@ h1.mono { display: grid; grid-template-columns: subgrid; grid-template-rows: sub
     <h2 id="reading-h" data-i18n="reading_h">Today’s reading</h2>
     <p class="rlead" data-i18n="reading_hint">Each sign carries one element. The board counts them and picks food for the element with the lowest count.</p>
     <div class="rgrid">
-      <section class="rd" aria-labelledby="chart-h"><div class="rdh"><h3 id="chart-h"></h3><p id="chart-read" data-i18n="chart_read_day">Every day has a two-part name: an element on top and an animal below. The color shows which element each part carries.</p></div><table class="pillars num" id="pillars"></table><p class="chart-add" id="chart-add" hidden><span data-i18n="chart_add">Add your birthday to see your eight birth signs here, from hour to year.</span> <button class="btn text" id="add-bday" type="button" data-i18n="personal_sum">Use my birthday</button></p></section>
+      <section class="rd" aria-labelledby="chart-h"><div class="rdh"><h3 id="chart-h"></h3><p id="chart-read" data-i18n="chart_read_day">Each day has a two-part name: an element on top, an animal below. The color shows each part’s element.</p></div><table class="pillars num" id="pillars"></table><p class="chart-add" id="chart-add" hidden><span data-i18n="chart_add">Add your birthday to see your eight birth signs here, from hour to year.</span> <button class="btn text" id="add-bday" type="button" data-i18n="personal_sum">Use my birthday</button></p></section>
       <section class="rd" aria-labelledby="dist-h"><div class="rdh"><h3 id="dist-h" data-i18n="dist_h">The five elements, counted</h3><p data-i18n="dist_hint">How many signs carry each element. The one marked lowest decides tonight’s dish.</p></div><ul class="dist num" id="dist"></ul><p class="dist-note" id="dist-note"></p></section>
       <section class="rd" aria-labelledby="lucky-h"><div class="rdh"><h3 id="lucky-h" data-i18n="lucky_h">Lucky for tonight</h3><p data-i18n="lucky_hint">The color, numbers and direction that go with your lowest element. Use them for fun.</p></div><dl class="lucky num" id="lucky"></dl></section>
       <section class="rd" aria-labelledby="week-h"><div class="rdh"><h3 id="week-h" data-i18n="week_h">The week ahead</h3><p data-i18n="week_hint">The day’s two signs change daily, so the lowest element does too. Each day shows a dish it could bring.</p></div><ol class="week num" id="week"></ol></section>
@@ -541,7 +578,7 @@ h1.mono { display: grid; grid-template-columns: subgrid; grid-template-rows: sub
     </video>
     <button class="vbtn" id="vpause" type="button" data-i18n="v_pause">Pause video</button>
   </figure>
-  <section class="credits" aria-labelledby="credits-h"><h2 id="credits-h" data-i18n="credits_h">Photos</h2><p><a href="https://commons.wikimedia.org/w/index.php?curid=3413269">“Korean stew-Kimchi jjigae-01”</a> miyagawa, <a href="https://creativecommons.org/licenses/by-sa/2.0">CC BY-SA 2.0</a>; <a href="https://commons.wikimedia.org/w/index.php?curid=8091872">“Korean pumpkin porridge-Hobakjuk”</a> Junho Jung at Flickr from South Korea, <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>; <a href="https://commons.wikimedia.org/w/index.php?curid=60532711">“Ox Bone Soup(Seolleongtang)”</a> Shene81, <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>; <a href="https://commons.wikimedia.org/w/index.php?curid=8535168">“Korean black bean noodle dish-Jaengban Jajangmyeon-01”</a> 아침꿀물 at Flickr, <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>; <a href="https://commons.wikimedia.org/w/index.php?curid=7760617">“Korean food-Bibim ssambap ingredient-01”</a> Jinho Jung from South Korea, <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>; <a href="https://commons.wikimedia.org/w/index.php?curid=151031255">“Sanchae Bibimbap in homemade style”</a> Real rism, <a href="https://creativecommons.org/publicdomain/zero/1.0/deed.en/">CC0</a>; <a href="https://commons.wikimedia.org/w/index.php?curid=53862671">“Buchujeon(garlic chive pancake)”</a> akdrhWkd, <a href="https://creativecommons.org/publicdomain/zero/1.0/deed.en">CC0</a>; <a href="https://commons.wikimedia.org/w/index.php?curid=3404093">“Korean.snacks-Tteokbokki-06”</a> Sung Sook, <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a>; <a href="https://commons.wikimedia.org/w/index.php?curid=61585696">“Jeyuk-bokkeum 2”</a> 국립국어원, <a href="https://creativecommons.org/licenses/by-sa/2.0/kr/deed.en/">CC BY-SA 2.0</a>; <a href="https://commons.wikimedia.org/w/index.php?curid=34431780">“Korean seafood soup ( Jjamppong)”</a> ProjectManhattan, <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>; <a href="https://commons.wikimedia.org/w/index.php?curid=54917063">“Korean curry rice”</a> 국립국어원, <a href="https://creativecommons.org/licenses/by-sa/2.0/kr/deed.en/">CC BY-SA 2.0</a>;</p><p><a href="https://commons.wikimedia.org/w/index.php?curid=117728507">“Omurice by Taimeiken”</a> Kanesue, <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a>; <a href="https://commons.wikimedia.org/w/index.php?curid=90976072">“Dalgi Yaksutang Baeksuk”</a> Trainholic, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>; <a href="https://commons.wikimedia.org/w/index.php?curid=2770799">“Korean.noodle-Kalguksu-01”</a> jslander, <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a>; <a href="https://commons.wikimedia.org/w/index.php?curid=1675563">“Korean.food-Bossam-02”</a> ayustety (a flickr user), <a href="https://creativecommons.org/licenses/by-sa/2.0/">CC BY-SA 2.0</a>; <a href="https://commons.wikimedia.org/w/index.php?curid=53812220">“Vegetable gimbap”</a> cutekirin, <a href="https://creativecommons.org/publicdomain/zero/1.0/deed.en/">CC0</a>; <a href="https://www.flickr.com/photos/30760976@N04/7774205324">“Gyeran Mari ―Korean Rolled Omelette”</a> anokarina, <a href="https://creativecommons.org/licenses/by-sa/2.0/">CC BY-SA 2.0</a>; <a href="https://commons.wikimedia.org/w/index.php?curid=4233085">“Korean soup-Miyeokguk-01”</a> karendotcom127, <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a>; <a href="https://commons.wikimedia.org/w/index.php?curid=47768646">“Unadon in Hong Kong”</a> Ceeseven, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>; <a href="https://commons.wikimedia.org/w/index.php?curid=26190555">“Yeolmu Kimchi”</a> 15jamesj, <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>; <a href="https://commons.wikimedia.org/wiki/File:Ramen_cooking_1_2020-05-18.webm">“Ramen cooking 1 2020-05-18”</a> Fastily, <a href="https://creativecommons.org/licenses/by-sa/4.0">CC BY-SA 4.0</a>; <a href="https://commons.wikimedia.org/wiki/File:Ramen_cooking_1_2020-05-18.webm">“Ramen cooking 1 2020-05-18”</a> Fastily, <a href="https://creativecommons.org/licenses/by-sa/4.0">CC BY-SA 4.0</a> (video). Resized and color-graded.</p></section>
+  <section class="credits" aria-labelledby="credits-h"><h2 id="credits-h" data-i18n="credits_h">Photos</h2><p>Food photos and the video come from Wikimedia Commons and Flickr under Creative Commons licences or the public domain. Resized and color-graded. <a href="credits.html">All photo credits</a></p></section>
   <p class="wordmark" translate="no"><svg id="wordmark" viewBox="0 0 1000 200" role="img" data-i18n-label="brand" aria-label="Fortune Bowl"><text x="0" y="170" font-size="200" textLength="1000" lengthAdjust="spacingAndGlyphs" data-i18n="brand">Fortune Bowl</text></svg></p>
   <p class="legal" translate="no">© 2026 <span data-i18n="brand">Fortune Bowl</span></p>
 </footer>
@@ -853,6 +890,7 @@ function reading(f, pool) {
   const cols = [['today', f.today], ...(chart ? [3, 2, 1, 0].map(i => [i, chart[i]]) : [])];
   $('chart-h').textContent = chart ? t('chart_h') : t('chart_day');
   $('chart-read').textContent = t(chart ? 'chart_read' : 'chart_read_day');
+  $('chart-read').classList.toggle('long', !!chart);
   const head = cols.map(([k]) => k === 'today' ? `<th scope="col" class="today-h">${t('ch_today')}</th>` : `<th scope="col">${t('ch_h')[[3, 2, 1, 0].indexOf(k)]}</th>`).join('');
   const row = j => `<tr><th scope="row">${t('ch_r')[j]}</th>${cols.map(([k, p]) => `<td${k === 'today' ? ' class="today"' : ''}>${p ? tile(p, j) : `<span aria-hidden="true">–</span><span class="sr">${t('hour_unknown')}</span>`}</td>`).join('')}</tr>`;
   $('pillars').innerHTML = `<caption class="sr">${chart ? t('chart_h') : t('chart_day')}</caption><thead><tr><td></td>${head}</tr></thead><tbody>${row(0)}${row(1)}</tbody>`;
