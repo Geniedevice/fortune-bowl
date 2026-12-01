@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ko" data-lang="ko" data-root="../">
+<html lang="ko" data-lang="ko" data-root="../" style="--el:var(--water);--el-ink:var(--paper)">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -9,7 +9,7 @@
 <meta property="og:title" content="수 오행 음식: 수 기운이 모자란 날의 저녁 메뉴 | 밥사주">
 <meta property="og:description" content="수 기운에 짝인 검은색·짠맛 음식과 나라별 저녁 메뉴. 까맣거나 바다에서 온 메뉴로 부족한 오행을 채워 보세요.">
 <meta property="og:image" content="https://geniedevice.github.io/fortune-bowl/og.png">
-<meta name="theme-color" content="#a6b3bc">
+<meta name="theme-color" content="#1f2529">
 <link rel="canonical" href="https://geniedevice.github.io/fortune-bowl/ko/water.html">
 <meta property="og:url" content="https://geniedevice.github.io/fortune-bowl/ko/water.html">
 
@@ -26,7 +26,14 @@
   --accent: #b51f2e; --accent-ink: #f4f3f0; --accent-press: #981a27;
   --paper: #e8e6e1; --card: #f6f6f4; --night: #1f2529; --night-ink: #e8e6e1; --night-soft: #aab3b9;
   --wood: #93b79f; --fire: #e5928c; --earth: #e7c873; --metal: #e8e6e1; --water: #1f2529;
-  --today: var(--wood); --obj: var(--ink);
+  /* 오행 팔레트(design/palette.json = saju.js ELEMENTS): 위 면 색 + 음식 색(점·칩·그릇 칸·막대) · 밝은 빛 · 짙은 빛(사진 그림자·이름 글자).
+     food 위 글자는 --<기운>-on(대비 4.5:1 이상: 나무·불·물 = 종이, 흙·쇠 = 먹) */
+  --wood-food: #41744a;  --wood-bright: #d5e8d6;  --wood-deep: #213528;  --wood-on: #f6f6f4;
+  --fire-food: #b8281c;  --fire-bright: #f3c4b9;  --fire-deep: #5c1a12;  --fire-on: #f6f6f4;
+  --earth-food: #d9a12b; --earth-bright: #f5dc8e; --earth-deep: #6a4e16; --earth-on: #1c1c1c;
+  --metal-food: #d6d2c4; --metal-bright: #f1f0ec; --metal-deep: #625e54; --metal-on: #1c1c1c;
+  --water-food: #2f3d36; --water-bright: #c2ccc6; --water-deep: #121618; --water-on: #f6f6f4;
+  --today: var(--wood); --today-deep: var(--wood-deep); --obj: var(--ink);
   --serif: "EB Garamond", "Gowun Batang", serif;
   --step-small: clamp(0.875rem, 0.85rem + 0.1vw, 0.9375rem);
   --step-body: clamp(1.125rem, 1.05rem + 0.3vw, 1.3125rem);
@@ -59,7 +66,7 @@
   --ease-spin: cubic-bezier(0.15, 0.85, 0.25, 1);     /* 그릇이 돌다 멎음 */
 }
 html[lang="ja"] { --serif: "EB Garamond", "Yu Mincho", "YuMincho", "Hiragino Mincho ProN", serif; }
-html.dark-today { --obj: var(--paper); }
+html.dark-today { --obj: var(--paper); --today-deep: var(--paper); }
 * { box-sizing: border-box; }
 html { color-scheme: light; scroll-behavior: smooth; -webkit-text-size-adjust: 100%; -webkit-tap-highlight-color: rgb(28 28 28 / .12); }
 a, button, summary, select, input { touch-action: manipulation; }
@@ -110,7 +117,7 @@ strong, b { font-weight: 600; }
 .bowl .pointer, .bowl .sujeo { fill: var(--obj); }
 .bowl .wheel, .bowl .wheel text { transform-origin: 0 0; transition: transform 2.2s var(--ease-spin); }
 .bowl .wheel text { transform-box: fill-box; transform-origin: center; }
-.bowl .wedge { transform-origin: 0 0; transition: transform 1s var(--ease-emphasized), opacity var(--dur-state) var(--ease-standard); }
+.bowl .wedge { stroke: var(--obj); stroke-width: 1.5px; vector-effect: non-scaling-stroke; transform-origin: 0 0; transition: transform 1s var(--ease-emphasized), opacity var(--dur-state) var(--ease-standard); }
 .bowl text { font: 500 11px var(--serif); text-anchor: middle; dominant-baseline: central; fill: var(--paper); stroke: var(--ink); stroke-width: 3px; paint-order: stroke; transition: opacity var(--dur-state) var(--ease-standard); }
 .bowl text.hi { font-size: 13px; }
 @media (max-width: 1024px) { .bowl text { font-size: 15px; } .bowl text.hi { font-size: 17px; } }
@@ -118,7 +125,7 @@ strong, b { font-weight: 600; }
 .stage.landed .wedge:not(.win), .stage.landed .wheel text:not(.hi) { opacity: .28; }
 .ephoto, .dphoto { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity var(--dur-focal) var(--ease-flood); }
 .dphoto { transform: scale(1.06); transition: opacity var(--dur-exit) var(--ease-accelerate), transform var(--dur-exit) var(--ease-accelerate); }
-.dname { position: absolute; left: var(--pad); right: var(--pad); bottom: var(--pad); font-size: var(--step-dish); line-height: 1; letter-spacing: -0.02em; text-wrap: balance; color: var(--obj); opacity: 0; transform-origin: 0 100%; transform: scale(1.04);
+.dname { position: absolute; left: var(--pad); right: var(--pad); bottom: var(--pad); font-size: var(--step-dish); line-height: 1; letter-spacing: -0.02em; text-wrap: balance; color: var(--today-deep); opacity: 0; transform-origin: 0 100%; transform: scale(1.04);
   transition: opacity var(--dur-exit) var(--ease-accelerate), transform var(--dur-exit) var(--ease-accelerate); }
 .seal { position: absolute; left: clamp(16px, 2.4vw, 32px); top: clamp(16px, 2.4vw, 32px); min-width: 88px; height: 88px; padding: 0 14px; display: grid; place-items: center;
   background: var(--accent); color: var(--accent-ink); font-size: var(--step-lead); rotate: -6deg; opacity: 0; transition: opacity var(--dur-exit) var(--ease-accelerate); }
@@ -456,7 +463,7 @@ html.js .rise.in { opacity: 1; transform: none; }
 .dishes .disc img { width: 100%; height: 100%; object-fit: cover; }
 .dishes h3 { font-size: var(--step-lead); }
 .dishes p { margin-top: 8px; max-width: 30em; }
-.tip { margin-top: 48px; padding: 24px 28px; background: var(--surface); max-width: 34em; }
+.tip { margin-top: 48px; padding: 24px 28px; background: var(--el); color: var(--el-ink); max-width: 34em; }   /* 그 기운의 면 색(물이면 종이색 글자) */
 .tip strong { margin-right: 8px; }
 .world { display: grid; gap: 4px; margin: 32px 0 0; max-width: 640px; }
 .world > div { display: grid; grid-template-columns: 8em minmax(0, 1fr); gap: 20px; align-items: baseline; padding: 10px 0; }
@@ -492,7 +499,7 @@ html.js .rise.in { opacity: 1; transform: none; }
 <main id="top">
 <div class="split">
   <figure class="stage" aria-hidden="true">
-    <div class="field" style="--today:#1f2529"><img class="ephoto on" data-d="-1" src="../assets/korean-black-bean-noodle-dish-jaengban-jajangmyeon.jpg" alt="" width="1500" height="1000" fetchpriority="high"><img class="ephoto" data-d="0" src="../assets/korean-black-bean-noodle-dish-jaengban-jajangmyeon.jpg" alt="" width="900" height="600" loading="lazy"><img class="ephoto" data-d="1" src="../assets/korean-soup-miyeokguk-01.jpg" alt="" width="900" height="600" loading="lazy"><img class="ephoto" data-d="2" src="../assets/unadon-in-hong-kong.jpg" alt="" width="900" height="600" loading="lazy"><img class="ephoto" data-d="3" src="../assets/vegetable-gimbap.jpg" alt="" width="900" height="600" loading="lazy"></div>
+    <div class="field" style="--today:var(--water)"><img class="ephoto on" data-d="-1" src="../assets/korean-black-bean-noodle-dish-jaengban-jajangmyeon.jpg" alt="" width="1500" height="1000" fetchpriority="high"><img class="ephoto" data-d="0" src="../assets/korean-black-bean-noodle-dish-jaengban-jajangmyeon.jpg" alt="" width="900" height="600" loading="lazy"><img class="ephoto" data-d="1" src="../assets/korean-soup-miyeokguk-01.jpg" alt="" width="900" height="600" loading="lazy"><img class="ephoto" data-d="2" src="../assets/unadon-in-hong-kong.jpg" alt="" width="900" height="600" loading="lazy"><img class="ephoto" data-d="3" src="../assets/vegetable-gimbap.jpg" alt="" width="900" height="600" loading="lazy"></div>
   </figure>
   <div class="read">
     <header class="hero">
@@ -502,7 +509,7 @@ html.js .rise.in { opacity: 1; transform: none; }
         <p class="sub rise" style="--d:.08s">까맣거나 바다에서 온 짭짤한 맛. 수 기운이 모자란 날 밥사주가 뽑는 저녁 메뉴예요.</p>
         <a class="btn primary big rise" style="--d:.14s" href="./">오늘 내 저녁 뽑기</a>
         <dl class="lucky rise" style="--d:.2s">
-          <div><dt>색</dt><dd><i class="swatch" style="background:#1f2529"></i>검정</dd></div>
+          <div><dt>색</dt><dd><i class="swatch" style="background:var(--water-food)"></i>검정</dd></div>
           <div><dt>맛</dt><dd>짠맛</dd></div>
           <div><dt>숫자</dt><dd>1 · 6</dd></div>
           <div><dt>방향 · 계절</dt><dd>북쪽 · 겨울</dd></div>
@@ -542,7 +549,7 @@ html.js .rise.in { opacity: 1; transform: none; }
     <section class="eblock" aria-labelledby="others-h">
       <h2 id="others-h" class="rise">다른 기운 메뉴판</h2>
       <p class="elead rise" style="--d:.08s">오늘 모자란 기운은 날마다 바뀌어요.</p>
-      <ul class="others"><li><a href="wood.html"><span class="dot" style="background:#93b79f">목</span>나무 · 푸르고 신 음식</a></li><li><a href="fire.html"><span class="dot" style="background:#e5928c">화</span>불 · 붉고 쓴 음식</a></li><li><a href="earth.html"><span class="dot" style="background:#e7c873">토</span>흙 · 노랗고 단 음식</a></li><li><a href="metal.html"><span class="dot" style="background:#e8e6e1">금</span>쇠 · 하얗고 알싸한 음식</a></li><li><a href="water.html" aria-current="page"><span class="dot" style="background:#1f2529;color:var(--night-ink)">수</span>물 · 검고 짠 음식</a></li></ul>
+      <ul class="others"><li><a href="wood.html"><span class="dot" style="background:var(--wood-food);color:var(--wood-on)">목</span>나무 · 푸르고 신 음식</a></li><li><a href="fire.html"><span class="dot" style="background:var(--fire-food);color:var(--fire-on)">화</span>불 · 붉고 쓴 음식</a></li><li><a href="earth.html"><span class="dot" style="background:var(--earth-food);color:var(--earth-on)">토</span>흙 · 노랗고 단 음식</a></li><li><a href="metal.html"><span class="dot" style="background:var(--metal-food);color:var(--metal-on)">금</span>쇠 · 하얗고 알싸한 음식</a></li><li><a href="water.html" aria-current="page"><span class="dot" style="background:var(--water-food);color:var(--water-on)">수</span>물 · 검고 짠 음식</a></li></ul>
     </section>
     <aside class="ad ad-board" id="ad-board" hidden aria-label="광고"><p class="ad-label">광고</p></aside>
   </div>
@@ -561,7 +568,7 @@ html.js .rise.in { opacity: 1; transform: none; }
     </div>
     <p class="legal" translate="no">© 2026 Fortune Bowl · 밥사주</p>
   </div>
-  <div class="credits"><p>사진: <a href="https://commons.wikimedia.org/w/index.php?curid=8535168">“Korean black bean noodle dish-Jaengban Jajangmyeon-01”</a> 아침꿀물 at Flickr, <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>; <a href="https://commons.wikimedia.org/w/index.php?curid=4233085">“Korean soup-Miyeokguk-01”</a> karendotcom127, <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a>;</p><p><a href="https://commons.wikimedia.org/w/index.php?curid=53812220">“Vegetable gimbap”</a> cutekirin, <a href="https://creativecommons.org/publicdomain/zero/1.0/deed.en/">CC0</a>; <a href="https://commons.wikimedia.org/w/index.php?curid=4233085">“Korean soup-Miyeokguk-01”</a> karendotcom127, <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a>; <a href="https://commons.wikimedia.org/w/index.php?curid=47768646">“Unadon in Hong Kong”</a> Ceeseven, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. 크기만 줄였어요.</p></div>
+  <div class="credits"><p>사진: <a href="https://commons.wikimedia.org/w/index.php?curid=8535168">“Korean black bean noodle dish-Jaengban Jajangmyeon-01”</a> 아침꿀물 at Flickr, <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>; <a href="https://commons.wikimedia.org/w/index.php?curid=4233085">“Korean soup-Miyeokguk-01”</a> karendotcom127, <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a>;</p><p><a href="https://commons.wikimedia.org/w/index.php?curid=53812220">“Vegetable gimbap”</a> cutekirin, <a href="https://creativecommons.org/publicdomain/zero/1.0/deed.en/">CC0</a>; <a href="https://commons.wikimedia.org/w/index.php?curid=4233085">“Korean soup-Miyeokguk-01”</a> karendotcom127, <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a>; <a href="https://commons.wikimedia.org/w/index.php?curid=47768646">“Unadon in Hong Kong”</a> Ceeseven, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. 크기를 줄이고 색을 보정했어요.</p></div>
 </footer>
 <script type="module">
 import { fillAd } from '../ads.js';

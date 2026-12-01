@@ -25,7 +25,14 @@
   --accent: #b51f2e; --accent-ink: #f4f3f0; --accent-press: #981a27;
   --paper: #e8e6e1; --card: #f6f6f4; --night: #1f2529; --night-ink: #e8e6e1; --night-soft: #aab3b9;
   --wood: #93b79f; --fire: #e5928c; --earth: #e7c873; --metal: #e8e6e1; --water: #1f2529;
-  --today: var(--wood); --obj: var(--ink);
+  /* 오행 팔레트(design/palette.json = saju.js ELEMENTS): 위 면 색 + 음식 색(점·칩·그릇 칸·막대) · 밝은 빛 · 짙은 빛(사진 그림자·이름 글자).
+     food 위 글자는 --<기운>-on(대비 4.5:1 이상: 나무·불·물 = 종이, 흙·쇠 = 먹) */
+  --wood-food: #41744a;  --wood-bright: #d5e8d6;  --wood-deep: #213528;  --wood-on: #f6f6f4;
+  --fire-food: #b8281c;  --fire-bright: #f3c4b9;  --fire-deep: #5c1a12;  --fire-on: #f6f6f4;
+  --earth-food: #d9a12b; --earth-bright: #f5dc8e; --earth-deep: #6a4e16; --earth-on: #1c1c1c;
+  --metal-food: #d6d2c4; --metal-bright: #f1f0ec; --metal-deep: #625e54; --metal-on: #1c1c1c;
+  --water-food: #2f3d36; --water-bright: #c2ccc6; --water-deep: #121618; --water-on: #f6f6f4;
+  --today: var(--wood); --today-deep: var(--wood-deep); --obj: var(--ink);
   --serif: "EB Garamond", "Gowun Batang", serif;
   --step-small: clamp(0.875rem, 0.85rem + 0.1vw, 0.9375rem);
   --step-body: clamp(1.125rem, 1.05rem + 0.3vw, 1.3125rem);
@@ -58,7 +65,7 @@
   --ease-spin: cubic-bezier(0.15, 0.85, 0.25, 1);     /* 그릇이 돌다 멎음 */
 }
 html[lang="ja"] { --serif: "EB Garamond", "Yu Mincho", "YuMincho", "Hiragino Mincho ProN", serif; }
-html.dark-today { --obj: var(--paper); }
+html.dark-today { --obj: var(--paper); --today-deep: var(--paper); }
 * { box-sizing: border-box; }
 html { color-scheme: light; scroll-behavior: smooth; -webkit-text-size-adjust: 100%; -webkit-tap-highlight-color: rgb(28 28 28 / .12); }
 a, button, summary, select, input { touch-action: manipulation; }
@@ -109,7 +116,7 @@ strong, b { font-weight: 600; }
 .bowl .pointer, .bowl .sujeo { fill: var(--obj); }
 .bowl .wheel, .bowl .wheel text { transform-origin: 0 0; transition: transform 2.2s var(--ease-spin); }
 .bowl .wheel text { transform-box: fill-box; transform-origin: center; }
-.bowl .wedge { transform-origin: 0 0; transition: transform 1s var(--ease-emphasized), opacity var(--dur-state) var(--ease-standard); }
+.bowl .wedge { stroke: var(--obj); stroke-width: 1.5px; vector-effect: non-scaling-stroke; transform-origin: 0 0; transition: transform 1s var(--ease-emphasized), opacity var(--dur-state) var(--ease-standard); }
 .bowl text { font: 500 11px var(--serif); text-anchor: middle; dominant-baseline: central; fill: var(--paper); stroke: var(--ink); stroke-width: 3px; paint-order: stroke; transition: opacity var(--dur-state) var(--ease-standard); }
 .bowl text.hi { font-size: 13px; }
 @media (max-width: 1024px) { .bowl text { font-size: 15px; } .bowl text.hi { font-size: 17px; } }
@@ -117,7 +124,7 @@ strong, b { font-weight: 600; }
 .stage.landed .wedge:not(.win), .stage.landed .wheel text:not(.hi) { opacity: .28; }
 .ephoto, .dphoto { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity var(--dur-focal) var(--ease-flood); }
 .dphoto { transform: scale(1.06); transition: opacity var(--dur-exit) var(--ease-accelerate), transform var(--dur-exit) var(--ease-accelerate); }
-.dname { position: absolute; left: var(--pad); right: var(--pad); bottom: var(--pad); font-size: var(--step-dish); line-height: 1; letter-spacing: -0.02em; text-wrap: balance; color: var(--obj); opacity: 0; transform-origin: 0 100%; transform: scale(1.04);
+.dname { position: absolute; left: var(--pad); right: var(--pad); bottom: var(--pad); font-size: var(--step-dish); line-height: 1; letter-spacing: -0.02em; text-wrap: balance; color: var(--today-deep); opacity: 0; transform-origin: 0 100%; transform: scale(1.04);
   transition: opacity var(--dur-exit) var(--ease-accelerate), transform var(--dur-exit) var(--ease-accelerate); }
 .seal { position: absolute; left: clamp(16px, 2.4vw, 32px); top: clamp(16px, 2.4vw, 32px); min-width: 88px; height: 88px; padding: 0 14px; display: grid; place-items: center;
   background: var(--accent); color: var(--accent-ink); font-size: var(--step-lead); rotate: -6deg; opacity: 0; transition: opacity var(--dur-exit) var(--ease-accelerate); }
@@ -535,11 +542,11 @@ html.js .rise.in { opacity: 1; transform: none; }
     <section class="menu" id="menu" aria-labelledby="menu-h">
       <h2 id="menu-h" class="rise" data-i18n="menu_h">Menu lima unsur</h2>
       <p class="lead rise" style="--d:.08s" data-i18n="menu_lead">Dalam tradisi lima unsur, tiap unsur punya warna dan rasa pasangannya. Undian hari ini diambil dari baris unsur yang kurang, dengan hidangan dari tempatmu.</p>
-      <div class="group stag" data-e="0" style="--c:var(--wood)"><img class="gphoto" src="../assets/sanchae-bibimbap-in-homemade-style.jpg" alt="A bowl of rice topped with mountain greens and red pepper paste" width="1500" height="1000" loading="lazy"><div class="mgroup" data-m="0" data-m-lang="id"><h3><span class="word">Kayu</span><span class="taste">Hijau dan asam</span></h3><ul class="rows"><li><span>Bibimbap sayur gunung</span><small>Korea Selatan</small></li><li><span>Pasta pesto</span><small>Italia</small></li><li><span>Enchiladas verdes</span><small>Meksiko</small></li><li><span>Hiyashi chuka</span><small>Jepang</small></li><li><span>Sayur asem</span><small>Indonesia</small></li></ul></div></div>
-      <div class="group stag" data-e="1" style="--c:var(--fire)"><img class="gphoto" src="../assets/korean-stew-kimchi-jjigae-01.jpg" alt="Red kimchi stew with tofu in a stone pot" width="1500" height="844" loading="lazy"><div class="mgroup" data-m="1" data-m-lang="id"><h3><span class="word">Api</span><span class="taste">Merah dan pahit</span></h3><ul class="rows"><li><span>Sup kimchi</span><small>Korea Selatan</small></li><li><span>Tacos al pastor</span><small>Meksiko</small></li><li><span>Mapo tahu</span><small>Tiongkok</small></li><li><span>Piza pepperoni</span><small>Amerika Serikat</small></li><li><span>Ayam balado</span><small>Indonesia</small></li></ul></div></div>
-      <div class="group stag" data-e="2" style="--c:var(--earth)"><img class="gphoto" src="../assets/korean-pumpkin-porridge-hobakjuk.jpg" alt="Yellow pumpkin porridge in a white bowl" width="1500" height="999" loading="lazy" style="object-position:30% 50%"><div class="mgroup" data-m="2" data-m-lang="id"><h3><span class="word">Tanah</span><span class="taste">Kuning dan manis</span></h3><ul class="rows"><li><span>Bubur labu</span><small>Korea Selatan</small></li><li><span>Nasi kari</span><small>Jepang</small></li><li><span>Paella</span><small>Spanyol</small></li><li><span>Tamales</span><small>Meksiko</small></li><li><span>Nasi kuning</span><small>Indonesia</small></li></ul></div></div>
-      <div class="group stag" data-e="3" style="--c:var(--metal)"><img class="gphoto" src="../assets/ox-bone-soup-seolleongtang.jpg" alt="Milky ox bone soup with noodles in a stone pot" width="1500" height="1000" loading="lazy"><div class="mgroup" data-m="3" data-m-lang="id"><h3><span class="word">Logam</span><span class="taste">Putih dan tajam</span></h3><ul class="rows"><li><span>Sup tulang sapi</span><small>Korea Selatan</small></li><li><span>Udon</span><small>Jepang</small></li><li><span>Gambas al ajillo</span><small>Spanyol</small></li><li><span>Clam chowder</span><small>Amerika Serikat</small></li><li><span>Bakso</span><small>Indonesia</small></li></ul></div></div>
-      <div class="group stag" data-e="4" style="--c:var(--water)"><img class="gphoto" src="../assets/korean-black-bean-noodle-dish-jaengban-jajangmyeon.jpg" alt="Noodles in black bean sauce on a wide plate" width="1500" height="998" loading="lazy"><div class="mgroup" data-m="4" data-m-lang="id"><h3><span class="word">Air</span><span class="taste">Gelap dan asin</span></h3><ul class="rows"><li><span>Jajangmyeon</span><small>Korea Selatan</small></li><li><span>Sushi</span><small>Jepang</small></li><li><span>Mole negro</span><small>Meksiko</small></li><li><span>Feijoada</span><small>Brasil</small></li><li><span>Rawon</span><small>Indonesia</small></li></ul></div></div>
+      <div class="group stag" data-e="0" style="--c:var(--wood-food)"><img class="gphoto" src="../assets/sanchae-bibimbap-in-homemade-style.jpg" alt="A bowl of rice topped with mountain greens and red pepper paste" width="1500" height="1000" loading="lazy"><div class="mgroup" data-m="0" data-m-lang="id"><h3><span class="word">Kayu</span><span class="taste">Hijau dan asam</span></h3><ul class="rows"><li><span>Bibimbap sayur gunung</span><small>Korea Selatan</small></li><li><span>Pasta pesto</span><small>Italia</small></li><li><span>Enchiladas verdes</span><small>Meksiko</small></li><li><span>Hiyashi chuka</span><small>Jepang</small></li><li><span>Sayur asem</span><small>Indonesia</small></li></ul></div></div>
+      <div class="group stag" data-e="1" style="--c:var(--fire-food)"><img class="gphoto" src="../assets/korean-stew-kimchi-jjigae-01.jpg" alt="Red kimchi stew with tofu in a stone pot" width="1500" height="844" loading="lazy"><div class="mgroup" data-m="1" data-m-lang="id"><h3><span class="word">Api</span><span class="taste">Merah dan pahit</span></h3><ul class="rows"><li><span>Sup kimchi</span><small>Korea Selatan</small></li><li><span>Tacos al pastor</span><small>Meksiko</small></li><li><span>Mapo tahu</span><small>Tiongkok</small></li><li><span>Piza pepperoni</span><small>Amerika Serikat</small></li><li><span>Ayam balado</span><small>Indonesia</small></li></ul></div></div>
+      <div class="group stag" data-e="2" style="--c:var(--earth-food)"><img class="gphoto" src="../assets/korean-pumpkin-porridge-hobakjuk.jpg" alt="Yellow pumpkin porridge in a white bowl" width="1500" height="999" loading="lazy" style="object-position:30% 50%"><div class="mgroup" data-m="2" data-m-lang="id"><h3><span class="word">Tanah</span><span class="taste">Kuning dan manis</span></h3><ul class="rows"><li><span>Bubur labu</span><small>Korea Selatan</small></li><li><span>Nasi kari</span><small>Jepang</small></li><li><span>Paella</span><small>Spanyol</small></li><li><span>Tamales</span><small>Meksiko</small></li><li><span>Nasi kuning</span><small>Indonesia</small></li></ul></div></div>
+      <div class="group stag" data-e="3" style="--c:var(--metal-food)"><img class="gphoto" src="../assets/ox-bone-soup-seolleongtang.jpg" alt="Milky ox bone soup with noodles in a stone pot" width="1500" height="1000" loading="lazy"><div class="mgroup" data-m="3" data-m-lang="id"><h3><span class="word">Logam</span><span class="taste">Putih dan tajam</span></h3><ul class="rows"><li><span>Sup tulang sapi</span><small>Korea Selatan</small></li><li><span>Udon</span><small>Jepang</small></li><li><span>Gambas al ajillo</span><small>Spanyol</small></li><li><span>Clam chowder</span><small>Amerika Serikat</small></li><li><span>Bakso</span><small>Indonesia</small></li></ul></div></div>
+      <div class="group stag" data-e="4" style="--c:var(--water-food)"><img class="gphoto" src="../assets/korean-black-bean-noodle-dish-jaengban-jajangmyeon.jpg" alt="Noodles in black bean sauce on a wide plate" width="1500" height="998" loading="lazy"><div class="mgroup" data-m="4" data-m-lang="id"><h3><span class="word">Air</span><span class="taste">Gelap dan asin</span></h3><ul class="rows"><li><span>Jajangmyeon</span><small>Korea Selatan</small></li><li><span>Sushi</span><small>Jepang</small></li><li><span>Mole negro</span><small>Meksiko</small></li><li><span>Feijoada</span><small>Brasil</small></li><li><span>Rawon</span><small>Indonesia</small></li></ul></div></div>
       <p class="note rise" data-i18n="menu_note">Rasa “tajam” dalam lima unsur lebih dekat ke bawang putih, bawang, dan lobak daripada pedasnya cabai, jadi Logam berisi hidangan putih yang rasanya menyengat.</p>
     </section>
   </div>
@@ -613,7 +620,7 @@ html.js .rise.in { opacity: 1; transform: none; }
     </div>
     <p class="legal" translate="no">© 2026 Fortune Bowl · 밥사주</p>
   </div>
-  <div class="credits"><p>Food pictures: <a href="https://commons.wikimedia.org/w/index.php?curid=3413269">“Korean stew-Kimchi jjigae-01”</a> by miyagawa, <a href="https://creativecommons.org/licenses/by-sa/2.0">CC BY-SA 2.0</a>; <a href="https://commons.wikimedia.org/w/index.php?curid=8091872">“Korean pumpkin porridge-Hobakjuk”</a> by Junho Jung, <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>; <a href="https://commons.wikimedia.org/w/index.php?curid=60532711">“Ox Bone Soup(Seolleongtang)”</a> by Shene81, <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>; <a href="https://commons.wikimedia.org/w/index.php?curid=8535168">“Korean black bean noodle dish-Jaengban Jajangmyeon-01”</a> by 아침꿀물, <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>; <a href="https://commons.wikimedia.org/w/index.php?curid=7760617">“Korean food-Bibim ssambap ingredient-01”</a> by Jinho Jung, <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>; <a href="https://commons.wikimedia.org/w/index.php?curid=151031255">“Sanchae Bibimbap in homemade style”</a> by Real rism, <a href="https://creativecommons.org/publicdomain/zero/1.0/deed.en/">CC0</a>; <a href="https://commons.wikimedia.org/w/index.php?curid=53862671">“Buchujeon(garlic chive pancake)”</a> by akdrhWkd, <a href="https://creativecommons.org/publicdomain/zero/1.0/deed.en">CC0</a>; <a href="https://commons.wikimedia.org/w/index.php?curid=3404093">“Korean.snacks-Tteokbokki-06”</a> by Sung Sook, <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a>; <a href="https://commons.wikimedia.org/w/index.php?curid=61585696">“Jeyuk-bokkeum 2”</a> by 국립국어원, <a href="https://creativecommons.org/licenses/by-sa/2.0/kr/deed.en/">CC BY-SA 2.0 KR</a>; <a href="https://commons.wikimedia.org/w/index.php?curid=34431780">“Korean seafood soup ( Jjamppong)”</a> by ProjectManhattan, <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>;</p><p><a href="https://commons.wikimedia.org/w/index.php?curid=54917063">“Korean curry rice”</a> by 국립국어원, <a href="https://creativecommons.org/licenses/by-sa/2.0/kr/deed.en/">CC BY-SA 2.0 KR</a>; <a href="https://commons.wikimedia.org/w/index.php?curid=117728507">“Omurice by Taimeiken”</a> by Kanesue, <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a>; <a href="https://commons.wikimedia.org/w/index.php?curid=90976072">“Dalgi Yaksutang Baeksuk”</a> by Trainholic, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>; <a href="https://commons.wikimedia.org/w/index.php?curid=2770799">“Korean.noodle-Kalguksu-01”</a> by jslander, <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a>; <a href="https://commons.wikimedia.org/w/index.php?curid=1675563">“Korean.food-Bossam-02”</a> by ayustety, <a href="https://creativecommons.org/licenses/by-sa/2.0/">CC BY-SA 2.0</a>; <a href="https://commons.wikimedia.org/w/index.php?curid=53812220">“Vegetable gimbap”</a> by cutekirin, <a href="https://creativecommons.org/publicdomain/zero/1.0/deed.en/">CC0</a>; <a href="https://www.flickr.com/photos/30760976@N04/7774205324">“Gyeran Mari ―Korean Rolled Omelette”</a> by anokarina, <a href="https://creativecommons.org/licenses/by-sa/2.0/">CC BY-SA 2.0</a> (Flickr); <a href="https://commons.wikimedia.org/w/index.php?curid=4233085">“Korean soup-Miyeokguk-01”</a> by karendotcom127, <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a>; <a href="https://commons.wikimedia.org/w/index.php?curid=47768646">“Unadon in Hong Kong”</a> by Ceeseven, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. Wikimedia Commons unless noted; resized only. Video: <a href="https://commons.wikimedia.org/wiki/File:Ramen_cooking_1_2020-05-18.webm">“Ramen cooking 1 2020-05-18”</a> by Fastily, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>, cut to 6 seconds, cropped and looped.</p></div>
+  <div class="credits"><p>Food pictures: <a href="https://commons.wikimedia.org/w/index.php?curid=3413269">“Korean stew-Kimchi jjigae-01”</a> by miyagawa, <a href="https://creativecommons.org/licenses/by-sa/2.0">CC BY-SA 2.0</a>; <a href="https://commons.wikimedia.org/w/index.php?curid=8091872">“Korean pumpkin porridge-Hobakjuk”</a> by Junho Jung, <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>; <a href="https://commons.wikimedia.org/w/index.php?curid=60532711">“Ox Bone Soup(Seolleongtang)”</a> by Shene81, <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>; <a href="https://commons.wikimedia.org/w/index.php?curid=8535168">“Korean black bean noodle dish-Jaengban Jajangmyeon-01”</a> by 아침꿀물, <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>; <a href="https://commons.wikimedia.org/w/index.php?curid=7760617">“Korean food-Bibim ssambap ingredient-01”</a> by Jinho Jung, <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>; <a href="https://commons.wikimedia.org/w/index.php?curid=151031255">“Sanchae Bibimbap in homemade style”</a> by Real rism, <a href="https://creativecommons.org/publicdomain/zero/1.0/deed.en/">CC0</a>; <a href="https://commons.wikimedia.org/w/index.php?curid=53862671">“Buchujeon(garlic chive pancake)”</a> by akdrhWkd, <a href="https://creativecommons.org/publicdomain/zero/1.0/deed.en">CC0</a>; <a href="https://commons.wikimedia.org/w/index.php?curid=3404093">“Korean.snacks-Tteokbokki-06”</a> by Sung Sook, <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a>; <a href="https://commons.wikimedia.org/w/index.php?curid=61585696">“Jeyuk-bokkeum 2”</a> by 국립국어원, <a href="https://creativecommons.org/licenses/by-sa/2.0/kr/deed.en/">CC BY-SA 2.0 KR</a>; <a href="https://commons.wikimedia.org/w/index.php?curid=34431780">“Korean seafood soup ( Jjamppong)”</a> by ProjectManhattan, <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>;</p><p><a href="https://commons.wikimedia.org/w/index.php?curid=54917063">“Korean curry rice”</a> by 국립국어원, <a href="https://creativecommons.org/licenses/by-sa/2.0/kr/deed.en/">CC BY-SA 2.0 KR</a>; <a href="https://commons.wikimedia.org/w/index.php?curid=117728507">“Omurice by Taimeiken”</a> by Kanesue, <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a>; <a href="https://commons.wikimedia.org/w/index.php?curid=90976072">“Dalgi Yaksutang Baeksuk”</a> by Trainholic, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>; <a href="https://commons.wikimedia.org/w/index.php?curid=2770799">“Korean.noodle-Kalguksu-01”</a> by jslander, <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a>; <a href="https://commons.wikimedia.org/w/index.php?curid=1675563">“Korean.food-Bossam-02”</a> by ayustety, <a href="https://creativecommons.org/licenses/by-sa/2.0/">CC BY-SA 2.0</a>; <a href="https://commons.wikimedia.org/w/index.php?curid=53812220">“Vegetable gimbap”</a> by cutekirin, <a href="https://creativecommons.org/publicdomain/zero/1.0/deed.en/">CC0</a>; <a href="https://www.flickr.com/photos/30760976@N04/7774205324">“Gyeran Mari ―Korean Rolled Omelette”</a> by anokarina, <a href="https://creativecommons.org/licenses/by-sa/2.0/">CC BY-SA 2.0</a> (Flickr); <a href="https://commons.wikimedia.org/w/index.php?curid=4233085">“Korean soup-Miyeokguk-01”</a> by karendotcom127, <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a>; <a href="https://commons.wikimedia.org/w/index.php?curid=47768646">“Unadon in Hong Kong”</a> by Ceeseven, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. Wikimedia Commons unless noted; resized and color-graded. Video: <a href="https://commons.wikimedia.org/wiki/File:Ramen_cooking_1_2020-05-18.webm">“Ramen cooking 1 2020-05-18”</a> by Fastily, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>, cut to 6 seconds, cropped, looped and color-graded.</p></div>
 </footer>
 <p class="snack" id="snack" aria-hidden="true"><img id="snack-img" alt="" hidden><span id="snack-text"></span></p>
 <p class="sr" id="snack-sr" role="status"></p>
@@ -633,6 +640,9 @@ const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const narrow = () => matchMedia('(max-width: 1024px)').matches;   // 그릇이 고정되지 않는 폭(폰·태블릿)
 const phone = () => matchMedia('(max-width: 700px)').matches;
 const sleep = ms => new Promise(r => setTimeout(r, ms));
+// 오행 팔레트 토큰(:root): V(기운, 'food') = var(--wood-food) …, 칩 = 음식 색 바탕 + 대비 맞춘 글자
+const V = (k, role) => `var(--${ELEMENTS[k].key}${role ? '-' + role : ''})`;
+const chip = k => `background:${V(k, 'food')};color:${V(k, 'on')}`;
 // 모션 토큰(CSS :root와 같은 값): 들어옴·큰 도착·상태
 const DECEL = 'cubic-bezier(.05,.7,.1,1)', EMPH = 'cubic-bezier(.16,1,.3,1)', STD = 'cubic-bezier(.2,0,0,1)';
 const SPIN = 2200, HOLD = 450;   // 그릇이 도는 시간(CSS .wheel과 같음), 멎고 나서 결과까지 쉼
@@ -670,7 +680,8 @@ const base = () => [0, 1, 2, 3, 4].map(i => (mine?.[i] || 0) + (friend?.[i] || 0
 // 그릇의 바탕 = 오늘(또는 뽑은) 모자란 기운의 색. 물(검정)이면 그릇·수저를 밝게
 function paint(el) {
   current = el;
-  document.documentElement.style.setProperty('--today', ELEMENTS[el].color);
+  const s = document.documentElement.style, k = ELEMENTS[el].key;
+  s.setProperty('--today', `var(--${k})`); s.setProperty('--today-deep', `var(--${k}-deep)`);
   document.documentElement.classList.toggle('dark-today', el === 4);
 }
 
@@ -680,7 +691,7 @@ ELEMENTS.forEach((e, k) => {
   const a0 = (-90 + 72 * k + 1.5) * Math.PI / 180, a1 = a0 + 69 * Math.PI / 180, r = 88;
   const p = document.createElementNS(NS, 'path');
   p.setAttribute('d', `M0 0L${r * Math.cos(a0)} ${r * Math.sin(a0)}A${r} ${r} 0 0 1 ${r * Math.cos(a1)} ${r * Math.sin(a1)}Z`);
-  p.setAttribute('fill', e.color); p.setAttribute('class', 'wedge');
+  p.style.fill = V(k, 'food'); p.setAttribute('class', 'wedge');
   const tx = document.createElementNS(NS, 'text'), am = (a0 + a1) / 2;
   tx.setAttribute('x', 60 * Math.cos(am)); tx.setAttribute('y', 60 * Math.sin(am)); tx.textContent = EL(k);
   wheel.append(p); wedges.push(p); labels.push(tx);
@@ -709,9 +720,9 @@ function intro() {
   if (friend) $('friend').textContent = t('friend');
   $('r-date').textContent = new Intl.DateTimeFormat(lang, { month: 'long', day: 'numeric', weekday: 'long' }).format(new Date());
   $('r-day').textContent = DAY(f.today);
-  $('r-chips').innerHTML = [STEM_EL[f.today[0]], BRANCH_EL[f.today[1]]].map(e => `<span style="background:${ELEMENTS[e].color}${e === 4 ? ';color:var(--night-ink)' : ''}">${EL(e)}</span>`).join('');
+  $('r-chips').innerHTML = [STEM_EL[f.today[0]], BRANCH_EL[f.today[1]]].map(e => `<span style="${chip(e)}">${EL(e)}</span>`).join('');
   const max = Math.max(...f.eff, 1);
-  $('bars').innerHTML = f.eff.map((n, k) => `<li${k === f.el ? ' class="lo"' : ''}><span>${EL(k)}</span><i style="--w:${n / max};background:${ELEMENTS[k].color}"></i><b>${n}</b></li>`).join('');
+  $('bars').innerHTML = f.eff.map((n, k) => `<li${k === f.el ? ' class="lo"' : ''}><span>${EL(k)}</span><i style="--w:${n / max};background:${V(k, 'food')}"></i><b>${n}</b></li>`).join('');
   $('r-weak').textContent = EL(f.el);
   const pool = poolFor(loc?.cc || guessCountry()), ds = pool.dishes.filter(d => d[1] === f.el);
   $('r-pool').textContent = ds.length;
@@ -815,7 +826,7 @@ function render(f, d, pool) {
   $('why').textContent = t(friend ? 'why_both' : mine ? 'why_me' : 'why', { gz: DAY(f.today), el: EL(el), desc: t('desc')[el] });
   $('lucky').innerHTML = [
     ['score', t('score'), `<span id="score">${f.score}</span>`],
-    ['', t('l_color'), `<i class="swatch" style="background:${e.color}"></i>${t('color')[el]}`],
+    ['', t('l_color'), `<i class="swatch" style="background:${V(el, 'food')}"></i>${t('color')[el]}`],
     ['', t('l_num'), e.num.join(' · ')],
     ['', t('l_dir'), t('dir')[el]],
   ].map(([c, k, v]) => `<div class="${c}"><dt>${k}</dt><dd>${v}</dd></div>`).join('');
@@ -829,8 +840,8 @@ function render(f, d, pool) {
   const wd = new Intl.DateTimeFormat(lang, { weekday: 'short' });
   $('week').innerHTML = Array.from({ length: 7 }, (_, i) => {
     const day = new Date(); day.setDate(day.getDate() + i);
-    const w = fortune(base(), day).el, c = ELEMENTS[w];
-    return `<li class="${i ? '' : 'today'}">${wd.format(day)}<span class="dot" style="background:${c.color}" aria-hidden="true"></span><small>${EL(w)}</small></li>`;
+    const w = fortune(base(), day).el;
+    return `<li class="${i ? '' : 'today'}">${wd.format(day)}<span class="dot" style="background:${V(w, 'food')}" aria-hidden="true"></span><small>${EL(w)}</small></li>`;
   }).join('');
   if (chart) {
     const rows = $('chart').rows, order = [3, 2, 1, 0];
@@ -846,7 +857,7 @@ function render(f, d, pool) {
 const cell = (p, j) => {
   if (!p) return '<td>?</td>';
   const el = j ? BRANCH_EL[p[1]] : STEM_EL[p[0]];
-  return `<td style="background:${ELEMENTS[el].color}${el === 4 ? ';color:var(--night-ink)' : ''}">${charText(lang, t, p, j)}</td>`;
+  return `<td style="${chip(el)}">${charText(lang, t, p, j)}</td>`;
 };
 
 // 결과 장면: 그릇 자리(CSS)는 그릇이 뚫고 빠지고(250ms) 사진이 자리 잡는 중에 도장이 찍힘.

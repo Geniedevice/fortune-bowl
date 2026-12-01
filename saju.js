@@ -5,12 +5,14 @@ export const STEM_EL = [0, 0, 1, 1, 2, 2, 3, 3, 4, 4];                // 木火�
 export const BRANCH_EL = [4, 2, 0, 0, 2, 1, 1, 2, 3, 3, 2, 4];
 
 // 오행 짝(전통 배속): 색, 하도 수, 방위(0동 1남 2중앙 3서 4북)
+// 팔레트(design/palette.json, index.html :root --<key>·--<key>-food… 와 같은 값, check.mjs가 확인):
+// color = 면(큰 바탕) · food = 음식 색(점·칩·그릇 칸) · bright = 밝은 빛 · deep = 짙은 빛(사진 그림자·카드 글자) · on = food 위 글자색
 export const ELEMENTS = [
-  { han: '木', color: '#93b79f', num: [3, 8] },
-  { han: '火', color: '#e5928c', num: [2, 7] },
-  { han: '土', color: '#e7c873', num: [5, 10] },
-  { han: '金', color: '#e8e6e1', num: [4, 9] },
-  { han: '水', color: '#1f2529', num: [1, 6] },
+  { han: '木', key: 'wood',  color: '#93b79f', food: '#41744a', bright: '#d5e8d6', deep: '#213528', on: '#f6f6f4', num: [3, 8] },
+  { han: '火', key: 'fire',  color: '#e5928c', food: '#b8281c', bright: '#f3c4b9', deep: '#5c1a12', on: '#f6f6f4', num: [2, 7] },
+  { han: '土', key: 'earth', color: '#e7c873', food: '#d9a12b', bright: '#f5dc8e', deep: '#6a4e16', on: '#1c1c1c', num: [5, 10] },
+  { han: '金', key: 'metal', color: '#e8e6e1', food: '#d6d2c4', bright: '#f1f0ec', deep: '#625e54', on: '#1c1c1c', num: [4, 9] },
+  { han: '水', key: 'water', color: '#1f2529', food: '#2f3d36', bright: '#c2ccc6', deep: '#121618', on: '#f6f6f4', num: [1, 6] },
 ];
 
 // ponytail: 절기 드는 날을 해마다 같은 날로 근사(±1일). 절기 당일·전날 태생은 월주가 틀릴 수 있음 → 정확히 하려면 연도별 절입 시각표
