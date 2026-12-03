@@ -40,16 +40,19 @@
   --sec: clamp(96px, 11vw, 176px);
   --bd: min(680px, calc(100svh - 320px), 40vw);   /* 사주판 지름 */
   --pad: max(var(--m), calc((100vw - 1760px) / 2));   /* 아주 넓은 화면에서 글 단의 바깥 여백(양쪽 같게) */
-  --t-press: 140ms; --t-hover: 180ms; --t-ui: 240ms; --t-reveal: 800ms;
+  /* 모션: 누름은 빠르게 들어가고(press) 놓으면 천천히(release), 나감(exit)은 들어옴보다 짧게 */
+  --t-press: 90ms; --t-release: 240ms; --t-hover: 180ms; --t-ui: 240ms; --t-exit: 150ms; --t-reveal: 800ms;
   --ease-out: cubic-bezier(.22, 1, .36, 1); --ease-expo: cubic-bezier(.16, 1, .3, 1);
   --ease-in-out: cubic-bezier(.76, 0, .24, 1); --ease-exit: cubic-bezier(.55, .055, .675, .19);
   color-scheme: light;
 }
-.e0 { --cf: var(--wood-food); --co: var(--wood-on); --cb: var(--wood-bright); }
-.e1 { --cf: var(--fire-food); --co: var(--fire-on); --cb: var(--fire-bright); }
-.e2 { --cf: var(--earth-food); --co: var(--earth-on); --cb: var(--earth-bright); }
-.e3 { --cf: var(--metal-food); --co: var(--metal-on); --cb: var(--metal-bright); }
-.e4 { --cf: var(--water-food); --co: var(--water-on); --cb: var(--water-bright); }
+/* 기운마다 음식 색(cf)·그 위 글자(co)·밝은 빛(cb) + 오행 모양(gm: 나무 세로 기둥 · 불 세모 · 흙 네모 · 쇠 동그라미 · 물 물결) */
+.e0 { --cf: var(--wood-food); --co: var(--wood-on); --cb: var(--wood-bright); --gm: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 0h9v16h-9z'/%3E%3C/svg%3E"); }
+.e1 { --cf: var(--fire-food); --co: var(--fire-on); --cb: var(--fire-bright); --gm: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M8 1l8 14H0z'/%3E%3C/svg%3E"); }
+.e2 { --cf: var(--earth-food); --co: var(--earth-on); --cb: var(--earth-bright); --gm: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M2 2h12v12H2z'/%3E%3C/svg%3E"); }
+.e3 { --cf: var(--metal-food); --co: var(--metal-on); --cb: var(--metal-bright); --gm: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='7.5'/%3E%3C/svg%3E"); }
+.e4 { --cf: var(--water-food); --co: var(--water-on); --cb: var(--water-bright); --gm: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M0 5.5q2-3 4 0t4 0 4 0 4 0v5q-2 3-4 0t-4 0-4 0-4 0z'/%3E%3C/svg%3E"); }
+.gl { display: inline-block; flex: none; width: .8em; height: .8em; background: var(--cf); -webkit-mask: var(--gm) center / contain no-repeat; mask: var(--gm) center / contain no-repeat; }
 
 *, *::before, *::after { box-sizing: border-box; }
 [hidden] { display: none !important; }
@@ -75,25 +78,38 @@ a { color: inherit; text-underline-offset: .2em; text-decoration-thickness: .07e
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .num { font-variant-numeric: lining-nums tabular-nums; }
 
-/* 버튼: 평평한 한 색, 네모. 상태 층(마우스 .08 · 집중 .10 · 누름 .10)은 내용 색으로 겹침 */
+/* 버튼: 평평한 한 색, 네모. 누르면 90ms에 1px 내려가며 .97, 놓으면 240ms에 돌아옴(넘침 없음). 상태 층(마우스 .08 · 집중 .10 · 누름 .10)은 내용 색으로 겹침 */
 .btn { position: relative; display: inline-flex; align-items: center; justify-content: center; min-height: 52px; padding: 14px 24px;
   border: 0; border-radius: 0; background: var(--paper); color: var(--ink); font: 600 var(--step-body)/1.2 var(--text); text-decoration: none;
-  cursor: pointer; touch-action: manipulation; transition: transform var(--t-press) var(--ease-out); }
-.btn::after { content: ""; position: absolute; inset: 0; background: currentColor; opacity: 0; transition: opacity var(--t-hover) ease; pointer-events: none; }
+  cursor: pointer; touch-action: manipulation; transition: transform var(--t-release) var(--ease-out), background-color var(--t-hover) var(--ease-out), opacity var(--t-exit) ease; }
+.btn::after { content: ""; position: absolute; inset: 0; background: currentColor; opacity: 0; pointer-events: none;
+  transition: opacity var(--t-hover) var(--ease-out), transform var(--t-release) var(--ease-out); }
 @media (hover: hover) and (pointer: fine) { .btn:hover::after { opacity: .08; } }
 .btn:focus-visible::after { opacity: .1; }
-.btn:active { transform: scale(.97); }
-.btn:active::after { opacity: .1; }
+.btn:active:not([aria-disabled="true"]) { transform: translateY(1px) scale(.97); transition-duration: var(--t-press); }
+.btn:active:not([aria-disabled="true"])::after { opacity: .1; }
+/* 인주 단추 = 도장: 안쪽 1px 틀(도장 테두리). 마우스를 올리면 틀이 진해지고, 누르면 면보다 한 번 더 안으로 들어감(따라오는 움직임) */
 .btn.primary { background: var(--accent); color: var(--accent-ink); }
-@media (hover: hover) and (pointer: fine) { .btn.primary:hover { background: var(--accent-hi); } .btn.primary:hover::after { opacity: 0; } }
-.btn.text { background: none; min-height: 44px; padding: 10px 0; font-weight: 400; text-decoration: underline; text-underline-offset: .22em; text-decoration-thickness: .07em; }
-.btn.text::after { display: none; }
-@media (hover: hover) and (pointer: fine) { .btn.text:hover { text-decoration-thickness: 2px; } }
+.btn.primary::after { inset: 5px; background: none; outline: 1px solid currentColor; opacity: .4; }
+@media (hover: hover) and (pointer: fine) { .btn.primary:hover { background: var(--accent-hi); } .btn.primary:hover::after { opacity: .85; } }
+.btn.primary:focus-visible::after { opacity: 1; }
+.btn.primary:active:not([aria-disabled="true"])::after { opacity: 1; transform: scale(.96); transition-duration: var(--t-press); }
+/* 글자 단추: 밑줄은 2px 줄을 반만(1px) 보이다가, 마우스를 올리면 아래쪽 기준으로 두 배(transform만) */
+.btn.text { background: none; min-height: 44px; padding: 10px 0; font-weight: 400; }
+.btn.text::after, .opt .ol::after { inset: auto 0 calc(50% - .56em); height: 2px; background: currentColor; opacity: 1; transform: scaleY(.5); transform-origin: 0 100%; }
+@media (hover: hover) and (pointer: fine) { .btn.text:hover::after, .opt:hover .ol::after { opacity: 1; transform: none; } }
+.btn.text:focus-visible::after { opacity: 1; transform: none; }
+.btn.text:active:not([aria-disabled="true"])::after { opacity: 1; }
 .btn[aria-disabled="true"], .alts button[aria-disabled="true"] { opacity: .5; cursor: not-allowed; }
+/* 뽑는 동안: 누른 단추(「결과 바로 보기」) 아래 3px 줄이 남은 시간만큼 참(--run). 위치를 기다리면 같은 자리에 오가는 줄(aria-busy) */
+.btn.run::before, .btn[aria-busy="true"]::before { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: currentColor; opacity: .55; transform-origin: left; pointer-events: none; }
+.btn.run::before { animation: run var(--run, 3s) linear both; }
 .btn[aria-busy="true"] { cursor: progress; }
-.btn[aria-busy="true"]::before { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 4px; background: currentColor; opacity: .5; }
-@media (prefers-reduced-motion: no-preference) { .btn[aria-busy="true"]::before { transform-origin: left; animation: busy 1.2s var(--ease-in-out) infinite; } }
-@keyframes busy { 0% { transform: scaleX(0); } 60% { transform: scaleX(1); opacity: .5; } 100% { transform: scaleX(1); opacity: 0; } }
+.btn[aria-busy="true"]::before { animation: busy 1.2s var(--ease-in-out) infinite; }
+@media (prefers-reduced-motion: reduce) { .btn.run::before { display: none; } .btn[aria-busy="true"]::before { animation: none; } }
+@keyframes run { from { transform: scaleX(0); } }
+@keyframes busy { 0% { transform: scaleX(0); } 60% { transform: scaleX(1); opacity: .55; } 100% { transform: scaleX(1); opacity: 0; } }
+.btn .bl { display: block; }
 
 /* ── 첫 화면: 이름 두 낱말 사이에 사주판 (taste-skill name-as-monument, hero 「Title from the top edge to the bottom edge」) ── */
 .hero { position: relative; background: var(--slate); color: var(--ink); min-height: 100svh; padding: 20px var(--m) 32px;
@@ -136,14 +152,30 @@ h1.mono { display: grid; grid-template-columns: subgrid; grid-template-rows: sub
 .friend { font-weight: 600; }
 /* 옵션: 뽑기 옆 글자 단추. 적용 중인 옵션은 단추 안 작은 칩(밑줄은 글자에만) */
 .btn.opt { gap: 10px; text-decoration: none; }
-.opt .ol { text-decoration: underline; text-underline-offset: .22em; text-decoration-thickness: .07em; }
-@media (hover: hover) and (pointer: fine) { .opt:hover .ol { text-decoration-thickness: 2px; } }
+.btn.opt::after { display: none; }   /* 밑줄은 글자(.ol)에만 */
+.opt .ol { position: relative; display: inline-block; }
+.opt .ol::after { content: ""; position: absolute; pointer-events: none; transition: transform var(--t-hover) var(--ease-out); }
+/* 옵션 앞 작은 판: 고리(눈금 여섯)가 마우스에 한 칸(60°) 돌고, 바늘(인주)은 그대로. 옵션 = 판을 맞추는 곳 */
+.dial { width: 22px; height: 22px; flex: none; overflow: visible; }
+.dial .dr { transform-box: view-box; transform-origin: 0 0; transition: transform 320ms var(--ease-out); }
+.dial .pn { fill: var(--accent); }
+@media (hover: hover) and (pointer: fine) { .opt:hover .dial .dr { transform: rotate(60deg); } }
+.opt:focus-visible .dial .dr, .opt[aria-expanded="true"] .dial .dr { transform: rotate(60deg); }
 .ochip { flex: none; padding: 3px 8px; background: var(--paper); font-size: var(--step-small); font-weight: 600; line-height: 1.3; white-space: nowrap; }
 /* 옵션 창(<dialog>): 넓은 화면·태블릿은 가운데, 폰은 아래에서 올라오는 시트. 종이 면 + 먹 45% 가림막, 그림자·둥근 모서리 없음 */
 .opts { width: min(30rem, calc(100vw - 2 * var(--m))); max-width: none; max-height: min(92svh, 46rem); margin: auto; padding: 0; border: 0; border-radius: 0;
   background: var(--paper); color: var(--ink); overscroll-behavior: contain; }
 .opts::backdrop { background: rgb(28 28 28 / .45); }
 html:has(.opts[open]) { overflow: hidden; }
+/* 열기·닫기: 열림 220ms(폰 시트 320ms), 닫힘 150ms(시트 210ms) — 나감이 들어옴보다 짧게. 가림막은 투명도만. 동작 줄이기면 바로 열고 닫음 */
+@media (prefers-reduced-motion: no-preference) {
+  .opts, .opts::backdrop { transition: opacity var(--t-exit) var(--ease-exit), transform var(--t-exit) var(--ease-exit), overlay var(--t-exit) allow-discrete, display var(--t-exit) allow-discrete; }
+  .opts { opacity: 0; transform: scale(.98); }
+  .opts::backdrop { opacity: 0; }
+  .opts[open], .opts[open]::backdrop { opacity: 1; transform: none; transition-duration: 220ms; transition-timing-function: var(--ease-out); }
+  @starting-style { .opts[open] { opacity: 0; transform: scale(.97); } .opts[open]::backdrop { opacity: 0; } }
+}
+.grab { display: none; }
 .opts form { display: grid; gap: 28px; padding: 16px 24px 24px; }
 .ohead { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-right: -10px; }
 .ohead h2 { font: 600 var(--step-lead)/1.25 var(--text); letter-spacing: 0; }
@@ -190,6 +222,8 @@ html:has(.opts[open]) { overflow: hidden; }
 .board .c.on text { fill: var(--co); }
 .re .c { transition: opacity 300ms ease; }
 .re .c.dim { opacity: .45; }
+/* 모자란 기운 칸이 켜질 때: 같은 칸 복사본(음식 색)이 그릇 밑에서 바깥으로 차오름(scale .6 → 1, 판 가운데 기준) */
+.re .ign { fill: var(--cf); transform-box: view-box; transform-origin: 0 0; }   /* view-box 원점 = viewBox의 0,0 = 판 가운데 */
 .fx .bowl { fill: var(--ink); } .fx .rice { fill: var(--paper); } .fx .pin { fill: var(--accent); }
 .dish { position: absolute; left: 50%; top: 50%; width: 85.2%; aspect-ratio: 1; border-radius: 50%; overflow: hidden; translate: -50% -50%;
   display: grid; place-items: center; background: var(--df, var(--ink)); opacity: 0; transform: scale(.27); pointer-events: none; }
@@ -198,6 +232,15 @@ html:has(.opts[open]) { overflow: hidden; }
 .dish .dname { position: relative; max-width: 78%; text-align: center; font: 400 calc(var(--bd) * .085)/1 var(--display); color: var(--do, var(--paper)); overflow-wrap: anywhere; }
 .dish.photo .dname { display: none; }
 .board.full .dish { opacity: 1; transform: none; }
+/* 도장: 그릇이 다 차면 인주 네모 도장이 찍힘(그날 모자란 기운 이름). 안쪽 틀 + 인주가 고르게 안 묻은 결(SVG 잡음 마스크) */
+.seal { position: absolute; z-index: 1; right: 19%; bottom: 19%; padding: .34em .42em .3em; background: var(--accent); color: var(--paper); rotate: -8deg; pointer-events: none;
+  font: 400 calc(var(--bd) * .056)/1 var(--display); letter-spacing: .02em; white-space: nowrap; outline: 2px solid var(--paper); outline-offset: -.2em;
+  -webkit-mask: var(--ink-grain) center / 90px 90px; mask: var(--ink-grain) center / 90px 90px; }
+:root { --ink-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='90'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='2' seed='7'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -2.6 2.35'/%3E%3C/filter%3E%3Crect width='90' height='90' filter='url(%23n)'/%3E%3C/svg%3E"); }
+.dish .seal { opacity: 0; }
+.board.full .dish .seal { opacity: 1; }
+.plate .seal { right: 6%; bottom: 6%; font-size: clamp(1.1rem, .6rem + 1vw, 1.75rem); }
+.plate:not(.photo) .seal { display: none; }
 .board.drawing { cursor: pointer; }
 
 /* ── 결과 (showcase 「Square plate, spare text」): 그날 모자란 기운의 면 위에 반반 ── */
@@ -205,16 +248,18 @@ html:has(.opts[open]) { overflow: hidden; }
   display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); min-height: 88svh; }
 .result.dark :focus-visible { outline-color: var(--paper); }
 .result.dark .btn.tone { background: var(--paper); color: var(--ink); }
-.plate { align-self: center; margin: 48px 40px 48px var(--m); aspect-ratio: 1; position: relative; overflow: hidden; background: var(--cf); display: grid; place-items: center; }
+.plate { align-self: center; margin: 48px 40px 48px var(--m); aspect-ratio: 1; position: relative; overflow: hidden; background: var(--cf); display: grid; place-items: center; clip-path: circle(72% at 50% 50%); }
 .plate img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .plate img:not([src]) { display: none; }
 .plate .pname { position: relative; max-width: 80%; font: 400 clamp(3rem, 6vw, 6rem)/.95 var(--display); color: var(--co); text-align: center; overflow-wrap: anywhere; }
 .plate.photo .pname { display: none; }
 .rside { display: flex; flex-direction: column; justify-content: space-between; gap: 40px; padding: 48px var(--m) 48px 40px; }
-.alts { display: flex; flex-wrap: wrap; gap: 4px 24px; }
-.alts button { font: inherit; font-size: var(--step-body); color: inherit; background: none; border: 0; padding: 10px 0; min-height: 44px; cursor: pointer; text-align: left; text-decoration: underline 2px transparent; text-underline-offset: .45em; }
-.alts button[aria-pressed="true"] { font-weight: 600; text-decoration-color: currentColor; text-decoration-thickness: 4px; }
-@media (hover: hover) and (pointer: fine) { .alts button:hover { text-decoration-color: currentColor; } }
+.alts { position: relative; display: flex; flex-wrap: wrap; gap: 4px 24px; }
+.alts button { font: inherit; font-size: var(--step-body); color: inherit; background: none; border: 0; padding: 10px 0; min-height: 44px; cursor: pointer; text-align: left; text-decoration: underline 2px transparent; text-underline-offset: .45em; transition: opacity var(--t-exit) ease; }
+/* 고른 탭 = 4px 막대 하나가 탭 사이를 미끄러져 옴(240ms, 가다 서는 곡선). 굵기는 바꾸지 않음(줄이 밀리지 않게) */
+.alts .ind { position: absolute; left: 0; top: 0; width: 100px; height: 4px; background: currentColor; transform-origin: 0 0; pointer-events: none; transition: transform var(--t-ui) var(--ease-in-out); }
+@media (hover: hover) and (pointer: fine) { .alts button:not([aria-pressed="true"]):hover { text-decoration-color: currentColor; } }
+@media (prefers-reduced-motion: reduce) { .alts .ind { transition: none; } }
 .rhead { display: grid; gap: 20px; }
 .rhead h2 { font-size: clamp(2.75rem, 1.4rem + 3.8vw, 5.5rem); line-height: .95; overflow-wrap: anywhere; }
 .rhead h2:focus { outline: none; }
@@ -229,6 +274,21 @@ html:has(.opts[open]) { overflow: hidden; }
 .figs .city { font-size: var(--step-lead); line-height: 1.1; }
 .figs .of { font-size: .45em; }   /* 90/100: 100은 작게 */
 .figs dd.rank { grid-row: 2; grid-column: 2; justify-self: start; font: 600 var(--step-body)/1.3 var(--text); text-align: left; }   /* 점수 줄 아래 「상위 23%」 */
+/* 상위 %: 판 눈금처럼 짧은 자(트랙 + 찬 칸). 찬 길이 = 내 점수보다 낮은 사람 비율 */
+.pct { position: relative; display: block; width: 7.5rem; height: 4px; margin-top: 8px; }
+.pct::before, .pct i { content: ""; position: absolute; inset: 0; background: currentColor; }
+.pct::before { opacity: .22; }
+.pct i { transform-origin: left; transform: scaleX(var(--p)); }
+/* 점수 숫자: 화면에 들어오면 자리마다 0부터 굴러 올라감(글자 기둥은 ::after라 innerText는 그대로 「85/100」) */
+.figs .dg { position: relative; display: inline-block; }
+@media (prefers-reduced-motion: no-preference) {
+  .pct i { transition: transform 900ms var(--ease-expo) 350ms; }
+  .figs.wait .pct i { transform: scaleX(0); }
+  .figs:is(.wait, .roll) .dg { color: transparent; clip-path: inset(-.08em -40%); }
+  .figs:is(.wait, .roll) .dg::after { content: "0\A 1\A 2\A 3\A 4\A 5\A 6\A 7\A 8\A 9"; position: absolute; left: 50%; top: 0; translate: -50% 0; white-space: pre; line-height: 1; color: var(--fi); }
+  .figs.roll .dg::after { animation: roll 1000ms var(--ease-expo) calc(var(--k, 0) * 70ms) both; }
+}
+@keyframes roll { to { transform: translateY(calc(var(--d) * -1em)); } }
 .notice { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 16px; color: var(--fi); }
 .acts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .acts .btn { min-height: 72px; justify-content: flex-start; padding-inline: 20px; }
@@ -275,7 +335,8 @@ html:has(.opts[open]) { overflow: hidden; }
 .week li { display: grid; grid-template-columns: 5rem 7rem 7rem minmax(0, 1fr); column-gap: 16px; align-items: center; min-height: 44px; }
 .week li.now { font-weight: 600; }
 .week .wel { display: flex; align-items: center; gap: 8px; }
-.week .dot { width: 14px; height: 14px; border-radius: 50%; background: var(--cf); flex: none; }
+.week .gl, .dist .gl, .ev-bars .gl { width: 14px; height: 14px; }
+.dist .nm, .ev-bars .nm { display: inline-flex; align-items: center; gap: 8px; }
 .week .wdish { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ad { margin: var(--sec) var(--pad) 0; display: grid; justify-items: center; gap: 4px; }
 .ad-label { font-size: var(--step-small); color: var(--muted); }
@@ -306,7 +367,7 @@ html:has(.opts[open]) { overflow: hidden; }
 .mgroup { display: grid; grid-template-columns: 9.5rem minmax(0, 1fr); column-gap: 24px; }
 .mgroup h3 { display: grid; align-content: start; gap: 2px; font: 400 var(--step-body)/1.3 var(--text); }
 .mgroup .word { font: 400 var(--step-lead)/1.1 var(--display); text-decoration: none; display: inline-flex; align-items: center; gap: 10px; }
-.mgroup .word::before { content: ""; width: 14px; height: 14px; border-radius: 50%; background: var(--cf); flex: none; }
+.mgroup .word::before { content: ""; width: 14px; height: 14px; background: var(--cf); flex: none; -webkit-mask: var(--gm) center / contain no-repeat; mask: var(--gm) center / contain no-repeat; }   /* 오행 모양(색만으로 가르지 않게) */
 .mgroup a.word { text-decoration: underline; text-decoration-thickness: .06em; text-underline-offset: .2em; min-height: 44px; }
 :lang(ja) .mgroup .word { font-weight: 800; }
 .mgroup .taste { color: var(--muted); }
@@ -349,30 +410,38 @@ html:has(.opts[open]) { overflow: hidden; }
 .snack { position: fixed; left: 50%; bottom: 24px; z-index: 10; display: flex; align-items: center; gap: 14px; min-height: 48px; max-width: min(560px, calc(100vw - 32px));
   padding: 12px 16px; background: var(--ink); color: var(--paper); translate: -50% 0;
   box-shadow: 0 8px 24px rgba(0, 0, 0, .25); /* taste-skill-ignore: 떠 있는 알림(스낵바)만 그림자 */
-  opacity: 0; transform: translateY(16px); pointer-events: none; transition: opacity var(--t-ui) ease, transform var(--t-ui) var(--ease-out); }
-.snack.on { opacity: 1; transform: none; pointer-events: auto; }
+  opacity: 0; transform: translateY(6px); pointer-events: none; transition: opacity var(--t-exit) var(--ease-exit), transform var(--t-exit) var(--ease-exit); }
+.snack.on { opacity: 1; transform: none; pointer-events: auto; transition: opacity var(--t-ui) var(--ease-out), transform 300ms var(--ease-out); }
+@media (prefers-reduced-motion: reduce) { .snack, .snack.on { transform: none; } }
 .snack img { width: 32px; height: 56px; object-fit: cover; }
 
-/* 등장: 첫 화면 이름은 글줄 뒤에서 올라오고(시그니처), 섹션은 부분마다 한 번 */
+/* 등장: 첫 화면은 넷(낱말 둘 → 설명 → 버튼)이 1.1초 안에. 이름은 글줄 뒤에서 올라오고(시그니처), 버튼은 늦추지 않음.
+   섹션은 부분마다 한 번: 어떻게의 증거(막대는 차오르고 칸은 아래에서 열림), 메뉴판(옆에서), 결과·풀이(화면에 들어올 때 .wait를 뗌) */
 @media (prefers-reduced-motion: no-preference) {
   .js .mono .in { animation: rise 900ms var(--ease-expo) both; }
   .js .mono .w ~ .w .in { animation-delay: 110ms; }
-  .js .sub, .js .go, .js .teaser { animation: fade 600ms var(--ease-out) 380ms both; }
-  .js [data-reveal] { opacity: 0; transform: translateY(24px); transition: opacity 700ms var(--ease-out), transform 900ms var(--ease-out); transition-delay: calc(var(--i, 0) * 80ms); }
-  .js [data-reveal="side"] { transform: translateX(-24px); }
+  .js .sub, .js .teaser { animation: fade 500ms var(--ease-out) 300ms both; }
+  .js .go { animation: fade 250ms var(--ease-out) both; }
+  .js [data-reveal] { opacity: 0; transform: translateY(16px); transition: opacity 450ms var(--ease-out), transform 600ms var(--ease-out); transition-delay: calc(var(--i, 0) * 80ms); }
+  .js [data-reveal="side"] { transform: translateX(-16px); }
   .js [data-reveal].is-in { opacity: 1; transform: none; }
-  .js .rows li { transition: transform var(--t-ui) var(--ease-out); }
-  .opts[open] { animation: pop 220ms var(--ease-out); }
-  .opts[open]::backdrop { animation: dim 220ms ease; }
+  .js .ev-bars[data-reveal], .js .ev-tiles[data-reveal] { opacity: 1; transform: none; }
+  .js .ev-bars[data-reveal]:not(.is-in) .bar, .js .wait .bar { transform: scaleX(0); }
+  .js .ev-tiles[data-reveal]:not(.is-in) .tile, .js .wait .tile { clip-path: inset(100% 0 0 0); }
+  .js .wait .week li { opacity: 0; transform: translateY(8px); }
+  .bar { transform-origin: left; transition: transform 700ms var(--ease-expo) calc(var(--k, 0) * 45ms); }
+  .tile { transition: clip-path 500ms var(--ease-out) calc(var(--k, 0) * 70ms); }
+  .week li { transition: opacity 400ms var(--ease-out) calc(var(--k, 0) * 50ms), transform 400ms var(--ease-out) calc(var(--k, 0) * 50ms); }
+  /* 결과: 이름은 들어올 때 12px 올라옴, 넓은 화면 사진은 그릇 크기 동그라미에서 네모로 열림(판의 그릇 → 접시) */
+  .rhead h2 { transition: opacity 500ms var(--ease-out), transform 700ms var(--ease-expo); }
+  .rhead.wait h2 { opacity: 0; transform: translateY(12px); }
+  .plate { transition: clip-path 1000ms var(--ease-expo); }
+  .plate img { transition: transform 1100ms var(--ease-expo); }
+  .plate.wait { clip-path: circle(30% at 50% 50%); }
+  .plate.wait img { transform: scale(1.1); }
 }
-@keyframes pop { from { opacity: 0; transform: scale(.97); } }
-@keyframes dim { from { opacity: 0; } }
-@keyframes sheet { from { transform: translateY(100%); } }
 @keyframes rise { from { transform: translateY(105%); } }
 @keyframes fade { from { opacity: 0; transform: translateY(12px); } }
-@media (prefers-reduced-motion: reduce) {
-  .js [data-reveal] { transition: opacity 150ms ease; }
-}
 
 /* ── 태블릿 701~1024: 첫 낱말 왼쪽 위, 판 가운데, 둘째 낱말 오른쪽 아래(blueprint 그대로) ── */
 @media (max-width: 1024px) {
@@ -393,6 +462,7 @@ html:has(.opts[open]) { overflow: hidden; }
   .figs dd, .figs dt { grid-column: 1; justify-self: center; text-align: center; overflow-wrap: anywhere; }
   .figs dt { grid-row: 2; }
   .figs dd.rank { grid-row: 2; grid-column: 1; justify-self: center; text-align: center; }   /* 값 → 상위 % → 이름 */
+  .pct { margin-inline: auto; }
   .figs div:has(> .rank) > dt { grid-row: 3; }
   .acts .btn { justify-content: center; }
   .aff { justify-items: center; }
@@ -475,7 +545,17 @@ html:has(.opts[open]) { overflow: hidden; }
   .credits { grid-column: 1 / -1; grid-template-columns: minmax(0, 1fr); }
   .credits > * { text-wrap: balance; }
 }
-@media (max-width: 700px) and (prefers-reduced-motion: no-preference) { .opts[open] { animation: sheet 320ms var(--ease-expo); } }
+/* 폰 시트: 아래에서 320ms에 올라오고 210ms에 내려감. 위 손잡이(36×4)나 머리를 아래로 끌어도 닫힘(스크립트) */
+@media (max-width: 700px) and (prefers-reduced-motion: no-preference) {
+  .opts { opacity: 1; transform: translateY(100%); transition-duration: 210ms; }
+  .opts[open] { transform: none; transition-duration: 320ms; transition-timing-function: var(--ease-expo); }
+  @starting-style { .opts[open] { opacity: 1; transform: translateY(100%); } }
+}
+@media (max-width: 700px) {
+  .grab { display: block; position: relative; justify-self: center; width: 36px; height: 4px; margin: -4px 0 -16px; background: var(--ink); opacity: .35; touch-action: none; cursor: grab; }
+  .grab::before { content: ""; position: absolute; inset: -16px -60px; }   /* 손가락 칸 넓게 */
+  .ohead { touch-action: none; }
+}
 @media print { .board, .fvid, .snack { display: none; } }
 </style>
 <link rel="canonical" href="https://geniedevice.github.io/fortune-bowl/ko/">
@@ -502,7 +582,7 @@ html:has(.opts[open]) { overflow: hidden; }
     <p class="friend" id="friend" hidden data-i18n="friend">친구가 뽑은 오늘의 메뉴가 왔어요. 나도 뽑으면 둘이 같이 먹을 메뉴가 나와요.</p>
     <div class="row">
       <button class="btn primary" id="draw" type="button" data-i18n="draw">오늘의 메뉴 뽑기</button>
-      <button class="btn text opt" id="opt" type="button" aria-haspopup="dialog" aria-controls="opts"><span class="ol" data-i18n="opt">옵션</span><span class="ochip" id="chip-b" hidden data-i18n="opt_bday">생일 적용</span><span class="ochip" id="chip-g" hidden data-i18n="opt_nogeo">위치 끔</span></button>
+      <button class="btn text opt" id="opt" type="button" aria-haspopup="dialog" aria-controls="opts" aria-expanded="false"><svg class="dial" viewBox="-12 -12 24 24" aria-hidden="true" focusable="false"><g class="dr" fill="none" stroke="currentColor"><circle r="8.6" stroke-width="2"/><path d="M0-8.6v3.4M7.45-4.3l-2.94 1.7M7.45 4.3l-2.94-1.7M0 8.6V5.2M-7.45 4.3l2.94-1.7M-7.45-4.3l2.94 1.7" stroke-width="1.6"/></g><circle r="2.4" fill="currentColor"/><path class="pn" d="M-3.2-12.4h6.4L0-7.6z"/></svg><span class="ol" data-i18n="opt">옵션</span><span class="ochip" id="chip-b" hidden data-i18n="opt_bday">생일 적용</span><span class="ochip" id="chip-g" hidden data-i18n="opt_nogeo">위치 끔</span></button>
     </div>
     <p class="hint" id="hint" role="status"></p>
     <noscript><p data-i18n="noscript">자바스크립트를 켜면 뽑을 수 있어요. 아래 메뉴판은 그냥 볼 수 있어요.</p></noscript>
@@ -512,10 +592,10 @@ html:has(.opts[open]) { overflow: hidden; }
 
 <main id="main">
   <section class="result" id="result" hidden aria-labelledby="dish">
-    <figure class="plate" id="plate"><img id="plate-img" alt="" width="900" height="900"><p class="pname" id="plate-name" aria-hidden="true"></p></figure>
+    <figure class="plate" id="plate"><img id="plate-img" alt="" width="900" height="900"><p class="pname" id="plate-name" aria-hidden="true"></p><span class="seal" aria-hidden="true"></span></figure>
     <div class="rside">
       <div class="alts" id="alts" role="group" data-i18n-label="alts" aria-label="같은 기운의 다른 메뉴"></div>
-      <div class="rhead">
+      <div class="rhead" id="rhead">
         <h2 id="dish" tabindex="-1"></h2>
         <p class="dish-en" id="dish-en" hidden></p>
         <p class="why" id="why"></p>
@@ -547,7 +627,7 @@ html:has(.opts[open]) { overflow: hidden; }
   <aside class="ad" id="ad-result" hidden data-i18n-label="ad" aria-label="광고"><p class="ad-label" data-i18n="ad">광고</p></aside>
 
   <section class="how" id="how" aria-labelledby="how-h">
-    <h2 id="how-h" data-i18n="how_h" data-reveal>판이 메뉴를 고르는 법</h2>
+    <h2 id="how-h" data-i18n="how_h">판이 메뉴를 고르는 법</h2>
     <div class="steps" id="steps"><div class="step"><p><strong>먼저</strong> 오늘 날짜의 두 글자를 봐요. 옛 달력에서는 날마다 두 글자 이름(일진)을 붙이고, 이 이름은 60일마다 한 바퀴 돌아요. 12월 3일은 신해 두 글자가 붙은 날이에요.</p></div><div class="step"><p><strong>그다음</strong> 글자마다 든 기운을 세요. 글자 하나에 나무, 불, 흙, 쇠, 물 가운데 한 기운이 들어 있어요. 생일을 넣으면 태어난 시간·날·달·해의 여덟 글자도 같이 세요. 가장 적게 나온 기운이 오늘 채울 기운이에요.</p></div><div class="step"><p><strong>그리고</strong> 지금 있는 나라에서 즐겨 먹는 메뉴를 모아요. 위치로는 나라와 도시만 알아내고, 그 가운데 채울 기운의 메뉴만 남겨요. 여기서는 6가지예요.</p></div><div class="step"><p><strong>마지막으로</strong> 판을 돌려요. 판이 오늘에 멎으면 가운데 그릇에 메뉴 하나가 담겨요. 근처 식당은 지도에서 바로 찾을 수 있어요.</p></div></div>
   </section>
 
@@ -602,6 +682,7 @@ html:has(.opts[open]) { overflow: hidden; }
 
 <dialog class="opts" id="opts" aria-labelledby="opts-h">
   <form id="form" novalidate>
+    <span class="grab" aria-hidden="true"></span>
     <div class="ohead"><h2 id="opts-h" data-i18n="opt">옵션</h2><button class="x" id="opts-x" type="button" data-i18n-label="close" aria-label="닫기"></button></div>
     <div class="bday">
       <div class="field"><label for="birth" data-i18n="birth">생년월일</label><input id="birth" name="bday" type="date" min="1900-01-01" autocomplete="bday" aria-describedby="birth-help"></div>
@@ -627,7 +708,8 @@ import { fillAd, COUPANG } from '../ads.js';
 const $ = id => document.getElementById(id);
 const lang = pickLang(), t = makeT(lang), latin = lang !== 'ko' && lang !== 'ja';
 const EL = i => t('el')[i];
-const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const rmq = matchMedia('(prefers-reduced-motion: reduce)');
+let reduce = rmq.matches; rmq.addEventListener?.('change', e => { reduce = e.matches; });
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const V = (k, role) => `var(--${ELEMENTS[k].key}${role ? '-' + role : ''})`;
 const up = s => latin ? s.toLocaleUpperCase(lang) : s;
@@ -675,7 +757,8 @@ const rings = Object.fromEntries([...board.querySelectorAll('.ring')].map(r => [
 const ang = { cycle: 0, branch: 0, stem: 0, el: 0 };   // 지금 각도(도)
 const setAng = (k, a) => { ang[k] = a; rings[k].style.transform = `rotate(${a}deg)`; };
 const cells = k => [...rings[k].querySelectorAll(k === 'cycle' ? '.t' : '.c')];
-const bowl = $('bowl-dish');
+const bowl = $('bowl-dish'), pin = board.querySelector('.pin');
+bowl.insertAdjacentHTML('beforeend', '<span class="seal" aria-hidden="true"></span>');
 
 // 오늘
 const now = new Date(), f0 = fortune(base(), now), dateStr = new Intl.DateTimeFormat(lang, { month: 'long', day: 'numeric' }).format(now);
@@ -699,11 +782,12 @@ function fit() {
 fit(); document.fonts?.ready.then(fit);
 let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(fit, 120); });
 
-// ── 뽑기: 고리가 돌다 하나씩 멎음(바깥 → 안) → 생일이면 내 글자 칸이 켜짐 → 모자란 기운 → 쉼 → 그릇이 판 전체로 커지며 음식 ──
-// 박자(ms): 출발 0~300 · 60갑자 멎음 700→1500 · 지지 900→1700 · 천간 1100→1900 · 내 글자 1900~2260 · 오행 1500→2300 · 켜짐 2300~2600 · 쉼 350 · 그릇 700
-const SPIN = { cycle: { dir: 1, lockAt: 700, over: 3 }, branch: { dir: -1, lockAt: 900, over: 4 }, stem: { dir: 1, lockAt: 1100, over: 5 }, el: { dir: -1, lockAt: 1500, over: 5 } };
-const UP = 300, DECEL = 600, SETTLE = 200, W0 = .54, HOLD = 350, FILL = 700;
-let anims = [], timers = [], skipFn = null, drawing = false;
+// ── 뽑기: 고리가 돌다 하나씩 멎음(바깥 → 안, 멎을 때마다 바늘이 「딸깍」) → 생일이면 내 글자 칸 → 모자란 기운이 그릇에서 차오름 → 쉼 → 그릇이 판 전체로 커지며 음식 → 도장 ──
+// 박자(ms): 출발 0~300 · 60갑자 멎음 600→1200 · 지지 800→1400 · 천간 1000→1600 · 내 글자 1700~2060 · 오행 1300→2100(차오름 1780~2200) · 쉼 250 · 그릇 650 · 도장 280 + 140 ≈ 3.5초. 다시 뽑기는 0.75배
+const SPIN = { cycle: { dir: 1, lockAt: 600, over: 3 }, branch: { dir: -1, lockAt: 800, over: 4 }, stem: { dir: 1, lockAt: 1000, over: 5 }, el: { dir: -1, lockAt: 1300, over: 5 } };
+const UP = 300, DECEL = 600, SETTLE = 200, W0 = .54, HOLD = 250, FILL = 650, STAMP = 280, IGNITE = 420;
+let anims = [], timers = [], skipFn = null, drawing = false, pace = 1, draws = 0;
+const T = ms => ms * pace;
 function lockRing(k, target) {   // 출발(가속) → 일정 속도 → 감속해서 목표 + 조금 넘음 → 되돌아옴. 구간마다 속도가 이어지게
   const { dir, lockAt, over } = SPIN[k], a0 = ang[k], eff = UP * .6 + (lockAt - UP) + DECEL / 4;
   let span = ((((target - a0) * dir) % 360) + 360) % 360 + over;
@@ -714,12 +798,13 @@ function lockRing(k, target) {   // 출발(가속) → 일정 속도 → 감속�
     { transform: r(w * UP * .6), offset: UP / D, easing: 'linear' },
     { transform: r(w * (eff - DECEL / 4)), offset: lockAt / D, easing: 'cubic-bezier(.25,1,.5,1)' },
     { transform: r(span), offset: (lockAt + DECEL) / D, easing: 'cubic-bezier(.45,0,.55,1)' },
-    { transform: r(span - over) }], { duration: D, fill: 'forwards' });
+    { transform: r(span - over) }], { duration: T(D), fill: 'forwards' });
   ang[k] = a0 + dir * (span - over);
   anims.push(an);
-  return D;
+  return T(D);
 }
-const later = (ms, fn) => timers.push(setTimeout(fn, ms));
+const later = (ms, fn) => timers.push(setTimeout(fn, T(ms)));
+const click = () => pin.animate([{ transform: 'none' }, { transform: 'translateY(16px)', offset: .3 }, { transform: 'none' }], { duration: T(200), easing: 'cubic-bezier(.22,1,.36,1)' });   // 고리가 칸에 걸리는 「딸깍」: 바늘이 안쪽으로 한 번 끄덕
 function lightUp(f, mineP) {   // 칸 켜기(각도와 상관없는 색만)
   const i60 = sexa(f.today);
   cells('cycle')[i60].classList.add('on');
@@ -733,6 +818,7 @@ function settle() {   // 끝난 회전을 인라인 각도로 옮기고 애니�
 }
 function unlight() {
   board.querySelectorAll('.on, .mine, .dim').forEach(x => x.classList.remove('on', 'mine', 'dim'));
+  board.querySelectorAll('.ign').forEach(x => x.remove());
 }
 function finishBoard(f, mineP) {   // 건너뛰기·동작 줄이기: 끝 상태로 바로
   anims.forEach(a => { try { a.finish(); a.commitStyles(); a.cancel(); } catch {} }); anims = [];
@@ -742,20 +828,26 @@ function finishBoard(f, mineP) {   // 건너뛰기·동작 줄이기: 끝 상태
   for (const p of mineP) { cells('stem')[p[0]].classList.add('mine'); cells('branch')[p[1]].classList.add('mine'); }
   cells('el').forEach((c, i) => c.classList.toggle(i === f.el ? 'on' : 'dim', true));
 }
-function spinBoard(f, mineP) {   // 돌기 시작, 다 켜질 때까지의 ms를 돌려줌
+function ignite(k) {   // 모자란 기운: 나머지는 .45로 물러나고, 그 칸은 그릇 밑에서 음식 색이 바깥으로 차오름
+  const cs = cells('el'), c = cs[k], p = c.querySelector('path'), g = p.cloneNode();
+  cs.forEach((x, i) => { if (i !== k) x.classList.add('dim'); });
+  g.setAttribute('class', 'ign'); p.after(g);
+  anims.push(g.animate([{ transform: 'scale(.6)' }, { transform: 'none' }], { duration: T(IGNITE), easing: 'cubic-bezier(.16,1,.3,1)' }));
+  later(IGNITE * .4, () => c.classList.add('on'));   // 글자 색은 차오름이 글자에 닿을 때
+}
+function spinBoard(f, mineP) {   // 돌기 시작, 판이 다 켜질 때까지의 ms를 돌려줌
   unlight();
   const tgt = { cycle: at('cycle', sexa(f.today)), branch: at('branch', f.today[1]), stem: at('stem', f.today[0]), el: at('el', f.el) };
   if (reduce) { for (const k in tgt) setAng(k, tgt[k]); return 0; }
   board.querySelectorAll('.ring').forEach(r => r.style.willChange = 'transform');
-  const ends = Object.keys(tgt).map(k => lockRing(k, tgt[k]));
-  const i60 = sexa(f.today);
-  later(SPIN.cycle.lockAt + DECEL - 120, () => cells('cycle')[i60].classList.add('on'));
-  later(SPIN.branch.lockAt + DECEL - 120, () => cells('branch')[f.today[1]].classList.add('on'));
-  later(SPIN.stem.lockAt + DECEL - 120, () => cells('stem')[f.today[0]].classList.add('on'));
-  mineP.forEach((p, j) => later(1900 + j * 90, () => { cells('stem')[p[0]].classList.add('mine'); cells('branch')[p[1]].classList.add('mine'); }));
-  const lit = Math.max(...ends);
-  later(lit, () => cells('el').forEach((c, i) => c.classList.add(i === f.el ? 'on' : 'dim')));
-  return lit + 300;
+  Object.keys(tgt).forEach(k => lockRing(k, tgt[k]));
+  const i60 = sexa(f.today), arrive = k => SPIN[k].lockAt + DECEL - 120;   // 고리가 바늘 밑 칸에 닿는 때
+  later(arrive('cycle'), () => { cells('cycle')[i60].classList.add('on'); click(); });
+  later(arrive('branch'), () => { cells('branch')[f.today[1]].classList.add('on'); click(); });
+  later(arrive('stem'), () => { cells('stem')[f.today[0]].classList.add('on'); click(); });
+  mineP.forEach((p, j) => later(1700 + j * 90, () => { cells('stem')[p[0]].classList.add('mine'); cells('branch')[p[1]].classList.add('mine'); }));
+  later(arrive('el'), () => { click(); ignite(f.el); });
+  return T(Math.max(SPIN.el.lockAt + DECEL + SETTLE, arrive('el') + IGNITE));
 }
 function fillBowl(d, skipAnim) {   // 가운데 그릇이 판 전체로 커지며 음식이 담김(사진 없으면 그 기운 색 + 이름)
   const [name, el, , img] = d;
@@ -764,12 +856,21 @@ function fillBowl(d, skipAnim) {   // 가운데 그릇이 판 전체로 커지�
   if (img) im.src = img; else im.removeAttribute('src');
   bowl.classList.toggle('photo', !!img);
   bowl.querySelector('.dname').textContent = name;
+  bowl.querySelector('.seal').textContent = up(EL(el));
   board.classList.add('full');
   if (skipAnim) return 0;
   if (reduce) { bowl.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200, easing: 'ease' }); return 200; }
-  bowl.animate([{ opacity: 0, transform: 'scale(.27)' }, { opacity: 1, offset: .25 }, { opacity: 1, transform: 'none' }], { duration: FILL, easing: 'cubic-bezier(.16,1,.3,1)' });
-  if (img) im.animate([{ transform: 'scale(1.08)' }, { transform: 'none' }], { duration: 900, easing: 'cubic-bezier(.16,1,.3,1)' });
-  return FILL;
+  bowl.animate([{ opacity: 0, transform: 'scale(.27)' }, { opacity: 1, offset: .25 }, { opacity: 1, transform: 'none' }], { duration: T(FILL), easing: 'cubic-bezier(.16,1,.3,1)' });
+  if (img) im.animate([{ transform: 'scale(1.08)' }, { transform: 'none' }], { duration: T(900), easing: 'cubic-bezier(.16,1,.3,1)' });
+  bowl.querySelector('.seal').animate([{ opacity: 0 }, { opacity: 0 }], { duration: T(FILL) + 120 });   // 도장은 그릇이 다 찬 뒤에
+  return T(FILL);
+}
+function stamp() {   // 도장이 떨어져(가속) 찍히고 .96까지 눌렸다 제자리, 그릇은 찍히는 순간 .985로 한 번 받음
+  if (reduce) return 0;
+  const sl = bowl.querySelector('.seal'), D = T(STAMP);
+  sl.animate([{ opacity: 0, transform: 'scale(1.5)', easing: 'cubic-bezier(.55,.055,.675,.19)' }, { opacity: 1, transform: 'scale(.96)', offset: .55, easing: 'cubic-bezier(.22,1,.36,1)' }, { opacity: 1, transform: 'none' }], { duration: D });
+  bowl.animate([{ scale: '1' }, { scale: '.985', offset: .35 }, { scale: '1' }], { duration: T(220), delay: D * .55, easing: 'cubic-bezier(.22,1,.36,1)' });
+  return D + T(140);
 }
 function emptyBowl() {
   if (!board.classList.contains('full')) return 0;
@@ -803,12 +904,17 @@ function busy(on, by) {
   drawing = on;
   board.classList.toggle('drawing', on);
   [...drawBtns(), $('opt'), $('add-bday'), ...$('alts').querySelectorAll('button')].forEach(b => { if (b === by) return; if (on) b.setAttribute('aria-disabled', 'true'); else b.removeAttribute('aria-disabled'); });
-  if (on) { by.dataset.label = by.textContent; by.textContent = t('skip'); }
-  else drawBtns().forEach(b => { if (b.dataset.label) { b.textContent = b.dataset.label; delete b.dataset.label; } b.removeAttribute('aria-busy'); });
+  if (on) {   // 이름만 바꾸고 폭은 그대로(옆 「옵션」이 밀리지 않게), 새 이름은 6px 아래에서 200ms
+    by.style.minWidth = by.offsetWidth + 'px'; by.dataset.label = by.textContent;
+    const sp = Object.assign(document.createElement('span'), { className: 'bl', textContent: t('skip') });
+    by.replaceChildren(sp);
+    if (!reduce) sp.animate([{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }], { duration: 200, easing: 'cubic-bezier(.22,1,.36,1)' });
+  }
+  else drawBtns().forEach(b => { if (b.dataset.label) { b.textContent = b.dataset.label; delete b.dataset.label; b.style.minWidth = ''; } b.removeAttribute('aria-busy'); b.classList.remove('run'); });
 }
 const loaded = src => { if (!src) return Promise.resolve(); const im = new Image(); im.src = src; return im.decode().catch(() => {}); };
 let skipped = false, skipRes = null;
-const skip = () => { if (!drawing || skipped) return; skipped = true; skipFn?.(); skipRes?.(); };
+const skip = () => { if (!drawing || skipped) return; skipped = true; drawBtns().forEach(b => b.classList.remove('run')); skipFn?.(); skipRes?.(); };
 board.addEventListener('click', skip);
 addEventListener('keydown', e => { if (drawing && e.key === 'Escape') { e.preventDefault(); skip(); } });
 
@@ -824,29 +930,38 @@ async function draw(by) {
   const rect = board.getBoundingClientRect();
   if (rect.top < 0 || rect.bottom > innerHeight) board.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' });
   await until(emptyBowl());
+  pace = draws++ ? .75 : 1;   // 같은 날 다시 뽑기는 짧게(0.75배)
   const locP = loc ? Promise.resolve(loc) : locate();
+  const pickP = locP.then(async l => {   // 위치가 오면 판이 도는 동안 메뉴를 고르고 사진을 미리 풀어 둠(그릇이 찰 때 기다리지 않게)
+    const pool = poolFor(l.cc), dishes = pool.dishes.filter(x => x[1] === f.el);
+    let d; do { d = dishes[Math.floor(Math.random() * dishes.length)]; } while (dishes.length > 1 && d === last);
+    await Promise.race([loaded(d[3]), sleep(2500)]);
+    return { pool, d };
+  });
   if (!loc) $('hint').textContent = geoOn && perm === 'prompt' ? t('loc_ask') : '';
   skipFn = () => finishBoard(f, mineP);
   const lit = spinBoard(f, mineP);
   if (reduce) finishBoard(f, mineP);
-  await until(reduce ? 800 : lit + HOLD);   // 동작 줄이기: 돌지 않고 멎은 판(색만 바뀜)을 잠깐 보여 줌
+  else { by.style.setProperty('--run', lit + T(HOLD + FILL + STAMP + 140) + 'ms'); by.classList.add('run'); }   // 남은 시간 줄
+  await until(reduce ? 800 : lit + T(HOLD));   // 동작 줄이기: 돌지 않고 멎은 판(색만 바뀜)을 잠깐 보여 줌
   // 위치를 아직 기다리면 버튼에 진행 줄
   if (!loc) {
-    const t0 = setTimeout(() => { by.setAttribute('aria-busy', 'true'); $('hint').textContent = t('locating'); }, 120);
+    const t0 = setTimeout(() => { by.classList.remove('run'); by.setAttribute('aria-busy', 'true'); $('hint').textContent = t('locating'); }, 120);
     loc = await locP; clearTimeout(t0);
     $('hint').textContent = '';
   }
   if (skipped) finishBoard(f, mineP);
-  const pool = poolFor(loc.cc), dishes = pool.dishes.filter(d => d[1] === f.el);
-  let d; do { d = dishes[Math.floor(Math.random() * dishes.length)]; } while (dishes.length > 1 && d === last);
+  const { pool, d } = await pickP;
   last = d;
-  await Promise.race([loaded(d[3]), sleep(2500)]);
   skipFn = null;
   board.querySelectorAll('.ring').forEach(r => r.style.willChange = '');
   render(f, d, pool);                                        // 숨긴 채로 글자만 채움(배치 계산은 그릇이 다 찬 뒤)
+  arm();
   await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
   const fillMs = fillBowl(d, skipped);
   await until(skipped ? 0 : fillMs);
+  await until(skipped ? 0 : stamp());
+  if (skipped) bowl.getAnimations({ subtree: true }).forEach(a => a.finish());
   settle();
   busy(false);
   res.hidden = rd.hidden = false;
@@ -869,6 +984,7 @@ function render(f, d, pool, keepAlts) {
   if (img) { pim.src = img; pim.alt = name; } else { pim.removeAttribute('src'); pim.alt = ''; }
   pl.classList.toggle('photo', !!img);
   $('plate-name').textContent = EL(el);
+  pl.querySelector('.seal').textContent = up(EL(el));
   // 같은 기운 다른 메뉴(탭 셋): 뽑힌 것 + 두 개
   if (!keepAlts) {
     const same = pool.dishes.filter(x => x[1] === el && x !== d);
@@ -876,7 +992,9 @@ function render(f, d, pool, keepAlts) {
     shown.alts = [d, ...pick];
   }
   const dl = pool.lang !== lang ? ` lang="${pool.lang}"` : '';   // 다른 나라 메뉴 이름은 그 나라 말로 읽게
-  $('alts').innerHTML = shown.alts.map((x, i) => `<button type="button" data-i="${i}" aria-pressed="${x === d}"${dl}>${x[0]}</button>`).join('');
+  if (keepAlts) $('alts').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', shown.alts[+b.dataset.i] === d));   // 탭은 다시 그리지 않음(포커스·막대 유지)
+  else $('alts').innerHTML = shown.alts.map((x, i) => `<button type="button" data-i="${i}" aria-pressed="${x === d}"${dl}>${x[0]}</button>`).join('') + '<i class="ind" aria-hidden="true"></i>';
+  moveInd(!keepAlts);
   $('dish').textContent = name;
   if (dl) $('dish').lang = pool.lang; else $('dish').removeAttribute('lang');
   $('dish-en').hidden = !(en && pool.lang !== lang);
@@ -884,8 +1002,9 @@ function render(f, d, pool, keepAlts) {
   const why = friend && mine ? 'why_both' : mine || friend ? 'why_me' : 'why';
   $('why').textContent = t(why, { gz: DAY(f.today), el: EL(el), desc: t('desc')[el] });
   const city = loc.city || new Intl.DisplayNames([lang], { type: 'region' }).of(loc.cc || 'KR');
+  const sc = String(f.score), share = topShare(f.score, now);
   $('figs').innerHTML = `<div><dt>${t('fl_weak')}</dt><dd><span class="chip e${el}">${EL(el)}</span></dd></div>` +
-    `<div><dt>${t('fl_score')}</dt><dd class="num">${f.score}<span class="of">/100</span></dd><dd class="rank">${rank(f.score)}</dd></div>` +
+    `<div><dt>${t('fl_score')}</dt><dd class="num">${[...sc].map((c, i) => `<span class="dg" style="--d:${c};--k:${i}">${c}</span>`).join('')}<span class="of">/100</span></dd><dd class="rank">${rank(f.score)}<span class="pct" aria-hidden="true" style="--p:${(1 - share).toFixed(3)}"><i></i></span></dd></div>` +
     `<div><dt>${t('fl_where')}</dt><dd class="city">${city}</dd></div>`;
   const q = encodeURIComponent(name), google = loc.lat != null ? `https://www.google.com/maps/search/${q}/@${loc.lat},${loc.lng},15z` : `https://www.google.com/maps/search/?api=1&query=${q}`;
   const kr = loc.cc === 'KR';   // 한국에서만 카카오맵을 글자 링크로 덧붙임
@@ -901,11 +1020,27 @@ function render(f, d, pool, keepAlts) {
   $('save').textContent = t(canSend ? 'send' : 'save');
   reading(f, pool);
 }
-$('alts').addEventListener('click', e => {
+// 탭: 막대는 누르자마자 옮기고, 사진을 다 푼 다음 이름·이유·사진을 한 번에 바꿔 200ms에 들어오게(빠르게 여러 번 누르면 마지막 것만)
+function moveInd(instant) {
+  const b = $('alts').querySelector('[aria-pressed="true"]'), i = $('alts').querySelector('.ind');
+  if (!b || !i) return;
+  if (instant) i.style.transition = 'none';
+  i.style.transform = `translate(${b.offsetLeft}px, ${b.offsetTop + b.offsetHeight - 8}px) scaleX(${b.offsetWidth / 100})`;
+  if (instant) { i.getBoundingClientRect(); i.style.transition = ''; }
+}
+new ResizeObserver(() => moveInd(true)).observe($('alts'));
+let tabTok = 0;
+$('alts').addEventListener('click', async e => {
   const b = e.target.closest('button'); if (!b || drawing || b.getAttribute('aria-disabled') === 'true') return;
   const d = shown.alts[+b.dataset.i]; if (d === shown.d) return;
+  const tok = ++tabTok;
+  $('alts').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
+  moveInd();
+  await Promise.race([loaded(d[3]), sleep(1200)]);
+  if (tok !== tabTok || drawing) return;
   last = d; fillBowl(d, true); render(shown.f, d, shown.pool, true);
-  $('alts').querySelector(`[data-i="${b.dataset.i}"]`).focus();   // 다시 그린 단추로 포커스
+  if (!reduce) [[$('dish'), 6], [$('why'), 0], [$('plate-img'), 0], [bowl.querySelector('img'), 0]].forEach(([el, y]) =>
+    el.animate([{ opacity: 0, transform: `translateY(${y}px)` }, { opacity: 1, transform: 'none' }], { duration: 200, easing: 'cubic-bezier(.22,1,.36,1)' }));
 });
 
 const tile = (p, j, cls = '') => {   // 원국표 한 칸: 글자 + 기운 이름(라틴 문자 언어는 글자 자체가 이름이라 작은 줄은 기운)
@@ -920,12 +1055,12 @@ function reading(f, pool) {
   $('chart-read').textContent = t(chart ? 'chart_read' : 'chart_read_day');
   $('chart-read').classList.toggle('long', !!chart);
   const head = cols.map(([k]) => k === 'today' ? `<th scope="col" class="today-h">${t('ch_today')}</th>` : `<th scope="col">${t('ch_h')[[3, 2, 1, 0].indexOf(k)]}</th>`).join('');
-  const row = j => `<tr><th scope="row">${t('ch_r')[j]}</th>${cols.map(([k, p]) => `<td${k === 'today' ? ' class="today"' : ''}>${p ? tile(p, j) : `<span aria-hidden="true">–</span><span class="sr">${t('hour_unknown')}</span>`}</td>`).join('')}</tr>`;
+  const row = j => `<tr><th scope="row">${t('ch_r')[j]}</th>${cols.map(([k, p], ci) => `<td style="--k:${ci + j}"${k === 'today' ? ' class="today"' : ''}>${p ? tile(p, j) : `<span aria-hidden="true">–</span><span class="sr">${t('hour_unknown')}</span>`}</td>`).join('')}</tr>`;
   $('pillars').innerHTML = `<caption class="sr">${chart ? t('chart_h') : t('chart_day')}</caption><thead><tr><td></td>${head}</tr></thead><tbody>${row(0)}${row(1)}</tbody>`;
   $('chart-add').hidden = !!chart;
   // 오행 개수: 이름 · 막대(0이면 막대 없음) · 개수와 % · 가장 적은 칸 표시
   const pct = new Intl.NumberFormat(lang, { style: 'percent' }), total = f.eff.reduce((a, b) => a + b, 0), min = Math.min(...f.eff), ties = f.eff.filter(n => n === min).length;
-  $('dist').innerHTML = f.eff.map((n, k) => `<li class="e${k}${k === f.el ? ' lo' : ''}"><span class="nm">${EL(k)}</span><span>${n ? `<span class="bar" style="--v:${n / Math.max(...f.eff)}"></span>` : ''}${k === f.el ? `<span class="tag">${t('dist_weak')}</span>` : ''}</span><span class="val">${n} (${pct.format(n / total)})</span></li>`).join('');
+  $('dist').innerHTML = f.eff.map((n, k) => `<li class="e${k}${k === f.el ? ' lo' : ''}" style="--k:${k}"><span class="nm"><i class="gl" aria-hidden="true"></i>${EL(k)}</span><span>${n ? `<span class="bar" style="--v:${n / Math.max(...f.eff)}"></span>` : ''}${k === f.el ? `<span class="tag">${t('dist_weak')}</span>` : ''}</span><span class="val">${n} (${pct.format(n / total)})</span></li>`).join('');
   $('dist-note').textContent = t('dist_sum', { n: total }) + (ties > 1 ? ' ' + t('dist_tie', { n: ties }) : '');
   const e = ELEMENTS[f.el];
   $('lucky').innerHTML = `<div><dt>${t('l_color')}</dt><dd><i class="sw e${f.el}"></i>${t('color')[f.el]}</dd></div><div><dt>${t('l_num')}</dt><dd>${e.num.join(', ')}</dd></div><div><dt>${t('l_dir')}</dt><dd>${t('dir')[f.el]}</dd></div>`;
@@ -934,16 +1069,22 @@ function reading(f, pool) {
   $('week').innerHTML = Array.from({ length: 7 }, (_, i) => {
     const day = new Date(now); day.setDate(day.getDate() + i);
     const w = fortune(base(), day), ds = pool.dishes.filter(x => x[1] === w.el), dish = ds[hash(ymd(day)) % ds.length][0];
-    return `<li class="e${w.el}${i ? '' : ' now'}"><span>${wd.format(day)}</span><span>${DAY(w.today)}</span><span class="wel"><i class="dot"></i>${EL(w.el)}</span><span class="wdish"${pool.lang !== lang ? ` lang="${pool.lang}"` : ''}>${dish}</span></li>`;
+    return `<li class="e${w.el}${i ? '' : ' now'}" style="--k:${i}"><span>${wd.format(day)}</span><span>${DAY(w.today)}</span><span class="wel"><i class="gl" aria-hidden="true"></i>${EL(w.el)}</span><span class="wdish"${pool.lang !== lang ? ` lang="${pool.lang}"` : ''}>${dish}</span></li>`;
   }).join('');
 }
-// 결과 장면: 이름이 자리 잡고 → 나머지는 그대로(움직이는 건 1~2개). 포커스는 메뉴 이름으로
+// 결과 장면: 뽑을 때마다 결과·풀이의 부분들에 .wait(시작 상태)를 걸고, 화면에 들어오는 순간 떼어 냄(화면 밖에서는 안 움직임).
+// 이름은 12px 올라오고, 넓은 화면 사진은 그릇 동그라미에서 네모로 열리고, 점수는 0부터 굴러 오르고, 상위 % 자와 막대가 차오름. 포커스는 메뉴 이름으로
+const wio = new IntersectionObserver(es => es.forEach(x => {
+  if (!x.isIntersecting) return;
+  const el = x.target; wio.unobserve(el); el.classList.remove('wait');
+  if (el.id === 'figs') { el.classList.add('roll'); setTimeout(() => el.classList.remove('roll'), 1300); }
+}), { rootMargin: '0px 0px -12% 0px' });
+function arm() {
+  if (reduce) return;
+  [$('plate'), $('rhead'), $('figs'), ...rd.querySelectorAll('.rd')].forEach(el => { el.classList.remove('roll'); el.classList.add('wait'); wio.observe(el); });
+}
 function reveal() {
   const h = $('dish'), target = innerWidth <= 1024 ? board : res;
-  if (!reduce) {
-    h.animate([{ opacity: 0, transform: 'translateY(24px)' }, { opacity: 1, transform: 'none' }], { duration: 800, easing: 'cubic-bezier(.16,1,.3,1)' });
-    $('plate').animate([{ opacity: 0, transform: 'scale(1.04)' }, { opacity: 1, transform: 'none' }], { duration: 900, easing: 'cubic-bezier(.16,1,.3,1)' });
-  }
   target.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
   h.focus({ preventScroll: true });
 }
@@ -967,12 +1108,21 @@ function openOpts(by) {
   $('birth').value = applied.birth; $('hour').value = applied.hour; $('geo').checked = geoOn;
   birthErr(false);
   dlg.showModal();
+  $('opt').setAttribute('aria-expanded', String(by === $('opt')));
 }
 $('opt').addEventListener('click', () => openOpts($('opt')));
 $('add-bday').addEventListener('click', () => openOpts($('add-bday')));
 $('opts-x').addEventListener('click', () => dlg.close());
 dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });   // 가림막 누르기(창 안쪽은 form이 덮음)
-dlg.addEventListener('close', () => opener?.focus());
+dlg.addEventListener('close', () => { $('opt').setAttribute('aria-expanded', 'false'); opener?.focus(); });
+// 폰 시트: 손잡이나 머리를 아래로 끌면 손가락을 따라오고, 90px 넘게 또는 빠르게 내리면 닫힘(아니면 제자리로). 닫기 단추·Esc·가림막은 그대로
+let drag = null;
+for (const h of [dlg.querySelector('.grab'), dlg.querySelector('.ohead')]) {
+  h.addEventListener('pointerdown', e => { if (innerWidth > 700 || e.button || e.target.closest('button')) return; drag = { y: e.clientY, t: e.timeStamp }; dlg.style.transition = 'none'; h.setPointerCapture(e.pointerId); });
+  h.addEventListener('pointermove', e => { if (drag) dlg.style.transform = `translateY(${Math.max(0, e.clientY - drag.y)}px)`; });
+  const end = e => { if (!drag) return; const dy = e.clientY - drag.y, v = dy / Math.max(1, e.timeStamp - drag.t); drag = null; dlg.style.transition = dlg.style.transform = ''; if (e.type === 'pointerup' && (dy > 90 || v > .6)) dlg.close(); };
+  h.addEventListener('pointerup', end); h.addEventListener('pointercancel', end);
+}
 $('birth').addEventListener('input', () => birthErr(false));
 $('form').addEventListener('reset', e => { e.preventDefault(); $('birth').value = ''; $('hour').value = ''; $('geo').checked = true; cleared = true; birthErr(false); });
 $('form').addEventListener('submit', ev => {
@@ -1007,8 +1157,11 @@ function snack(msg, img = '') {
   const im = $('snack-img'); im.hidden = !img; if (img) im.src = img; else im.removeAttribute('src');
   $('snack-text').textContent = $('snack-sr').textContent = msg;
   $('snack').classList.add('on');
-  snackT = setTimeout(() => { $('snack').classList.remove('on'); snackT = setTimeout(() => { $('snack-text').textContent = $('snack-sr').textContent = ''; }, 300); }, 4000);
+  hideSnack(4000);
 }
+function hideSnack(ms) { clearTimeout(snackT); snackT = setTimeout(() => { $('snack').classList.remove('on'); snackT = setTimeout(() => { $('snack-text').textContent = $('snack-sr').textContent = ''; }, 300); }, ms); }
+$('snack').addEventListener('pointerenter', () => clearTimeout(snackT));   // 마우스를 올려 두면 안 사라짐
+$('snack').addEventListener('pointerleave', () => { if ($('snack').classList.contains('on')) hideSnack(2000); });
 const shareUrl = () => location.origin + location.pathname + (mine ? '?e=' + mine.join('') : '');
 $('share').addEventListener('click', async () => {
   const text = t('share_text', { dish: shown.d[0] }), url = shareUrl();
@@ -1050,13 +1203,13 @@ document.querySelectorAll('[data-reveal]').forEach(el => io.observe(el));
   const hp = t('how'), cc = guessCountry(), pool = poolFor(cc), n = pool.dishes.filter(d => d[1] === f0.el).length;
   const alt = f => { const d = POOLS.KR.dishes.find(x => x[3]?.endsWith(f)); return lang === 'ko' ? d[0] : ''; };   // 다른 언어에선 장식 사진(설명은 문단에)
   const ev = [
-    `<div class="ev ev-tiles">${tile(f0.today, 0)}${tile(f0.today, 1)}</div>`,
-    `<ul class="ev ev-bars num">${f0.eff.map((v, k) => `<li class="e${k}"><span>${EL(k)}</span><span>${v ? `<span class="bar" style="--v:${v / Math.max(...f0.eff)}"></span>` : ''}</span><span>${v}</span></li>`).join('')}</ul>`,
-    `<div class="ev ev-row"><img src="../assets/korean-stew-kimchi-jjigae-01.jpg" alt="${alt('korean-stew-kimchi-jjigae-01.jpg')}" width="1500" height="844" loading="lazy"><img src="../assets/korean-noodle-kalguksu-01.jpg" alt="${alt('korean-noodle-kalguksu-01.jpg')}" width="1500" height="1000" loading="lazy"><img src="../assets/vegetable-gimbap.jpg" alt="${alt('vegetable-gimbap.jpg')}" width="1500" height="1000" loading="lazy"></div>`,
-    `<figure class="ev ev-wide"><img src="../assets/korean-food-bibim-ssambap-ingredient-01.jpg" alt="${alt('korean-food-bibim-ssambap-ingredient-01.jpg')}" width="1500" height="1000" loading="lazy"></figure>`,
+    `<div class="ev ev-tiles" data-reveal><span style="--k:0">${tile(f0.today, 0)}</span><span style="--k:1">${tile(f0.today, 1)}</span></div>`,
+    `<ul class="ev ev-bars num" data-reveal>${f0.eff.map((v, k) => `<li class="e${k}" style="--k:${k}"><span class="nm"><i class="gl" aria-hidden="true"></i>${EL(k)}</span><span>${v ? `<span class="bar" style="--v:${v / Math.max(...f0.eff)}"></span>` : ''}</span><span>${v}</span></li>`).join('')}</ul>`,
+    `<div class="ev ev-row" data-reveal><img src="../assets/korean-stew-kimchi-jjigae-01.jpg" alt="${alt('korean-stew-kimchi-jjigae-01.jpg')}" width="1500" height="844" loading="lazy"><img src="../assets/korean-noodle-kalguksu-01.jpg" alt="${alt('korean-noodle-kalguksu-01.jpg')}" width="1500" height="1000" loading="lazy"><img src="../assets/vegetable-gimbap.jpg" alt="${alt('vegetable-gimbap.jpg')}" width="1500" height="1000" loading="lazy"></div>`,
+    `<figure class="ev ev-wide" data-reveal><img src="../assets/korean-food-bibim-ssambap-ingredient-01.jpg" alt="${alt('korean-food-bibim-ssambap-ingredient-01.jpg')}" width="1500" height="1000" loading="lazy"></figure>`,
   ];
-  $('steps').innerHTML = hp.map(([run, body], i) => `<div class="step" data-reveal style="--i:${i % 2}"><p><strong>${run}</strong> ${body.replace('{date}', dateStr).replace('{gz}', DAY(f0.today)).replace('{n}', n)}</p>${ev[i]}</div>`).join('');
-  document.querySelectorAll('.step').forEach(el => io.observe(el));
+  $('steps').innerHTML = hp.map(([run, body], i) => `<div class="step"><p><strong>${run}</strong> ${body.replace('{date}', dateStr).replace('{gz}', DAY(f0.today)).replace('{n}', n)}</p>${ev[i]}</div>`).join('');
+  document.querySelectorAll('.step [data-reveal]').forEach(el => io.observe(el));
 })();
 
 // 메뉴판: 넓은 화면에서 화면 가운데를 지나는 기운의 사진이 왼쪽에
