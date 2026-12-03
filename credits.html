@@ -11,18 +11,41 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Black+Han+Sans&family=Gothic+A1:wght@400;600&family=Work+Sans:wght@400;600&display=swap" rel="stylesheet">
 <style>
-:root { --bg: #f6f6f4; --ink: #1c1c1c; --muted: #474d52; --display: "Anton", "Black Han Sans", sans-serif; --text: "Work Sans", "Gothic A1", system-ui, sans-serif; }
-html { color-scheme: light; }
-body { margin: 0; background: var(--bg); color: var(--ink); font: 400 18px/1.6 var(--text); font-synthesis: none; }
+/* 메인 페이지와 같은 토큰(색·글자 단계·간격 4의 배수·높이). 출처 페이지(credits.html)도 이 머리를 씀 */
+:root { --paper: #f6f6f4; --paper-2: #e9ecec; --slate-3: #dde2e5; --ink: #1c1c1c; --muted: #474d52; --on-ink-2: #cfd3d5; --accent: #b51f2e; --accent-hi: #941826;
+  --display: "Anton", "Black Han Sans", sans-serif; --text: "Work Sans", "Gothic A1", system-ui, sans-serif;
+  --step-small: clamp(0.8125rem, 0.79rem + 0.1vw, 0.875rem); --step-body: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+  --step-lead: clamp(1.25rem, 1.1rem + 0.7vw, 1.625rem); --step-title: clamp(2.5rem, 1.1rem + 4.2vw, 5rem);
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px; --s7: 48px; --s8: 64px; --s9: 96px; --h-sm: 44px;
+  --m: clamp(16px, 2.2vw, 32px); }
+html { color-scheme: light; scroll-padding-top: 88px; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 400 var(--step-body)/1.6 var(--text); font-synthesis: none; -webkit-text-size-adjust: 100%; }
 :lang(ko) { word-break: keep-all; }
-main { max-width: 720px; padding: 32px clamp(16px, 4.4vw, 72px) 120px; }
-a { color: inherit; text-underline-offset: 0.2em; text-decoration-thickness: 1px; }
-a:hover { text-decoration-thickness: 2px; }
+a { color: inherit; text-underline-offset: .2em; text-decoration-thickness: .07em; }
+@media (hover: hover) and (pointer: fine) { a:hover { text-decoration-thickness: 2px; } }
 :focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
-.home { font: 400 28px/1 var(--display); text-decoration: none; text-transform: uppercase; }
-h1, .h1 { font: 400 clamp(40px, 6vw, 72px)/1 var(--display); margin: 96px 0 16px; }
-h2, h3 { font: 600 24px/1.25 var(--text); margin: 56px 0 12px; }
-.date { color: var(--muted); margin: 0; }
+/* 머리 띠: 이름(처음으로) + 뽑기 단추 하나 */
+.bar { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; justify-content: space-between; gap: var(--s4); min-height: 64px; padding: var(--s2) var(--m); background: var(--paper); }
+.home { font: 400 clamp(1.25rem, 1rem + 1vw, 1.625rem)/1 var(--display); text-decoration: none; text-transform: uppercase; }
+.cta { flex: none; display: inline-flex; align-items: center; min-height: var(--h-sm); padding: var(--s2) var(--s4); background: var(--accent); color: var(--paper); font-weight: 600; text-decoration: none;
+  transition: transform 240ms cubic-bezier(.22, 1, .36, 1), background-color 180ms cubic-bezier(.22, 1, .36, 1); }
+@media (hover: hover) and (pointer: fine) { .cta:hover { background: var(--accent-hi); } }
+@media (max-width: 480px) { .kn { display: none; } }
+.cta:active { transform: translateY(1px) scale(.97); transition-duration: 90ms; }
+main { max-width: calc(720px + 2 * var(--m)); margin-inline: auto; padding: var(--s7) var(--m) var(--s9); }   /* 글 단은 가운데 한 줄기, 머리 띠·끝은 전체 폭 */
+h1, .h1 { font: 400 var(--step-title)/1 var(--display); margin: var(--s7) 0 var(--s4); }
+main > h1:first-child { margin-top: var(--s5); }
+h2, h3 { font: 600 var(--step-lead)/1.25 var(--text); margin: var(--s7) 0 var(--s3); }
+p { margin: 0 0 var(--s4); text-wrap: pretty; }   /* 단 폭(720px)이 곧 줄 길이 */
+.date { color: var(--muted); }
+/* 바로 가기(언어·나라): 한 톤 위 면의 네모 칸, 44px */
+.jump { display: flex; flex-wrap: wrap; gap: var(--s2); margin: var(--s5) 0 var(--s7); padding: 0; list-style: none; }
+.jump a { display: inline-flex; align-items: center; min-height: var(--h-sm); padding: 0 var(--s4); background: var(--paper-2); font-weight: 600; text-decoration: none; }
+@media (hover: hover) and (pointer: fine) { .jump a:hover { background: var(--slate-3); } }
+/* 끝: 문의 · 개인정보처리방침(굵게) · 사진 출처 · © 한 줄 */
+.foot { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--s5); padding: var(--s6) max(var(--m), calc((100% - 720px) / 2)); background: var(--ink); color: var(--on-ink-2); font-size: var(--step-small); }
+.foot a { display: inline-flex; align-items: center; min-height: var(--h-sm); color: var(--paper); }
+.foot strong { font-weight: 600; }
 .cr { padding: 0; list-style: none; }
 .cr li { margin: 12px 0; overflow-wrap: anywhere; }
 </style>
@@ -31,13 +54,13 @@ h2, h3 { font: 600 24px/1.25 var(--text); margin: 56px 0 12px; }
 
 </head>
 <body>
+<header class="bar"><a class="home" href="./" translate="no">Fortune Bowl<span class="kn"> · 밥사주</span></a><a class="cta" href="./" lang="en">Draw today’s menu</a></header>
 <main>
-  <a class="home" href="./" translate="no">Fortune Bowl · 밥사주</a>
-
   <h1>Photo credits</h1>
+  <ul class="jump"><li><a href="#cc-kr">Korea</a></li><li><a href="#cc-jp">Japan</a></li><li><a href="#cc-mx">Mexico</a></li><li><a href="#cc-es">Spain</a></li><li><a href="#cc-br">Brazil</a></li><li><a href="#cc-id">Indonesia</a></li><li><a href="#cc-global">Anywhere else</a></li></ul>
   <p>Food photos and the video come from Wikimedia Commons and Flickr under Creative Commons licences or the public domain. Each photo was cropped, resized and color-graded for this site; the video was cut to 6 seconds, cropped, looped and color-graded. Thank you to every photographer.</p>
   <p lang="ko">음식 사진과 영상은 위키미디어 공용·플리커에 크리에이티브 커먼즈 라이선스나 퍼블릭 도메인으로 공개된 자료예요. 사진마다 이 사이트에 맞게 자르고 크기를 줄이고 색을 보정했어요.</p>
-  <h2>Korea</h2>
+  <section aria-labelledby="cc-kr"><h2 id="cc-kr">Korea</h2>
   <ul class="cr">
   <li><strong>Ssambap set</strong> <span lang="ko">(쌈밥 정식)</span>: <a href="https://commons.wikimedia.org/w/index.php?curid=7760617">“Korean food-Bibim ssambap ingredient-01”</a> Jinho Jung from South Korea, <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a></li>
   <li><strong>Mountain-greens bibimbap</strong> <span lang="ko">(산채비빔밥)</span>: <a href="https://commons.wikimedia.org/w/index.php?curid=151031255">“Sanchae Bibimbap in homemade style”</a> Real rism, <a href="https://creativecommons.org/publicdomain/zero/1.0/deed.en/">CC0</a></li>
@@ -69,8 +92,8 @@ h2, h3 { font: 600 24px/1.25 var(--text); margin: 56px 0 12px; }
   <li><strong>Gimbap</strong> <span lang="ko">(김밥)</span>: <a href="https://commons.wikimedia.org/w/index.php?curid=53812220">“Vegetable gimbap”</a> cutekirin, <a href="https://creativecommons.org/publicdomain/zero/1.0/deed.en/">CC0</a></li>
   <li><strong>Abalone porridge</strong> <span lang="ko">(전복죽)</span>: <a href="undefined">“Jeonbok-juk”</a> bryan..., <a href="https://creativecommons.org/licenses/by-sa/2.0">CC BY-SA 2.0</a></li>
   <li><strong>Black sesame porridge</strong> <span lang="ko">(흑임자죽)</span>: <a href="undefined">“Heugimja-juk”</a> 자유로, <a href="https://creativecommons.org/licenses/by/2.0/kr/deed.en">CC BY 2.0 kr</a></li>
-  </ul>
-  <h2>Japan</h2>
+  </ul></section>
+  <section aria-labelledby="cc-jp"><h2 id="cc-jp">Japan</h2>
   <ul class="cr">
   <li><strong>Hiyashi chuka</strong>: <a href="undefined">“Hiyashi chuka 002”</a> Ocdp, <a href="http://creativecommons.org/publicdomain/zero/1.0/deed.en">CC0</a></li>
   <li><strong>Green tea soba</strong>: <a href="undefined">“Cha soba (buckwheat noodles flavored with green tea)”</a> naotakem, <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a></li>
@@ -92,8 +115,8 @@ h2, h3 { font: 600 24px/1.25 var(--text); margin: 56px 0 12px; }
   <li><strong>Seafood rice bowl</strong>: <a href="undefined">“Kaisen-don 001”</a> Ocdp, <a href="http://creativecommons.org/publicdomain/zero/1.0/deed.en">CC0</a></li>
   <li><strong>Grilled fish set</strong>: <a href="undefined">“Okhostk atka mackerel,hokke-yakizakana-teisyoku,syari-town,japan”</a> katorisi, <a href="https://creativecommons.org/licenses/by-sa/3.0">CC BY-SA 3.0</a></li>
   <li><strong>Unadon</strong>: <a href="https://commons.wikimedia.org/w/index.php?curid=47768646">“Unadon in Hong Kong”</a> Ceeseven, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a></li>
-  </ul>
-  <h2>Mexico</h2>
+  </ul></section>
+  <section aria-labelledby="cc-mx"><h2 id="cc-mx">Mexico</h2>
   <ul class="cr">
   <li><strong>Green enchiladas</strong> <span lang="es">(Enchiladas verdes)</span>: <a href="undefined">“Enchiladas verdes estilo mi mamá”</a> Carolina Salas Aldana, <a href="https://creativecommons.org/licenses/by-sa/4.0">CC BY-SA 4.0</a></li>
   <li><strong>Green pozole</strong> <span lang="es">(Pozole verde)</span>: <a href="undefined">“Green pozole, dressed (43033814161)”</a> T.Tseng, <a href="https://creativecommons.org/licenses/by/2.0">CC BY 2.0</a></li>
@@ -115,8 +138,8 @@ h2, h3 { font: 600 24px/1.25 var(--text); margin: 56px 0 12px; }
   <li><strong>Charro beans</strong> <span lang="es">(Frijoles charros)</span>: <a href="undefined">“Frijoles charros”</a> Christa Reyes, <a href="https://creativecommons.org/licenses/by-sa/4.0">CC BY-SA 4.0</a></li>
   <li><strong>Aguachile</strong>: <a href="undefined">“Aguachile verde”</a> Pequeño mar, <a href="https://creativecommons.org/licenses/by-sa/4.0">CC BY-SA 4.0</a></li>
   <li><strong>Shrimp cocktail</strong> <span lang="es">(Coctel de camarón)</span>: <a href="undefined">“Coctel de camaron”</a> MrXYZ9x, <a href="https://creativecommons.org/licenses/by-sa/4.0">CC BY-SA 4.0</a></li>
-  </ul>
-  <h2>Spain</h2>
+  </ul></section>
+  <section aria-labelledby="cc-es"><h2 id="cc-es">Spain</h2>
   <ul class="cr">
   <li><strong>Hake in green sauce</strong> <span lang="es">(Merluza en salsa verde)</span>: <a href="undefined">“Merluza en salsa verde 1”</a> Avicentegil, <a href="https://creativecommons.org/licenses/by-sa/4.0">CC BY-SA 4.0</a></li>
   <li><strong>Vegetable stew</strong> <span lang="es">(Menestra de verduras)</span>: <a href="undefined">“Menestra de verduras (24536150544)”</a> Mover el Bigote, <a href="https://creativecommons.org/licenses/by/2.0">CC BY 2.0</a></li>
@@ -138,8 +161,8 @@ h2, h3 { font: 600 24px/1.25 var(--text); margin: 56px 0 12px; }
   <li><strong>Squid in ink</strong> <span lang="es">(Chipirones en su tinta)</span>: <a href="undefined">“Calamares en su tinta”</a> Jorge Díaz from San Francisco, USA, <a href="https://creativecommons.org/licenses/by-sa/2.0">CC BY-SA 2.0</a></li>
   <li><strong>Galician octopus</strong> <span lang="es">(Pulpo a la gallega)</span>: <a href="undefined">“Ración de pulpo a feira”</a> Manuel Ramallo, <a href="http://creativecommons.org/publicdomain/zero/1.0/deed.en">CC0</a></li>
   <li><strong>Grilled sardines</strong> <span lang="es">(Sardinas a la plancha)</span>: <a href="undefined">“Sardinas a la plancha- Cádiz - 2009”</a> Tamorlan, <a href="https://creativecommons.org/licenses/by/3.0">CC BY 3.0</a></li>
-  </ul>
-  <h2>Brazil</h2>
+  </ul></section>
+  <section aria-labelledby="cc-br"><h2 id="cc-br">Brazil</h2>
   <ul class="cr">
   <li><strong>Okra and shrimp stew</strong> <span lang="pt">(Caruru)</span>: <a href="undefined">“Caruru”</a> Marcelo Träsel from Porto Alegre, Brasil, <a href="https://creativecommons.org/licenses/by-sa/2.0">CC BY-SA 2.0</a></li>
   <li><strong>Kale soup</strong> <span lang="pt">(Caldo verde)</span>: <a href="undefined">“Caldo verde (33228722492)”</a> Pasquale Paolo Cardo from Finale Ligure (Savona), Italy, <a href="https://creativecommons.org/licenses/by/2.0">CC BY 2.0</a></li>
@@ -161,8 +184,8 @@ h2, h3 { font: 600 24px/1.25 var(--text); margin: 56px 0 12px; }
   <li><strong>Salt cod bake</strong> <span lang="pt">(Bacalhoada)</span>: <a href="undefined">“Bacalhau assado com batatas a murro”</a> Enrique Dans, <a href="https://creativecommons.org/licenses/by/2.0">CC BY 2.0</a></li>
   <li><strong>Black bean soup</strong> <span lang="pt">(Caldinho de feijão)</span>: <a href="undefined">“Del Barbiere (4624606821)”</a> Marcelo Träsel from Porto Alegre, Brasil, <a href="https://creativecommons.org/licenses/by-sa/2.0">CC BY-SA 2.0</a></li>
   <li><strong>Roast fish</strong> <span lang="pt">(Peixe assado)</span>: <a href="undefined">“Tainha assada”</a> marcelo träsel, <a href="https://creativecommons.org/licenses/by-sa/2.0/">CC BY-SA 2.0</a></li>
-  </ul>
-  <h2>Indonesia</h2>
+  </ul></section>
+  <section aria-labelledby="cc-id"><h2 id="cc-id">Indonesia</h2>
   <ul class="cr">
   <li><strong>Sour vegetable soup</strong> <span lang="id">(Sayur asem)</span>: <a href="undefined">“Sayur asem vegetable soup”</a> Sakurai Midori, <a href="http://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a></li>
   <li><strong>Gado-gado</strong>: <a href="undefined">“Gado-gado in Jakarta”</a> Sakurai Midori, <a href="https://creativecommons.org/licenses/by/3.0">CC BY 3.0</a></li>
@@ -184,8 +207,8 @@ h2, h3 { font: 600 24px/1.25 var(--text); margin: 56px 0 12px; }
   <li><strong>Squid in ink</strong> <span lang="id">(Cumi hitam)</span>: <a href="undefined">“Sego cumi hitam”</a> Astari28, <a href="https://creativecommons.org/licenses/by/4.0">CC BY 4.0</a></li>
   <li><strong>Grilled fish</strong> <span lang="id">(Ikan bakar)</span>: <a href="undefined">“Ikan bakar”</a> Midori, <a href="https://creativecommons.org/licenses/by/3.0">CC BY 3.0</a></li>
   <li><strong>Fried rice</strong> <span lang="id">(Nasi goreng)</span>: <a href="undefined">“Nasi Goreng Kampung”</a> Supardisahabu, <a href="https://creativecommons.org/licenses/by-sa/4.0">CC BY-SA 4.0</a></li>
-  </ul>
-  <h2>Anywhere else</h2>
+  </ul></section>
+  <section aria-labelledby="cc-global"><h2 id="cc-global">Anywhere else</h2>
   <ul class="cr">
   <li><strong>Pesto pasta</strong>: <a href="undefined">“Pasta al pesto con fagiolini e patate”</a> M&amp;A, <a href="https://creativecommons.org/licenses/by-sa/4.0">CC BY-SA 4.0</a></li>
   <li><strong>Green curry</strong>: <a href="undefined">“Making green curry with shrimp”</a> Roozitaa, <a href="https://creativecommons.org/licenses/by-sa/4.0">CC BY-SA 4.0</a></li>
@@ -207,12 +230,13 @@ h2, h3 { font: 600 24px/1.25 var(--text); margin: 56px 0 12px; }
   <li><strong>Grilled salmon</strong>: <a href="undefined">“Grilled salmon and chips”</a> Maksym Kozlenko, <a href="https://creativecommons.org/licenses/by-sa/4.0">CC BY-SA 4.0</a></li>
   <li><strong>Squid ink pasta</strong>: <a href="undefined">“Squid ink pasta dish”</a> Joy, <a href="https://creativecommons.org/licenses/by/2.0">CC BY 2.0</a></li>
   <li><strong>Fish and chips</strong>: <a href="undefined">“Fish and chips plate with peas”</a> Grendelkhan, <a href="https://creativecommons.org/licenses/by-sa/4.0">CC BY-SA 4.0</a></li>
-  </ul>
-  <h2>Other photos and video</h2>
+  </ul></section>
+  <section aria-labelledby="cc-other"><h2 id="cc-other">Other photos and video</h2>
   <ul class="cr">
   <li><a href="https://commons.wikimedia.org/w/index.php?curid=26190555">“Yeolmu Kimchi”</a> 15jamesj, <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a></li>
   <li><a href="https://commons.wikimedia.org/wiki/File:Ramen_cooking_1_2020-05-18.webm">“Ramen cooking 1 2020-05-18”</a> Fastily, <a href="https://creativecommons.org/licenses/by-sa/4.0">CC BY-SA 4.0</a> (video)</li>
-  </ul>
+  </ul></section>
 </main>
+<footer class="foot"><a href="mailto:startblack7@naver.com">startblack7@naver.com</a><a href="privacy.html"><strong>Privacy · 개인정보처리방침</strong></a><a href="credits.html">Photo credits · 사진 출처</a><span translate="no">© 2026 Fortune Bowl</span></footer>
 </body>
 </html>

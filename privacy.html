@@ -11,25 +11,48 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Black+Han+Sans&family=Gothic+A1:wght@400;600&family=Work+Sans:wght@400;600&display=swap" rel="stylesheet">
 <style>
-:root { --bg: #f6f6f4; --ink: #1c1c1c; --muted: #474d52; --display: "Anton", "Black Han Sans", sans-serif; --text: "Work Sans", "Gothic A1", system-ui, sans-serif; }
-html { color-scheme: light; }
-body { margin: 0; background: var(--bg); color: var(--ink); font: 400 18px/1.6 var(--text); font-synthesis: none; }
+/* 메인 페이지와 같은 토큰(색·글자 단계·간격 4의 배수·높이). 출처 페이지(credits.html)도 이 머리를 씀 */
+:root { --paper: #f6f6f4; --paper-2: #e9ecec; --slate-3: #dde2e5; --ink: #1c1c1c; --muted: #474d52; --on-ink-2: #cfd3d5; --accent: #b51f2e; --accent-hi: #941826;
+  --display: "Anton", "Black Han Sans", sans-serif; --text: "Work Sans", "Gothic A1", system-ui, sans-serif;
+  --step-small: clamp(0.8125rem, 0.79rem + 0.1vw, 0.875rem); --step-body: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+  --step-lead: clamp(1.25rem, 1.1rem + 0.7vw, 1.625rem); --step-title: clamp(2.5rem, 1.1rem + 4.2vw, 5rem);
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px; --s7: 48px; --s8: 64px; --s9: 96px; --h-sm: 44px;
+  --m: clamp(16px, 2.2vw, 32px); }
+html { color-scheme: light; scroll-padding-top: 88px; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 400 var(--step-body)/1.6 var(--text); font-synthesis: none; -webkit-text-size-adjust: 100%; }
 :lang(ko) { word-break: keep-all; }
-main { max-width: 720px; padding: 32px clamp(16px, 4.4vw, 72px) 120px; }
-a { color: inherit; text-underline-offset: 0.2em; text-decoration-thickness: 1px; }
-a:hover { text-decoration-thickness: 2px; }
+a { color: inherit; text-underline-offset: .2em; text-decoration-thickness: .07em; }
+@media (hover: hover) and (pointer: fine) { a:hover { text-decoration-thickness: 2px; } }
 :focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
-.home { font: 400 28px/1 var(--display); text-decoration: none; text-transform: uppercase; }
-h1, .h1 { font: 400 clamp(40px, 6vw, 72px)/1 var(--display); margin: 96px 0 16px; }
-h2, h3 { font: 600 24px/1.25 var(--text); margin: 56px 0 12px; }
-.date { color: var(--muted); margin: 0; }
+/* 머리 띠: 이름(처음으로) + 뽑기 단추 하나 */
+.bar { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; justify-content: space-between; gap: var(--s4); min-height: 64px; padding: var(--s2) var(--m); background: var(--paper); }
+.home { font: 400 clamp(1.25rem, 1rem + 1vw, 1.625rem)/1 var(--display); text-decoration: none; text-transform: uppercase; }
+.cta { flex: none; display: inline-flex; align-items: center; min-height: var(--h-sm); padding: var(--s2) var(--s4); background: var(--accent); color: var(--paper); font-weight: 600; text-decoration: none;
+  transition: transform 240ms cubic-bezier(.22, 1, .36, 1), background-color 180ms cubic-bezier(.22, 1, .36, 1); }
+@media (hover: hover) and (pointer: fine) { .cta:hover { background: var(--accent-hi); } }
+@media (max-width: 480px) { .kn { display: none; } }
+.cta:active { transform: translateY(1px) scale(.97); transition-duration: 90ms; }
+main { max-width: calc(720px + 2 * var(--m)); margin-inline: auto; padding: var(--s7) var(--m) var(--s9); }   /* 글 단은 가운데 한 줄기, 머리 띠·끝은 전체 폭 */
+h1, .h1 { font: 400 var(--step-title)/1 var(--display); margin: var(--s7) 0 var(--s4); }
+main > h1:first-child { margin-top: var(--s5); }
+h2, h3 { font: 600 var(--step-lead)/1.25 var(--text); margin: var(--s7) 0 var(--s3); }
+p { margin: 0 0 var(--s4); text-wrap: pretty; }   /* 단 폭(720px)이 곧 줄 길이 */
+.date { color: var(--muted); }
+/* 바로 가기(언어·나라): 한 톤 위 면의 네모 칸, 44px */
+.jump { display: flex; flex-wrap: wrap; gap: var(--s2); margin: var(--s5) 0 var(--s7); padding: 0; list-style: none; }
+.jump a { display: inline-flex; align-items: center; min-height: var(--h-sm); padding: 0 var(--s4); background: var(--paper-2); font-weight: 600; text-decoration: none; }
+@media (hover: hover) and (pointer: fine) { .jump a:hover { background: var(--slate-3); } }
+/* 끝: 문의 · 개인정보처리방침(굵게) · 사진 출처 · © 한 줄 */
+.foot { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--s5); padding: var(--s6) max(var(--m), calc((100% - 720px) / 2)); background: var(--ink); color: var(--on-ink-2); font-size: var(--step-small); }
+.foot a { display: inline-flex; align-items: center; min-height: var(--h-sm); color: var(--paper); }
+.foot strong { font-weight: 600; }
 </style>
 </head>
 <body>
+<header class="bar"><a class="home" href="./" translate="no">Fortune Bowl<span class="kn"> · 밥사주</span></a><a class="cta" href="./" lang="en">Draw today’s menu</a></header>
 <main>
-  <a class="home" href="./" translate="no">Fortune Bowl · 밥사주</a>
-
-  <h1>Privacy</h1>
+  <h1 id="en-h">Privacy</h1>
+  <ul class="jump"><li><a href="#en-h">English</a></li><li><a href="#ko-h" lang="ko">한국어</a></li></ul>
   <p class="date">Effective 30 November 2026</p>
   <h2>What we collect</h2>
   <p>There are no accounts, and we don’t receive your name or contact details. A birthday you enter is used inside your browser and never sent anywhere. To show today’s menu again next time, only the result, five element counts such as 13301, is kept in your browser’s local storage. Clearing this site’s data removes it. Share links carry the same five digits, never your birthday.</p>
@@ -63,5 +86,6 @@ h2, h3 { font: 600 24px/1.25 var(--text); margin: 56px 0 12px; }
   <p><a href="mailto:startblack7@naver.com">startblack7@naver.com</a>으로 보내 주세요. 방침이 바뀌면 이 페이지에 시행일과 함께 알려 드려요.</p>
   </section>
 </main>
+<footer class="foot"><a href="mailto:startblack7@naver.com">startblack7@naver.com</a><a href="privacy.html"><strong>Privacy · 개인정보처리방침</strong></a><a href="credits.html">Photo credits · 사진 출처</a><span translate="no">© 2026 Fortune Bowl</span></footer>
 </body>
 </html>
