@@ -527,7 +527,7 @@ html:has(.opts[open]) { overflow: hidden; }
           <a class="btn primary" id="find" href="#" target="_blank" rel="noopener" data-i18n="find">Find it nearby</a>
           <button class="btn tone" id="save" type="button" data-i18n="save">Save as image</button>
         </div>
-        <p class="more"><a class="btn text" id="find2" href="#" target="_blank" rel="noopener" hidden data-i18n="find_g">Google Maps</a><button class="btn text" id="share" type="button" data-i18n="share">Send the link</button><button class="btn text" id="again" type="button" data-i18n="again">Draw again</button></p>
+        <p class="more"><a class="btn text" id="find2" href="#" target="_blank" rel="noopener" hidden data-i18n="find_k">Kakao Map</a><button class="btn text" id="share" type="button" data-i18n="share">Send the link</button><button class="btn text" id="again" type="button" data-i18n="again">Draw again</button></p>
         <p class="copyurl" id="copyurl" role="status"></p>
       </div>
       <p class="aff" id="aff" hidden><a id="aff-link" href="#" target="_blank" rel="sponsored noopener"></a><small lang="ko">이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</small></p>
@@ -548,7 +548,7 @@ html:has(.opts[open]) { overflow: hidden; }
 
   <section class="how" id="how" aria-labelledby="how-h">
     <h2 id="how-h" data-i18n="how_h" data-reveal>How the board picks</h2>
-    <div class="steps" id="steps"><div class="step"><p><strong>To begin,</strong> it reads today’s two signs. In the East Asian calendar every day has a two-part name, an element and an animal, and the names come round every 60 days. December 1 is Earth Rooster.</p></div><div class="step"><p><strong>Next,</strong> it counts the elements. Each sign carries one of wood, fire, earth, metal or water. With your birthday, the eight signs of your birth hour, day, month and year join the count. The element with the lowest count is the one to top up.</p></div><div class="step"><p><strong>Then</strong> it gathers the dishes people eat in your country. Your location gives only the country and city, and the board keeps the dishes of that element: 6 of them here.</p></div><div class="step"><p><strong>Last,</strong> the board turns, stops on today and fills the bowl with one dish. Find it nearby on the map, or send the card to a friend.</p></div></div>
+    <div class="steps" id="steps"><div class="step"><p><strong>To begin,</strong> it reads today’s two signs. In the East Asian calendar every day has a two-part name, an element and an animal, and the names come round every 60 days. December 3 is Metal Pig.</p></div><div class="step"><p><strong>Next,</strong> it counts the elements. Each sign carries one of wood, fire, earth, metal or water. With your birthday, the eight signs of your birth hour, day, month and year join the count. The element with the lowest count is the one to top up.</p></div><div class="step"><p><strong>Then</strong> it gathers the dishes people eat in your country. Your location gives only the country and city, and the board keeps the dishes of that element: 6 of them here.</p></div><div class="step"><p><strong>Last,</strong> the board turns, stops on today and fills the bowl with one dish. Find it nearby on the map, or send the card to a friend.</p></div></div>
   </section>
 
   <section class="menu" id="menu" aria-labelledby="menu-h">
@@ -888,9 +888,9 @@ function render(f, d, pool, keepAlts) {
     `<div><dt>${t('fl_score')}</dt><dd class="num">${f.score}<span class="of">/100</span></dd><dd class="rank">${rank(f.score)}</dd></div>` +
     `<div><dt>${t('fl_where')}</dt><dd class="city">${city}</dd></div>`;
   const q = encodeURIComponent(name), google = loc.lat != null ? `https://www.google.com/maps/search/${q}/@${loc.lat},${loc.lng},15z` : `https://www.google.com/maps/search/?api=1&query=${q}`;
-  const kr = loc.cc === 'KR';   // 한국은 카카오맵이 주(主), 구글 지도는 글자 링크로
-  $('find').href = kr ? `https://map.kakao.com/link/search/${q}` : google;
-  $('find2').hidden = !kr; $('find2').href = google;
+  const kr = loc.cc === 'KR';   // 한국에서만 카카오맵을 글자 링크로 덧붙임
+  $('find').href = google;   // 어느 나라에서든 구글 지도가 주(主)
+  $('find2').hidden = !kr; $('find2').href = `https://map.kakao.com/link/search/${q}`;
   $('notice').hidden = !loc.off;
   $('notice-text').textContent = t(loc.skip ? 'loc_skip' : 'loc_off');
   $('retry').hidden = !!loc.skip || !!loc.denied || perm === 'denied';

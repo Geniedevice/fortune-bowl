@@ -527,7 +527,7 @@ html:has(.opts[open]) { overflow: hidden; }
           <a class="btn primary" id="find" href="#" target="_blank" rel="noopener" data-i18n="find">근처에서 찾기</a>
           <button class="btn tone" id="save" type="button" data-i18n="save">이미지로 저장</button>
         </div>
-        <p class="more"><a class="btn text" id="find2" href="#" target="_blank" rel="noopener" hidden data-i18n="find_g">구글 지도</a><button class="btn text" id="share" type="button" data-i18n="share">링크 보내기</button><button class="btn text" id="again" type="button" data-i18n="again">다시 뽑기</button></p>
+        <p class="more"><a class="btn text" id="find2" href="#" target="_blank" rel="noopener" hidden data-i18n="find_k">카카오맵</a><button class="btn text" id="share" type="button" data-i18n="share">링크 보내기</button><button class="btn text" id="again" type="button" data-i18n="again">다시 뽑기</button></p>
         <p class="copyurl" id="copyurl" role="status"></p>
       </div>
       <p class="aff" id="aff" hidden><a id="aff-link" href="#" target="_blank" rel="sponsored noopener"></a><small lang="ko">이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</small></p>
@@ -548,7 +548,7 @@ html:has(.opts[open]) { overflow: hidden; }
 
   <section class="how" id="how" aria-labelledby="how-h">
     <h2 id="how-h" data-i18n="how_h" data-reveal>판이 메뉴를 고르는 법</h2>
-    <div class="steps" id="steps"><div class="step"><p><strong>먼저</strong> 오늘 날짜의 두 글자를 봐요. 옛 달력에서는 날마다 두 글자 이름(일진)을 붙이고, 이 이름은 60일마다 한 바퀴 돌아요. 12월 1일은 기유 두 글자가 붙은 날이에요.</p></div><div class="step"><p><strong>그다음</strong> 글자마다 든 기운을 세요. 글자 하나에 나무, 불, 흙, 쇠, 물 가운데 한 기운이 들어 있어요. 생일을 넣으면 태어난 시간·날·달·해의 여덟 글자도 같이 세요. 가장 적게 나온 기운이 오늘 채울 기운이에요.</p></div><div class="step"><p><strong>그리고</strong> 지금 있는 나라에서 즐겨 먹는 메뉴를 모아요. 위치로는 나라와 도시만 알아내고, 그 가운데 채울 기운의 메뉴만 남겨요. 여기서는 6가지예요.</p></div><div class="step"><p><strong>마지막으로</strong> 판을 돌려요. 판이 오늘에 멎으면 가운데 그릇에 메뉴 하나가 담겨요. 근처 식당은 지도에서 바로 찾을 수 있어요.</p></div></div>
+    <div class="steps" id="steps"><div class="step"><p><strong>먼저</strong> 오늘 날짜의 두 글자를 봐요. 옛 달력에서는 날마다 두 글자 이름(일진)을 붙이고, 이 이름은 60일마다 한 바퀴 돌아요. 12월 3일은 신해 두 글자가 붙은 날이에요.</p></div><div class="step"><p><strong>그다음</strong> 글자마다 든 기운을 세요. 글자 하나에 나무, 불, 흙, 쇠, 물 가운데 한 기운이 들어 있어요. 생일을 넣으면 태어난 시간·날·달·해의 여덟 글자도 같이 세요. 가장 적게 나온 기운이 오늘 채울 기운이에요.</p></div><div class="step"><p><strong>그리고</strong> 지금 있는 나라에서 즐겨 먹는 메뉴를 모아요. 위치로는 나라와 도시만 알아내고, 그 가운데 채울 기운의 메뉴만 남겨요. 여기서는 6가지예요.</p></div><div class="step"><p><strong>마지막으로</strong> 판을 돌려요. 판이 오늘에 멎으면 가운데 그릇에 메뉴 하나가 담겨요. 근처 식당은 지도에서 바로 찾을 수 있어요.</p></div></div>
   </section>
 
   <section class="menu" id="menu" aria-labelledby="menu-h">
@@ -888,9 +888,9 @@ function render(f, d, pool, keepAlts) {
     `<div><dt>${t('fl_score')}</dt><dd class="num">${f.score}<span class="of">/100</span></dd><dd class="rank">${rank(f.score)}</dd></div>` +
     `<div><dt>${t('fl_where')}</dt><dd class="city">${city}</dd></div>`;
   const q = encodeURIComponent(name), google = loc.lat != null ? `https://www.google.com/maps/search/${q}/@${loc.lat},${loc.lng},15z` : `https://www.google.com/maps/search/?api=1&query=${q}`;
-  const kr = loc.cc === 'KR';   // 한국은 카카오맵이 주(主), 구글 지도는 글자 링크로
-  $('find').href = kr ? `https://map.kakao.com/link/search/${q}` : google;
-  $('find2').hidden = !kr; $('find2').href = google;
+  const kr = loc.cc === 'KR';   // 한국에서만 카카오맵을 글자 링크로 덧붙임
+  $('find').href = google;   // 어느 나라에서든 구글 지도가 주(主)
+  $('find2').hidden = !kr; $('find2').href = `https://map.kakao.com/link/search/${q}`;
   $('notice').hidden = !loc.off;
   $('notice-text').textContent = t(loc.skip ? 'loc_skip' : 'loc_off');
   $('retry').hidden = !!loc.skip || !!loc.denied || perm === 'denied';

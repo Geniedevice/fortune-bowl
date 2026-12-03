@@ -527,7 +527,7 @@ html:has(.opts[open]) { overflow: hidden; }
           <a class="btn primary" id="find" href="#" target="_blank" rel="noopener" data-i18n="find">Buscar cerca</a>
           <button class="btn tone" id="save" type="button" data-i18n="save">Guardar como imagen</button>
         </div>
-        <p class="more"><a class="btn text" id="find2" href="#" target="_blank" rel="noopener" hidden data-i18n="find_g">Google Maps</a><button class="btn text" id="share" type="button" data-i18n="share">Enviar el enlace</button><button class="btn text" id="again" type="button" data-i18n="again">Sortear otra vez</button></p>
+        <p class="more"><a class="btn text" id="find2" href="#" target="_blank" rel="noopener" hidden data-i18n="find_k">Kakao Map</a><button class="btn text" id="share" type="button" data-i18n="share">Enviar el enlace</button><button class="btn text" id="again" type="button" data-i18n="again">Sortear otra vez</button></p>
         <p class="copyurl" id="copyurl" role="status"></p>
       </div>
       <p class="aff" id="aff" hidden><a id="aff-link" href="#" target="_blank" rel="sponsored noopener"></a><small lang="ko">이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</small></p>
@@ -548,7 +548,7 @@ html:has(.opts[open]) { overflow: hidden; }
 
   <section class="how" id="how" aria-labelledby="how-h">
     <h2 id="how-h" data-i18n="how_h" data-reveal>Cómo elige el tablero</h2>
-    <div class="steps" id="steps"><div class="step"><p><strong>Primero,</strong> lee los dos signos de hoy. En el calendario de Asia oriental cada día tiene un nombre de dos partes, un elemento y un animal, y los nombres vuelven cada 60 días. El 1 de diciembre es día de Gallo de Tierra.</p></div><div class="step"><p><strong>Después,</strong> cuenta los elementos. Cada signo lleva madera, fuego, tierra, metal o agua. Con tu cumpleaños se suman los ocho signos de tu hora, día, mes y año de nacimiento. El que sale menos veces es el que hay que completar.</p></div><div class="step"><p><strong>Luego,</strong> reúne los platos que se comen en el país donde estás. De tu ubicación solo toma el país y la ciudad, y se queda con los platos de ese elemento: aquí son 6.</p></div><div class="step"><p><strong>Al final,</strong> el tablero gira, se para en hoy y llena el cuenco con un plato. Búscalo cerca en el mapa o envía la tarjeta a alguien.</p></div></div>
+    <div class="steps" id="steps"><div class="step"><p><strong>Primero,</strong> lee los dos signos de hoy. En el calendario de Asia oriental cada día tiene un nombre de dos partes, un elemento y un animal, y los nombres vuelven cada 60 días. El 3 de diciembre es día de Cerdo de Metal.</p></div><div class="step"><p><strong>Después,</strong> cuenta los elementos. Cada signo lleva madera, fuego, tierra, metal o agua. Con tu cumpleaños se suman los ocho signos de tu hora, día, mes y año de nacimiento. El que sale menos veces es el que hay que completar.</p></div><div class="step"><p><strong>Luego,</strong> reúne los platos que se comen en el país donde estás. De tu ubicación solo toma el país y la ciudad, y se queda con los platos de ese elemento: aquí son 6.</p></div><div class="step"><p><strong>Al final,</strong> el tablero gira, se para en hoy y llena el cuenco con un plato. Búscalo cerca en el mapa o envía la tarjeta a alguien.</p></div></div>
   </section>
 
   <section class="menu" id="menu" aria-labelledby="menu-h">
@@ -888,9 +888,9 @@ function render(f, d, pool, keepAlts) {
     `<div><dt>${t('fl_score')}</dt><dd class="num">${f.score}<span class="of">/100</span></dd><dd class="rank">${rank(f.score)}</dd></div>` +
     `<div><dt>${t('fl_where')}</dt><dd class="city">${city}</dd></div>`;
   const q = encodeURIComponent(name), google = loc.lat != null ? `https://www.google.com/maps/search/${q}/@${loc.lat},${loc.lng},15z` : `https://www.google.com/maps/search/?api=1&query=${q}`;
-  const kr = loc.cc === 'KR';   // 한국은 카카오맵이 주(主), 구글 지도는 글자 링크로
-  $('find').href = kr ? `https://map.kakao.com/link/search/${q}` : google;
-  $('find2').hidden = !kr; $('find2').href = google;
+  const kr = loc.cc === 'KR';   // 한국에서만 카카오맵을 글자 링크로 덧붙임
+  $('find').href = google;   // 어느 나라에서든 구글 지도가 주(主)
+  $('find2').hidden = !kr; $('find2').href = `https://map.kakao.com/link/search/${q}`;
   $('notice').hidden = !loc.off;
   $('notice-text').textContent = t(loc.skip ? 'loc_skip' : 'loc_off');
   $('retry').hidden = !!loc.skip || !!loc.denied || perm === 'denied';

@@ -527,7 +527,7 @@ html:has(.opts[open]) { overflow: hidden; }
           <a class="btn primary" id="find" href="#" target="_blank" rel="noopener" data-i18n="find">近くで探す</a>
           <button class="btn tone" id="save" type="button" data-i18n="save">画像で保存</button>
         </div>
-        <p class="more"><a class="btn text" id="find2" href="#" target="_blank" rel="noopener" hidden data-i18n="find_g">Google マップ</a><button class="btn text" id="share" type="button" data-i18n="share">リンクを送る</button><button class="btn text" id="again" type="button" data-i18n="again">もう一度引く</button></p>
+        <p class="more"><a class="btn text" id="find2" href="#" target="_blank" rel="noopener" hidden data-i18n="find_k">カカオマップ</a><button class="btn text" id="share" type="button" data-i18n="share">リンクを送る</button><button class="btn text" id="again" type="button" data-i18n="again">もう一度引く</button></p>
         <p class="copyurl" id="copyurl" role="status"></p>
       </div>
       <p class="aff" id="aff" hidden><a id="aff-link" href="#" target="_blank" rel="sponsored noopener"></a><small lang="ko">이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</small></p>
@@ -548,7 +548,7 @@ html:has(.opts[open]) { overflow: hidden; }
 
   <section class="how" id="how" aria-labelledby="how-h">
     <h2 id="how-h" data-i18n="how_h" data-reveal>盤が料理を選ぶまで</h2>
-    <div class="steps" id="steps"><div class="step"><p><strong>まず、</strong> 今日の二文字を読みます。暦では毎日に二文字の名前（日干支）がつき、60日でひと巡りします。12月1日は己酉の日です。</p></div><div class="step"><p><strong>次に、</strong> 文字ごとの気を数えます。一文字に木・火・土・金・水のどれか一つが入っています。誕生日を入れると、生まれた時間・日・月・年の八文字も一緒に数えます。いちばん少ない気が、今日補う気です。</p></div><div class="step"><p><strong>それから、</strong> いまいる国でよく食べる料理を集めます。位置情報からは国と都市だけを調べ、そのうち補う気の料理だけを残します。ここでは6品です。</p></div><div class="step"><p><strong>最後に、</strong> 盤を回します。盤が今日で止まると、真ん中の器に料理が一つ盛られます。近くのお店は地図ですぐ探せます。</p></div></div>
+    <div class="steps" id="steps"><div class="step"><p><strong>まず、</strong> 今日の二文字を読みます。暦では毎日に二文字の名前（日干支）がつき、60日でひと巡りします。12月3日は辛亥の日です。</p></div><div class="step"><p><strong>次に、</strong> 文字ごとの気を数えます。一文字に木・火・土・金・水のどれか一つが入っています。誕生日を入れると、生まれた時間・日・月・年の八文字も一緒に数えます。いちばん少ない気が、今日補う気です。</p></div><div class="step"><p><strong>それから、</strong> いまいる国でよく食べる料理を集めます。位置情報からは国と都市だけを調べ、そのうち補う気の料理だけを残します。ここでは6品です。</p></div><div class="step"><p><strong>最後に、</strong> 盤を回します。盤が今日で止まると、真ん中の器に料理が一つ盛られます。近くのお店は地図ですぐ探せます。</p></div></div>
   </section>
 
   <section class="menu" id="menu" aria-labelledby="menu-h">
@@ -888,9 +888,9 @@ function render(f, d, pool, keepAlts) {
     `<div><dt>${t('fl_score')}</dt><dd class="num">${f.score}<span class="of">/100</span></dd><dd class="rank">${rank(f.score)}</dd></div>` +
     `<div><dt>${t('fl_where')}</dt><dd class="city">${city}</dd></div>`;
   const q = encodeURIComponent(name), google = loc.lat != null ? `https://www.google.com/maps/search/${q}/@${loc.lat},${loc.lng},15z` : `https://www.google.com/maps/search/?api=1&query=${q}`;
-  const kr = loc.cc === 'KR';   // 한국은 카카오맵이 주(主), 구글 지도는 글자 링크로
-  $('find').href = kr ? `https://map.kakao.com/link/search/${q}` : google;
-  $('find2').hidden = !kr; $('find2').href = google;
+  const kr = loc.cc === 'KR';   // 한국에서만 카카오맵을 글자 링크로 덧붙임
+  $('find').href = google;   // 어느 나라에서든 구글 지도가 주(主)
+  $('find2').hidden = !kr; $('find2').href = `https://map.kakao.com/link/search/${q}`;
   $('notice').hidden = !loc.off;
   $('notice-text').textContent = t(loc.skip ? 'loc_skip' : 'loc_off');
   $('retry').hidden = !!loc.skip || !!loc.denied || perm === 'denied';
